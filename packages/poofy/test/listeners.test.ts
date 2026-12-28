@@ -42,3 +42,20 @@ test("listeners are passive", () => {
   target.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(false);
 });
+
+test("a handler that throws does not hide the event from the others", () => {
+  // The error is rethrown on a microtask. Caught here so the run stays clean.
+  const later = vi.spyOn(globalThis, "queueMicrotask").mockImplementation(() => {});
+  const target = new EventTarget();
+  const b = vi.fn();
+  const offA = listen(target, "ping", () => {
+    throw new Error("boom");
+  });
+  const offB = listen(target, "ping", b);
+  target.dispatchEvent(new Event("ping"));
+  expect(b).toHaveBeenCalledTimes(1);
+  expect(later).toHaveBeenCalledTimes(1);
+  offA();
+  offB();
+  later.mockRestore();
+});

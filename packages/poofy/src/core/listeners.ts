@@ -26,8 +26,18 @@ export function listen(
   let slot = slots.get(key);
   if (!slot) {
     const handlers = new Set<Handler>();
+    // One handler that throws must not hide the event from the others, so
+    // each error is reported on its own task and the loop goes on.
     const native: Handler = (event) => {
-      for (const h of handlers) h(event);
+      for (const h of handlers) {
+        try {
+          h(event);
+        } catch (error) {
+          queueMicrotask(() => {
+            throw error;
+          });
+        }
+      }
     };
     slot = { handlers, native };
     slots.set(key, slot);
