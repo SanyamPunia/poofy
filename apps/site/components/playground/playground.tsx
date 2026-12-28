@@ -16,7 +16,7 @@ import { EFFECTS, type EffectName, getEffect } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { OPTION_DOCS } from "@/lib/options";
 import { snippet } from "@/lib/snippet";
-import { isTrigger, TRIGGERS } from "@/lib/triggers";
+import { cueOf, isTrigger, TRIGGERS } from "@/lib/triggers";
 import { cn } from "@/lib/utils";
 
 type Options = Record<string, unknown>;
@@ -109,23 +109,28 @@ export function Playground() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-      {/* The pad is as tall as the screen allows, capped, so it stays in view beside the controls. */}
-      <div
-        ref={ref}
-        data-fx-pad=""
-        className={cn(
-          "paper top-20 flex h-72 min-w-0 lg:sticky lg:h-[min(70svh,36rem)] cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-[2rem] bg-raised ring-1 ring-stroke",
-          HUE[entry.hue].text,
-        )}
-      >
-        <MarkSwap name={entry.name} className="size-28" />
-        <p className="font-display text-lead font-medium text-ink">
-          Try{" "}
-          <TextMorph as="span" className="align-baseline! font-mono text-body">
-            {trigger}
-          </TextMorph>{" "}
-          here
-        </p>
+      {/* The pad stays in view while the controls scroll: beside them on wide
+          screens, and as a short strip under the header on phones. There it
+          has a page-colored backing, so controls scrolling under the header
+          never show between the two. self-start: a grid item stretched to
+          the row's height has no room to stick. */}
+      <div className="sticky top-16 z-10 self-start -mx-5 bg-bg/90 px-5 pt-2 pb-3 backdrop-blur-md sm:-mx-8 sm:px-8 lg:top-20 lg:mx-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <div
+          ref={ref}
+          data-fx-pad=""
+          className={cn(
+            "paper flex h-40 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-raised shadow-soft ring-1 ring-stroke lg:h-[min(70svh,36rem)] lg:gap-4 lg:rounded-[2rem] lg:shadow-none",
+            HUE[entry.hue].text,
+          )}
+        >
+          <MarkSwap name={entry.name} className="size-16 lg:size-28" />
+          <TextMorph
+            as="p"
+            className="font-display text-body font-medium text-ink lg:text-lead"
+          >
+            {cueOf(trigger)}
+          </TextMorph>
+        </div>
       </div>
 
       <div className="flex min-w-0 flex-col gap-6 rounded-[2rem] bg-surface p-5">
@@ -232,25 +237,28 @@ function OptionControl({
 }: OptionControlProps) {
   const id = `opt-${name}`;
   const head = (
-    <div className="flex items-center justify-between gap-3">
-      <label htmlFor={id} className="font-mono text-small text-ink">
-        {name}
-      </label>
-      {typeof base === "number" ? (
-        <TextMorph
-          as="span"
-          className="min-w-10 rounded-full bg-raised px-2 py-0.5 text-center font-mono text-tiny tabular-nums text-ink-secondary ring-1 ring-stroke"
-        >
-          {String(value)}
-        </TextMorph>
-      ) : null}
+    <div className="flex flex-col gap-0.5">
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="font-mono text-small text-ink">
+          {name}
+        </label>
+        {typeof base === "number" ? (
+          <TextMorph
+            as="span"
+            className="min-w-10 rounded-full bg-raised px-2 py-0.5 text-center font-mono text-tiny tabular-nums text-ink-secondary ring-1 ring-stroke"
+          >
+            {String(value)}
+          </TextMorph>
+        ) : null}
+      </div>
+      {hint ? <p className="text-tiny text-ink-muted">{hint}</p> : null}
     </div>
   );
 
   if (typeof base === "number") {
     const r = range(base);
     return (
-      <div className="flex flex-col gap-1.5" title={hint}>
+      <div className="flex flex-col gap-2">
         {head}
         <Slider
           id={id}
