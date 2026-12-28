@@ -52,7 +52,7 @@ polished set of both. That separation is the product.
 1. Any effect works with any trigger. Bursts fit point triggers and streams
    fit gesture triggers (section 5). Other pairs work and warn in development.
 2. Size, measured with `size-limit` as "core plus one effect", minified and
-   gzipped: under 6 KB. Each extra effect adds under 1.5 KB. The budget was
+   gzipped: at most 6 KB. Each extra effect adds under 1 KB. The budget was
    4 KB until phase 3. It went up so that triggers stay strings (`on: "hold"`)
    and do not need imports.
 3. 60 fps with `trail` plus 10 clicks a second, at 4x CPU throttle, DPR 2,
@@ -223,9 +223,12 @@ particles. The core does not force a particle model.
   so two copies of the library (HMR, duplicate installs) share one canvas.
 - DPR is capped at 2. A DPR change is detected with a `matchMedia` resolution
   query that is registered again after each change.
-- The height is set from `lvh` once, not on each `resize`, so mobile URL bar
-  changes do not reallocate the canvas during scroll.
-- When no instance is live, the canvas width is set to 0 to release its memory.
+- The height comes from `lvh`, which does not change when a mobile URL bar
+  shows or hides, so scrolling does not reallocate the canvas. A `resize`
+  measures again and reallocates only when the size or DPR changed.
+- When no instance is live, the canvas width is set to 0 to release its
+  memory. When every binding stops, the size is zeroed before the canvas is
+  removed, so the memory is freed at once and not at the next collection.
 - Each frame clears only the union of the live instances' `bounds`.
 
 ### Top layer
@@ -234,8 +237,10 @@ A `<dialog>` or popover in the top layer draws above any `z-index`.
 
 - Where `showPopover` exists, the canvas is a `popover="manual"` element with
   the UA popover styles reset (margin, border, padding, background, overflow).
-- On each emission, if another top-layer element is open, the core calls
-  `hidePopover()` then `showPopover()` to move the canvas to the top.
+- On the first emission of each animation frame, if another top-layer element
+  is open, the core calls `hidePopover()` then `showPopover()` to move the
+  canvas to the top. Later emissions in the same frame skip the check, because
+  it queries the whole document.
 - Without `showPopover`, the canvas uses `z-index: 2147483647`.
 
 ### Scroll
