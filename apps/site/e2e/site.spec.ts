@@ -183,3 +183,21 @@ test("the docs list every effect and every trigger", async ({ page }) => {
   const triggers = page.locator("#triggers tbody tr");
   await expect(triggers).toHaveCount(11);
 });
+
+test("the registry serves each item with its source", async ({ request }) => {
+  const res = await request.get("/r/confetti.json");
+  expect(res.ok()).toBe(true);
+  const item = await res.json();
+  expect(item.registryDependencies[0]).toMatch(/\/r\/poofy\.json$/);
+  expect(item.files[0].content).toContain("defineEffect");
+});
+
+test("an unknown page shows the 404 page", async ({ page }) => {
+  const res = await page.goto("/no-such-page");
+  expect(res?.status()).toBe(404);
+  // The browser logs the document's own 404 as a console error. It is the
+  // expected response here, so only that message is cleared.
+  const errors = (page as unknown as { errors: string[] }).errors;
+  errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("status of 404")));
+  await expect(page.getByRole("heading", { name: "This page went poof." })).toBeVisible();
+});
