@@ -138,6 +138,17 @@ pnpm check   # all of the above, this is the gate
   pad, so the library plays the effect. It skips reduced motion and
   automated browsers (`navigator.webdriver`), so e2e tests see only their own
   input. The one test of the demo overrides `webdriver`.
+- **The shadcn registry is built, never committed.** `scripts/registry.mjs`
+  reads `packages/*/src` and `skills/` and writes `apps/site/public/r`
+  (ignored by git) before `next build`, so it is served at `/r/<item>.json`.
+  Items: `poofy` (the core), one per effect, `use-poofy` and `skill`. Files
+  keep the source layout under the user's `lib/poofy`, so relative imports
+  still resolve. The hook's `"poofy"` import becomes `@/lib/poofy`. A new
+  effect or core file needs no change to the script.
+- **`skills/poofy/SKILL.md` is the agent skill.** `npx skills add
+  SanyamPunia/poofy` finds it on GitHub. Keep it in step with the README
+  when the API changes.
+- **`app/not-found.tsx` is the 404 page.**
 - **Real input finds what unit tests cannot.** WebKit on iOS reports a tap's
   `click` with `pointerType` "mouse", so click-like triggers take the type
   from the press. A change to a trigger needs an e2e case, not only a unit
