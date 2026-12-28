@@ -35,10 +35,6 @@ export const pop: Effect<PopOptions> = {
     const color = env.color(o.color);
     const box = { x: point.x, y: point.y, width: 0, height: 0 };
     let elapsed = 0;
-    // Measured on the first draw, because only the canvas knows the font's real
-    // width. The text and font never change, and the transform does not
-    // affect the measure.
-    let m: TextMetrics | undefined;
     return {
       step(dt) {
         elapsed += dt;
@@ -55,7 +51,9 @@ export const pop: Effect<PopOptions> = {
         g.textBaseline = "middle";
         g.transform(scale, 0, 0, scale, point.x, y);
         g.fillText(o.text, 0, 0);
-        m ??= g.measureText(o.text);
+        // Measured on every draw: only the canvas knows the font's real width,
+        // and a web font that loads mid-animation changes it.
+        const m = g.measureText(o.text);
         const w = (m.width / 2) * 1.1 * scale + 2;
         const up = (m.actualBoundingBoxAscent || 12) * 1.1 * scale + 2;
         const down = (m.actualBoundingBoxDescent || 4) * 1.1 * scale + 2;
