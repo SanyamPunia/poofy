@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { highlight } from "sugar-high";
 import { TextMorph } from "torph/react";
 import { Choice } from "@/components/ui/choice";
+import { addedLines } from "@/lib/line-diff";
 import { syntax } from "@/lib/syntax-morph";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
@@ -22,6 +23,8 @@ interface CodeBlockProps {
   files?: readonly CodeFile[];
   /** The header label for a single snippet. */
   label?: Lang;
+  /** A snippet shown before this one. Lines this one adds are highlighted. */
+  base?: string;
   className?: string;
 }
 
@@ -51,11 +54,13 @@ export function CodeBlock({
   code,
   files,
   label = "JavaScript",
+  base,
   className,
 }: CodeBlockProps) {
   const [tab, setTab] = useState(files?.[0]?.id ?? "");
   const current = files ? (files.find((f) => f.id === tab) ?? files[0]) : undefined;
   const text = current?.code ?? code ?? "";
+  const added = base === undefined ? null : addedLines(base, text);
   const [inner, height] = useHeight<HTMLDivElement>();
   const group = useId();
   const [mounted, setMounted] = useState(false);
@@ -63,6 +68,10 @@ export function CodeBlock({
 
   return (
     <div
+      // Read by "Copy page". The morphing code repeats its text for screen
+      // readers, so its textContent is not the source.
+      data-code-lang={current?.label ?? label}
+      data-code={text}
       className={cn(
         "overflow-hidden rounded-2xl bg-raised ring-1 ring-stroke",
         className,
@@ -101,7 +110,18 @@ export function CodeBlock({
         className="relative"
       >
         <div ref={inner}>
-          <pre className="overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">
+          <pre className="relative isolate overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">
+            {/* One bar per added line, behind the code. `lh` is the pre's line
+                height, so a bar matches its line at any font size. */}
+            {[...(added ?? [])].map((line) => (
+              <span
+                key={line}
+                aria-hidden="true"
+                data-added-line={line + 1}
+                className="-z-1 absolute inset-x-0 h-[1lh] border-mint border-l-2 bg-mint/15"
+                style={{ top: `calc(var(--spacing) * 4 + ${line}lh)` }}
+              />
+            ))}
             {/* Shell commands are not TypeScript: the highlighter would read
                 the // in a URL as a comment. */}
             {!files && label === "Terminal" ? (

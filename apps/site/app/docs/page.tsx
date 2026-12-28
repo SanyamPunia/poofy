@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CopyPage } from "@/components/docs/copy-page";
 import { DocsJump, DocsNav, type NavGroup } from "@/components/docs/docs-nav";
 import { EffectTry } from "@/components/docs/effect-try";
 import { C, DocSection, Item, List, P, RefTable, SubHead } from "@/components/docs/prose";
@@ -53,7 +54,13 @@ const GROUPS: readonly NavGroup[] = [
   },
 ];
 
-const SCOPED = `import { poofy, CONTROLS } from "poofy";
+const QUICK = snippet("confetti", "click");
+
+// The quick start again, bound to the cards only. The block highlights the
+// line that differs from QUICK.
+const SCOPED = QUICK.replace('{ on: "click" }', '{ on: "click", target: ".card" }');
+
+const FILTERED = `import { poofy, CONTROLS } from "poofy";
 import { ripple } from "poofy/ripple";
 
 // Ripples on cards, but not on the buttons inside them.
@@ -126,7 +133,10 @@ export default function DocsPage() {
       <article className="flex min-w-0 max-w-3xl flex-1 flex-col gap-16">
         <DocsJump groups={GROUPS} />
         <header className="flex flex-col gap-3">
-          <h1 className="font-display text-display font-semibold text-ink">Docs</h1>
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="font-display text-display font-semibold text-ink">Docs</h1>
+            <CopyPage />
+          </div>
           <p className="text-lead text-ink-secondary">
             {NAME} plays a small effect at the pointer when something happens: a click, a
             press, a drag, a hold. You choose the effect and the moment.
@@ -154,13 +164,13 @@ export default function DocsPage() {
             Import <C>poofy</C> and one effect, then say which trigger plays it. Each
             effect is its own import, so only the effects you use end up in your bundle.
           </P>
-          <CodeBlock code={snippet("confetti", "click")} />
+          <CodeBlock code={QUICK} />
           <P>
             With no <C>target</C>, the whole page is bound. Pass an element or a selector
             to bind less. A selector uses event delegation, so elements added later work
             too.
           </P>
-          <CodeBlock code={SCOPED} />
+          <CodeBlock code={SCOPED} base={QUICK} />
         </DocSection>
 
         <DocSection id="react" title="React">
@@ -208,6 +218,11 @@ export default function DocsPage() {
               ["limit", "number", CONFIG_DOCS.limit],
             ]}
           />
+          <P>
+            Fields combine. This plays on press and on hover inside each card, and{" "}
+            <C>filter</C> with <C>CONTROLS</C> leaves out the buttons and links in it.
+          </P>
+          <CodeBlock code={FILTERED} />
         </DocSection>
 
         <DocSection id="triggers" title="Triggers">
