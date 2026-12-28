@@ -51,9 +51,10 @@ pnpm check   # all of the above, this is the gate
   `begin` (gesture). It never creates instances itself.
 - `packages/poofy/src/effects/` holds one file per effect, plus an optional
   `<name>-motion.ts` with its pure pose math, so tests can check the math
-  alone. An effect imports only `core/define.ts`, `core/easing.ts`,
-  `core/math.ts` and types,
-  never the stage, the scheduler or the binding. A new effect also needs an
+  alone. An effect imports only `core/easing.ts`, `core/math.ts` and
+  types, never the stage, the scheduler or the binding. Built-in effects are
+  typed `Effect<O>` directly, not through `defineEffect`, because an identity
+  function would build to an empty shared chunk that bundlers warn about. A new effect also needs an
   entry in `tsup.config.ts`, the `exports` map and `.size-limit.json`. The
   playground resolves `poofy/<name>` to `src/effects/<name>.ts` by pattern.
 - **Every effect must paint only inside its `bounds()`.** The stage clears only
@@ -184,3 +185,26 @@ pnpm check   # all of the above, this is the gate
   `Symbol.for("poofy.runtime")`, with the scheduler, so two copies of the library share it.
 - **Tests use the manual clock and a seeded random.** Never assert on real
   frame timing.
+
+## Hot path
+
+`tick` in `scheduler.ts` and every effect's `step`, `draw` and `bounds` run
+on each frame for each live effect. A play runs many times per event during
+a gesture. `test/hot-path.test.ts` checks the countable rules.
+
+- **No allocation per entry or per particle in a frame.** No new arrays,
+  objects or closures in `tick`, `step`, `draw` or `bounds`. Reuse one object
+  per instance (`createBox().rect()`, the confetti pose) and reset arrays with
+  `length = 0`.
+- **No document queries and no forced layout in a play.** Work that walks the
+  document waits for the next frame and runs once there, like the top-layer
+  check behind `stage.stale`. A frame reads `scrollX` and `scrollY` at most
+  once.
+- **Measure once what does not change.** Text metrics, colors and option
+  values are read on create or on the first draw, not on every frame.
+- **Prove a change with numbers, not by reading the code.** Pixel output must
+  stay identical under the seeded random and the manual clock. Keep a change
+  only if it moves a measured number: frame time, allocations, input cost or
+  gzip size.
+- **Budgets in `.size-limit.json` sit just above the current sizes.** Raise
+  one only with a reason in the commit body.
