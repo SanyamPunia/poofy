@@ -150,6 +150,11 @@ pnpm check   # all of the above, this is the gate
   SanyamPunia/poofy` finds it on GitHub. Keep it in step with the README
   when the API changes.
 - **`app/not-found.tsx` is the 404 page.**
+- **`app/opengraph-image.tsx` draws the social card** with `next/og` at build
+  time, and `twitter-image.tsx` re-exports it. The renderer cannot read CSS
+  variables or `next/font`, so it copies the light theme hexes and loads
+  a static font from `apps/site/assets/` (Shantell Sans 600, OFL). It shows
+  the pointer mark and the name only.
 - **A snippet that builds on one shown before it passes `base`** to
   `CodeBlock`. `lib/line-diff.ts` finds the lines it adds, and the block
   highlights them. Derive the second snippet from the first in code, so the
