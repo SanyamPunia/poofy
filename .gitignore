@@ -11,3 +11,4 @@ next-env.d.ts
 apps/site/AGENTS.md
 .vercel
 .env*
+apps/site/public/r

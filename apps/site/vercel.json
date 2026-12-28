@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "pnpm --filter poofy build && pnpm --filter @poofy/react build && next build"
+  "buildCommand": "pnpm --filter poofy build && pnpm --filter @poofy/react build && node ../../scripts/registry.mjs && next build"
 }
