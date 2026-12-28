@@ -12,9 +12,10 @@ export function createColorResolver(scope: Element): (token: string) => string {
     if (!NEEDS_PROBE.test(token)) return token;
     const hit = cache.get(token);
     if (hit !== undefined) return hit;
+    // A computed color does not depend on `display`, and a probe with no box
+    // never touches layout.
     const probe = document.createElement("span");
-    probe.style.cssText =
-      "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+    probe.style.display = "none";
     probe.style.color = token;
     // A child of <input>, <textarea> or <video> has no computed color in
     // Chromium and Firefox, since it is not in their shadow tree, so retry on
