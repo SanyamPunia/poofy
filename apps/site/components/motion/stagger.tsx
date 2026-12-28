@@ -58,18 +58,21 @@ export function Stagger({
   );
 }
 
-/** One step of a Stagger. */
+/** One step of a Stagger. `as="li"` keeps it valid inside a list. */
 export function StaggerItem({
   children,
   className,
+  as = "div",
 }: {
   children: ReactNode;
   className?: string;
+  as?: "div" | "li";
 }) {
+  const Item = as === "li" ? motion.li : motion.div;
   return (
-    <motion.div variants={ITEM} className={className}>
+    <Item variants={ITEM} className={className}>
       {children}
-    </motion.div>
+    </Item>
   );
 }
 

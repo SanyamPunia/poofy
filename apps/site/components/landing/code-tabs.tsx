@@ -5,7 +5,7 @@ import { snippet } from "@/lib/snippet";
 export function CodeTabs() {
   return (
     <CodeBlock
-      className="w-full max-w-2xl"
+      className="w-full"
       files={[
         { id: "js", label: "JavaScript", code: snippet("confetti", "click", {}, "js") },
         { id: "react", label: "React", code: snippet("confetti", "click", {}, "react") },

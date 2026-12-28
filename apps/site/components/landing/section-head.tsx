@@ -20,7 +20,9 @@ export function SectionHead({
         <p className="font-display text-small font-medium text-ink-muted">{eyebrow}</p>
       </StaggerItem>
       <StaggerItem>
-        <h2 className="font-display text-display font-semibold text-ink">{title}</h2>
+        <h2 className="text-balance font-display text-display font-semibold text-ink">
+          {title}
+        </h2>
       </StaggerItem>
       {children ? (
         <StaggerItem>
