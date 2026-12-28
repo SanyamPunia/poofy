@@ -3,6 +3,7 @@
 import { usePoofy } from "@poofy/react";
 import { motion, type Variants } from "motion/react";
 import { STAGGER_ITEM, Stagger } from "@/components/motion/stagger";
+import { setCursorEffect, useCursorEffect } from "@/components/site/cursor-effect";
 import { Mark } from "@/components/site/marks";
 import { EFFECTS, type EffectEntry } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
@@ -13,48 +14,73 @@ const BOX: Variants = {
   press: { scale: 0.94, transition: { type: "spring", bounce: 0.4, duration: 0.35 } },
 };
 
-function Tile({ entry }: { entry: EffectEntry }) {
-  const ref = usePoofy<object, HTMLDivElement>(entry.effect, { on: entry.trigger });
+function Tile({ entry, chosen }: { entry: EffectEntry; chosen: boolean }) {
+  const ref = usePoofy<object, HTMLButtonElement>(entry.effect, { on: entry.trigger });
   return (
     // The root catches the pointer and never moves, so its hit box stays put.
     // Only the box inside lifts, through the "lift" and "press" labels this
     // root passes down. A box that caught its own hover would lift out from
     // under a pointer at its bottom edge, drop, and catch it again.
-    <motion.div
+    <motion.button
       ref={ref}
+      type="button"
       variants={STAGGER_ITEM}
       whileHover="lift"
       whileTap="press"
+      aria-pressed={chosen}
+      onClick={() => setCursorEffect(entry.name)}
       data-fx-pad=""
+      data-cuelume-select=""
       className={cn(
-        "group flex cursor-pointer select-none flex-col items-center gap-2",
+        "group focus-ring flex cursor-pointer select-none flex-col items-center gap-2 rounded-3xl",
         HUE[entry.hue].text,
       )}
     >
-      <motion.div
+      <motion.span
         variants={BOX}
-        className="grid size-18 place-items-center rounded-3xl bg-raised shadow-soft ring-1 ring-stroke transition-colors duration-200 group-hover:ring-stroke-strong sm:size-22"
+        className={cn(
+          "grid size-18 place-items-center rounded-3xl bg-raised shadow-soft ring-1 transition-colors duration-200 sm:size-22",
+          chosen ? "ring-stroke-strong" : "ring-stroke group-hover:ring-stroke-strong",
+        )}
       >
         <Mark name={entry.name} className="size-12 sm:size-14" />
-      </motion.div>
-      <span className="font-display text-tiny font-medium text-ink-muted transition-colors duration-200 group-hover:text-ink">
-        {entry.hint.toLowerCase()}
+      </motion.span>
+      <span
+        className={cn(
+          "relative font-display text-tiny font-medium transition-colors duration-200",
+          chosen ? "text-ink" : "text-ink-muted group-hover:text-ink",
+        )}
+      >
+        {entry.name}
+        {chosen ? (
+          <motion.span
+            layoutId="hero-cursor-pick"
+            aria-hidden="true"
+            className="absolute top-full left-1/2 mt-1 size-1 -translate-x-1/2 rounded-full bg-ink"
+          />
+        ) : null}
       </span>
-    </motion.div>
+    </motion.button>
   );
 }
 
-/** A row of effect tiles. Each one plays its own effect on its own trigger. */
+/**
+ * A row of effect tiles. Each plays its own effect on its own trigger, and a
+ * click makes it the effect for every click on the page.
+ */
 export function Tiles() {
+  const current = useCursorEffect();
   return (
     // No `play`: it follows the hero's Stagger, so the tiles land last.
-    <Stagger
-      gap={0.05}
-      className="flex flex-wrap items-end justify-center gap-x-6 gap-y-6 sm:gap-x-10"
-    >
-      {EFFECTS.map((entry) => (
-        <Tile key={entry.name} entry={entry} />
-      ))}
-    </Stagger>
+    <fieldset aria-label="Cursor effect" className="min-w-0">
+      <Stagger
+        gap={0.05}
+        className="flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-10"
+      >
+        {EFFECTS.map((entry) => (
+          <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
+        ))}
+      </Stagger>
+    </fieldset>
   );
 }

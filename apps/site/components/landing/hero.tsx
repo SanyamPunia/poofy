@@ -5,19 +5,12 @@ import { ButtonLink } from "@/components/ui/button";
 import { InstallPill } from "@/components/ui/install-pill";
 import { PAGE_WIDTH } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { HeroWord } from "./hero-word";
 import { Tiles } from "./tiles";
-
-const WORD = [
-  { ch: "c", cls: "text-pink" },
-  { ch: "l", cls: "text-amber" },
-  { ch: "i", cls: "text-mint" },
-  { ch: "c", cls: "text-sky" },
-  { ch: "k", cls: "text-lilac" },
-];
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden">
+    <section id="hero" className="relative overflow-hidden">
       <div
         aria-hidden="true"
         className="paper absolute inset-0 [mask-image:radial-gradient(ellipse_at_50%_40%,black_35%,transparent_75%)]"
@@ -47,16 +40,7 @@ export function Hero() {
             every{" "}
             <span className="inline-flex items-baseline">
               <LogoMark className="mr-1 inline-block size-[0.9em] -rotate-12 translate-y-[0.12em]" />
-              <span className="tracking-tight">
-                <span className="sr-only">click</span>
-                {WORD.map((l, i) => (
-                  // The letters are static, so the index is a stable key.
-                  // biome-ignore lint/suspicious/noArrayIndexKey: fixed word
-                  <span key={i} aria-hidden="true" className={l.cls}>
-                    {l.ch}
-                  </span>
-                ))}
-              </span>
+              <HeroWord />
             </span>
             .
           </h1>
@@ -80,7 +64,7 @@ export function Hero() {
         <div className="mt-10 flex flex-col items-center gap-5">
           <StaggerItem>
             <p className="font-display text-small font-medium text-ink-muted">
-              Try each one, or click anywhere
+              Pick an effect for your cursor, then click anywhere
             </p>
           </StaggerItem>
           <Tiles />

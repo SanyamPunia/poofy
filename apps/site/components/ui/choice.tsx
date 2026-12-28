@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Look = "pill" | "chip" | "tab";
+type Look = "pill" | "chip" | "tab" | "icon";
 
 const LOOK: Record<Look, { base: string; on: string; off: string; fill: string }> = {
   // An effect or a tab: the chosen one sits on a raised pill.
@@ -19,6 +19,15 @@ const LOOK: Record<Look, { base: string; on: string; off: string; fill: string }
     base: "h-7 px-3 font-display font-medium",
     on: "text-ink",
     off: "text-ink-muted hover:text-ink",
+    fill: "bg-surface ring-1 ring-stroke",
+  },
+  // An icon-only option, such as an effect mark in the cursor pill.
+  icon: {
+    base: "size-9 justify-center",
+    // Dim the icon itself, never the button: opacity on the button would
+    // give it its own stacking context, and the sliding fill would cover it.
+    on: "",
+    off: "",
     fill: "bg-surface ring-1 ring-stroke",
   },
   // A trigger name: mono, and the chosen one inverts.
@@ -37,6 +46,8 @@ interface ChoiceProps {
   group: string;
   look?: Look;
   className?: string;
+  /** Required when the children have no text, as in the icon look. */
+  "aria-label"?: string;
   children: ReactNode;
 }
 
@@ -47,6 +58,7 @@ export function Choice({
   group,
   look = "pill",
   className,
+  "aria-label": label,
   children,
 }: ChoiceProps) {
   const l = LOOK[look];
@@ -54,6 +66,7 @@ export function Choice({
     <button
       type="button"
       aria-pressed={selected}
+      aria-label={label}
       onClick={onSelect}
       data-cuelume-select=""
       className={cn(
