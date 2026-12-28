@@ -1,0 +1,38 @@
+{
+  "name": "@poofy/react",
+  "version": "0.0.0",
+  "description": "React hook for poofy.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json && node scripts/check-directive.mjs",
+    "tc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "poofy": "workspace:*",
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "poofy": "workspace:*",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsup": "9.0.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

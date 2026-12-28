@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["@vitest/browser-playwright"],
+    "paths": {
+      "poofy": ["../poofy/src/index.ts"],
+      "poofy/*": ["../poofy/src/effects/*.ts"]
+    }
+  },
+  "include": ["src", "test", "*.config.ts"]
+}
