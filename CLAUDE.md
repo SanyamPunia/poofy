@@ -150,6 +150,18 @@ pnpm check   # all of the above, this is the gate
   SanyamPunia/poofy` finds it on GitHub. Keep it in step with the README
   when the API changes.
 - **`app/not-found.tsx` is the 404 page.**
+- **A snippet that builds on one shown before it passes `base`** to
+  `CodeBlock`. `lib/line-diff.ts` finds the lines it adds, and the block
+  highlights them. Derive the second snippet from the first in code, so the
+  two cannot drift.
+- **"Copy page" reads the rendered article** (`lib/page-markdown.ts`). Code
+  comes from `data-code` and `data-code-lang` on `CodeBlock` and
+  `InstallPill`, because torph repeats its text for screen readers. Buttons,
+  navs, icons, `aria-hidden` and `data-fx-pad` elements are left out. New
+  docs markup must still read as Markdown: check the copy after a change.
+- **A sliding nav fill moves only after reader input.** A reload restores
+  the scroll after the first paint, and the fill must not slide to the
+  restored section. `useReaderMoved` in `docs-nav.tsx` gates `layoutId`.
 - **Real input finds what unit tests cannot.** WebKit on iOS reports a tap's
   `click` with `pointerType` "mouse", so click-like triggers take the type
   from the press. A change to a trigger needs an e2e case, not only a unit
