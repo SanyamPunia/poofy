@@ -1,0 +1,23 @@
+{
+  "name": "poofy-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "dev": "pnpm --filter playground dev",
+    "tc": "pnpm -r tc",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "pnpm -r --filter poofy --filter @poofy/react test",
+    "build": "pnpm --filter poofy build && pnpm --filter @poofy/react build && pnpm --filter site build",
+    "size": "pnpm --filter poofy size",
+    "ssr": "node -e \"Promise.all([import('./packages/poofy/dist/index.js'), import('./packages/react/dist/index.js')]).then(() => console.log('ssr import ok'))\"",
+    "check": "pnpm tc && pnpm lint && pnpm build && pnpm test && pnpm size && pnpm ssr && pnpm e2e",
+    "e2e": "pnpm --filter playground e2e && pnpm --filter site e2e",
+    "site": "pnpm --filter site dev"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "typescript": "7.1.2"
+  }
+}
