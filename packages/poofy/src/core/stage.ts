@@ -126,6 +126,9 @@ export function release(s: StageState): void {
 
 export function destroy(s: StageState): void {
   s.cleanup?.();
+  // Frees the backing store now. A detached canvas keeps it until the next
+  // garbage collection, and quick stop and start cycles can pile them up.
+  release(s);
   s.canvas?.remove();
   Object.assign(s, createStageState());
 }
