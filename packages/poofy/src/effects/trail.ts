@@ -29,6 +29,9 @@ export const trail: Effect<TrailOptions> = {
     const color = env.color(o.color);
     const dots: Dot[] = [{ x: point.x, y: point.y, age: 0 }];
     const box = createBox();
+    // Kept across frames, so a long trail does not regrow two arrays each frame.
+    const left: number[] = [];
+    const right: number[] = [];
     let ended = false;
     return {
       update(p) {
@@ -48,8 +51,8 @@ export const trail: Effect<TrailOptions> = {
         if (n === 0) return;
         // One filled ribbon, not a stroke per segment. Separate segments overlap
         // at each joint and paint dark beads along a translucent line.
-        const left: number[] = [];
-        const right: number[] = [];
+        left.length = 0;
+        right.length = 0;
         for (let i = 0; i < n; i++) {
           const d = dots[i];
           if (!d) continue;

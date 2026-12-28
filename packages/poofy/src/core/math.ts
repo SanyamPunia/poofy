@@ -14,6 +14,8 @@ export function createBox(): {
   let x1 = 0;
   let y1 = 0;
   let empty = true;
+  // One object per box. The scheduler reads it before the next draw.
+  const out: Rect = { x: 0, y: 0, width: 0, height: 0 };
   return {
     add(x, y, r = 0) {
       if (empty) {
@@ -32,9 +34,12 @@ export function createBox(): {
     reset() {
       empty = true;
     },
-    rect: () =>
-      empty
-        ? { x: 0, y: 0, width: 0, height: 0 }
-        : { x: x0, y: y0, width: x1 - x0, height: y1 - y0 },
+    rect() {
+      out.x = empty ? 0 : x0;
+      out.y = empty ? 0 : y0;
+      out.width = empty ? 0 : x1 - x0;
+      out.height = empty ? 0 : y1 - y0;
+      return out;
+    },
   };
 }
