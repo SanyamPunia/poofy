@@ -1,5 +1,5 @@
-import { defineEffect } from "../core/define";
 import { createBox } from "../core/math";
+import type { Effect } from "../core/types";
 
 export interface TrailOptions {
   /** CSS color. Default `currentColor`. */
@@ -18,7 +18,9 @@ interface Dot {
   age: number;
 }
 
-export const trail = defineEffect<TrailOptions>({
+// Typed directly, not through defineEffect: the build then has no shared
+// chunk for an identity function, which bundlers warn about.
+export const trail: Effect<TrailOptions> = {
   name: "trail",
   kind: "stream",
   defaults: { color: "currentColor", width: 3, life: 280, opacity: 0.6 },
@@ -77,4 +79,4 @@ export const trail = defineEffect<TrailOptions>({
       bounds: () => box.rect(),
     };
   },
-});
+};

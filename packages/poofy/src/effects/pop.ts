@@ -1,6 +1,6 @@
-import { defineEffect } from "../core/define";
 import { cubicBezier } from "../core/easing";
 import { clamp01, lerp } from "../core/math";
+import type { Effect } from "../core/types";
 
 export interface PopOptions {
   text: string;
@@ -18,7 +18,9 @@ const RISE = cubicBezier(0.16, 1, 0.3, 1);
 /** Overshoots past 1, so the text lands with a small bounce. */
 const POP = cubicBezier(0.34, 1.56, 0.64, 1);
 
-export const pop = defineEffect<PopOptions>({
+// Typed directly, not through defineEffect: the build then has no shared
+// chunk for an identity function, which bundlers warn about.
+export const pop: Effect<PopOptions> = {
   name: "pop",
   kind: "burst",
   defaults: {
@@ -63,4 +65,4 @@ export const pop = defineEffect<PopOptions>({
       bounds: () => box,
     };
   },
-});
+};

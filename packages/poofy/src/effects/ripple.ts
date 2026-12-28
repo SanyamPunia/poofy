@@ -1,6 +1,6 @@
-import { defineEffect } from "../core/define";
 import { cubicBezier } from "../core/easing";
 import { clamp01, lerp } from "../core/math";
+import type { Effect } from "../core/types";
 
 export interface RippleOptions {
   /** CSS color. Default `currentColor`, the text color where the event happened. */
@@ -21,7 +21,9 @@ export interface RippleOptions {
 
 const EASE = cubicBezier(0.2, 0.7, 0.4, 1);
 
-export const ripple = defineEffect<RippleOptions>({
+// Typed directly, not through defineEffect: the build then has no shared
+// chunk for an identity function, which bundlers warn about.
+export const ripple: Effect<RippleOptions> = {
   name: "ripple",
   kind: "burst",
   defaults: {
@@ -68,4 +70,4 @@ export const ripple = defineEffect<RippleOptions>({
       bounds: () => box,
     };
   },
-});
+};

@@ -1,6 +1,6 @@
-import { defineEffect } from "../core/define";
 import { cubicBezier } from "../core/easing";
 import { clamp01 } from "../core/math";
+import type { Effect } from "../core/types";
 
 export interface SparkleOptions {
   count: number;
@@ -45,7 +45,9 @@ function star(
   g.fill();
 }
 
-export const sparkle = defineEffect<SparkleOptions>({
+// Typed directly, not through defineEffect: the build then has no shared
+// chunk for an identity function, which bundlers warn about.
+export const sparkle: Effect<SparkleOptions> = {
   name: "sparkle",
   kind: "burst",
   defaults: {
@@ -102,4 +104,4 @@ export const sparkle = defineEffect<SparkleOptions>({
       bounds: () => box,
     };
   },
-});
+};

@@ -1,4 +1,4 @@
-import { defineEffect } from "../core/define";
+import type { Effect } from "../core/types";
 import { pose } from "./confetti-motion";
 
 export interface ConfettiOptions {
@@ -27,7 +27,9 @@ interface Pixel {
   duration: number;
 }
 
-export const confetti = defineEffect<ConfettiOptions>({
+// Typed directly, not through defineEffect: the build then has no shared
+// chunk for an identity function, which bundlers warn about.
+export const confetti: Effect<ConfettiOptions> = {
   name: "confetti",
   kind: "burst",
   defaults: {
@@ -92,4 +94,4 @@ export const confetti = defineEffect<ConfettiOptions>({
       bounds: () => box,
     };
   },
-});
+};

@@ -1,6 +1,6 @@
-import { defineEffect } from "../core/define";
 import { cubicBezier } from "../core/easing";
 import { clamp01, lerp } from "../core/math";
+import type { Effect } from "../core/types";
 
 export interface ChargeOptions {
   /** CSS color. Default `currentColor`. */
@@ -20,7 +20,9 @@ export interface ChargeOptions {
 const OUT = cubicBezier(0.16, 1, 0.3, 1);
 const APPEAR = 120;
 
-export const charge = defineEffect<ChargeOptions>({
+// Typed directly, not through defineEffect: the build then has no shared
+// chunk for an identity function, which bundlers warn about.
+export const charge: Effect<ChargeOptions> = {
   name: "charge",
   kind: "stream",
   defaults: {
@@ -119,4 +121,4 @@ export const charge = defineEffect<ChargeOptions>({
       bounds: () => box,
     };
   },
-});
+};
