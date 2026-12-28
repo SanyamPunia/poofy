@@ -61,7 +61,8 @@ export const confetti: Effect<ConfettiOptions> = {
         dx: Math.cos(angle) * distance,
         dy: Math.sin(angle) * distance,
         size,
-        color: colors[i % colors.length] ?? "currentColor",
+        // `colors` is never empty, so the index is always in range.
+        color: colors[i % colors.length] as string,
         duration: o.duration + i * o.stagger,
       });
     }

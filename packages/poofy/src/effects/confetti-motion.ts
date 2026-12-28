@@ -35,18 +35,12 @@ export function pose(
 ): Pose | null {
   if (elapsed >= duration) return null;
   const t = EASE(Math.max(elapsed, 0) / duration);
-  if (t <= SPLIT) {
-    const k = t / SPLIT;
-    out.x = lerp(START, dx * 0.75, k);
-    out.y = lerp(START, dy * 0.65, k);
-    out.scale = 1;
-    out.opacity = lerp(0.95, 0.85, k);
-    return out;
-  }
-  const k = (t - SPLIT) / (1 - SPLIT);
-  out.x = lerp(dx * 0.75, dx, k);
-  out.y = lerp(dy * 0.65, dy + fall, k);
-  out.scale = lerp(1, 0.3, k);
-  out.opacity = lerp(0.85, 0, k);
+  // `a` is the first half, up to the middle keyframe.
+  const a = t <= SPLIT;
+  const k = a ? t / SPLIT : (t - SPLIT) / (1 - SPLIT);
+  out.x = lerp(a ? START : dx * 0.75, a ? dx * 0.75 : dx, k);
+  out.y = lerp(a ? START : dy * 0.65, a ? dy * 0.65 : dy + fall, k);
+  out.scale = a ? 1 : lerp(1, 0.3, k);
+  out.opacity = a ? lerp(0.95, 0.85, k) : lerp(0.85, 0, k);
   return out;
 }
