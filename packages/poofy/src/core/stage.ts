@@ -12,6 +12,8 @@ export interface StageState {
   /** Union of what the last frame painted, in CSS pixels. */
   dirty: Rect | null;
   popover: boolean;
+  /** A play happened since the last top-layer check. */
+  stale: boolean;
   cleanup: (() => void) | null;
 }
 
@@ -25,6 +27,7 @@ export function createStageState(): StageState {
     allocated: false,
     dirty: null,
     popover: false,
+    stale: false,
     cleanup: null,
   };
 }
@@ -46,22 +49,8 @@ function readHeight(): number {
   return Math.max(lvh, window.innerHeight);
 }
 
-const CANVAS_STYLE = [
-  "position:fixed",
-  "top:0",
-  "left:0",
-  "right:auto",
-  "bottom:auto",
-  "margin:0",
-  "padding:0",
-  "border:0",
-  "background:transparent",
-  "overflow:visible",
-  "pointer-events:none",
-  "z-index:2147483647",
-  "max-width:none",
-  "max-height:none",
-].join(";");
+const CANVAS_STYLE =
+  "position:fixed;top:0;left:0;right:auto;bottom:auto;margin:0;padding:0;border:0;background:transparent;overflow:visible;pointer-events:none;z-index:2147483647;max-width:none;max-height:none";
 
 export function ensureCanvas(s: StageState): void {
   if (s.canvas) {
@@ -141,15 +130,13 @@ export function destroy(s: StageState): void {
   Object.assign(s, createStageState());
 }
 
+/**
+ * One query for both kinds, so the document is walked once. This runs only
+ * where `showPopover` exists, and every engine with popovers knows `:modal`.
+ */
 function otherTopLayerOpen(canvas: HTMLCanvasElement): boolean {
-  for (const selector of [":modal", ":popover-open"]) {
-    try {
-      for (const el of document.querySelectorAll(selector)) {
-        if (el !== canvas) return true;
-      }
-    } catch {
-      // The engine does not know this selector.
-    }
+  for (const el of document.querySelectorAll(":modal,:popover-open")) {
+    if (el !== canvas) return true;
   }
   return false;
 }

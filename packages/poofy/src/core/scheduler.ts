@@ -54,11 +54,15 @@ export function getRuntime(): Runtime {
   return store[KEY];
 }
 
-/** Makes the canvas ready, so an effect's `create` sees the right DPR. */
+/**
+ * Makes the canvas ready, so an effect's `create` sees the right DPR. The
+ * top-layer check waits for the next frame: it queries the whole document, and
+ * a gesture can play many times per event.
+ */
 export function prepare(rt: Runtime): void {
   ensureCanvas(rt.stage);
   allocate(rt.stage);
-  raise(rt.stage);
+  rt.stage.stale = true;
 }
 
 function dropAt(rt: Runtime, index: number): void {
@@ -152,6 +156,11 @@ function tick(rt: Runtime, time: number): void {
   }
 
   const s = rt.stage;
+  // Before drawing, so the frame that shows a new effect is above any dialog.
+  if (s.stale) {
+    s.stale = false;
+    raise(s);
+  }
   const g = s.g;
   if (g && s.allocated) {
     const { dpr } = s;
