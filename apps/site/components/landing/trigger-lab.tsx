@@ -12,7 +12,7 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { EFFECTS, type EffectName, getEffect } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { snippet } from "@/lib/snippet";
-import { TRIGGERS } from "@/lib/triggers";
+import { cueOf, TRIGGERS } from "@/lib/triggers";
 import { cn } from "@/lib/utils";
 import { SectionHead } from "./section-head";
 
@@ -101,13 +101,9 @@ export function TriggerLab() {
             )}
           >
             <MarkSwap name={entry.name} className="size-24" />
-            <p className="font-display text-lead font-medium text-ink">
-              Try{" "}
-              <TextMorph as="span" className="align-baseline! font-mono text-body">
-                {trigger}
-              </TextMorph>{" "}
-              here
-            </p>
+            <TextMorph as="p" className="font-display text-lead font-medium text-ink">
+              {cueOf(trigger)}
+            </TextMorph>
             <p
               aria-live="polite"
               className="absolute bottom-4 font-display text-small text-ink-muted"

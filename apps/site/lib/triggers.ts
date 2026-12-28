@@ -4,6 +4,8 @@ export interface TriggerEntry {
   name: Trigger;
   kind: "point" | "gesture";
   blurb: string;
+  /** What a demo pad tells the reader to do. */
+  cue: string;
 }
 
 /**
@@ -14,26 +16,54 @@ const TABLE = {
   click: {
     kind: "point",
     blurb: "A single click. A double click fires it once, not twice.",
+    cue: "Click here",
   },
-  dblclick: { kind: "point", blurb: "The native double click." },
+  dblclick: {
+    kind: "point",
+    blurb: "The native double click.",
+    cue: "Double-click here",
+  },
   rightclick: {
     kind: "point",
     blurb: "A right click, ctrl+click on a Mac, or a long press on touch.",
+    cue: "Right-click here",
   },
-  down: { kind: "point", blurb: "The moment a button or finger goes down." },
-  up: { kind: "point", blurb: "The moment it comes back up." },
-  enter: { kind: "point", blurb: "The pointer arrives over the target." },
-  leave: { kind: "point", blurb: "The pointer goes away from the target." },
-  move: { kind: "gesture", blurb: "Plays while the pointer moves, ends when it rests." },
+  down: {
+    kind: "point",
+    blurb: "The moment a button or finger goes down.",
+    cue: "Press here",
+  },
+  up: { kind: "point", blurb: "The moment it comes back up.", cue: "Press and let go" },
+  enter: {
+    kind: "point",
+    blurb: "The pointer arrives over the target.",
+    cue: "Move in here",
+  },
+  leave: {
+    kind: "point",
+    blurb: "The pointer goes away from the target.",
+    cue: "Move in, then out",
+  },
+  move: {
+    kind: "gesture",
+    blurb: "Plays while the pointer moves, ends when it rests.",
+    cue: "Move around here",
+  },
   drag: {
     kind: "gesture",
     blurb: "Press and move. Starts after a few pixels, follows outside the target.",
+    cue: "Drag across here",
   },
   hold: {
     kind: "gesture",
     blurb: "Press and keep still. Reports progress up to one second.",
+    cue: "Press and hold here",
   },
-  wheel: { kind: "gesture", blurb: "Plays while the wheel or trackpad scrolls." },
+  wheel: {
+    kind: "gesture",
+    blurb: "Plays while the wheel or trackpad scrolls.",
+    cue: "Scroll over here",
+  },
 } satisfies Record<Trigger, Omit<TriggerEntry, "name">>;
 
 export const TRIGGERS: readonly TriggerEntry[] = (Object.keys(TABLE) as Trigger[]).map(
@@ -42,6 +72,11 @@ export const TRIGGERS: readonly TriggerEntry[] = (Object.keys(TABLE) as Trigger[
     ...TABLE[name],
   }),
 );
+
+/** What a demo pad tells the reader to do for this trigger. */
+export function cueOf(trigger: Trigger): string {
+  return TABLE[trigger].cue;
+}
 
 export function isTrigger(value: string | null | undefined): value is Trigger {
   return value != null && value in TABLE;
