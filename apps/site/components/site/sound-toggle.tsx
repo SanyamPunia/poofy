@@ -15,7 +15,11 @@ export function SoundToggle() {
 
   // Read after mount, so the server and the first client render agree.
   useEffect(() => {
-    const saved = localStorage.getItem(KEY) !== "off";
+    // Storage access throws when the browser blocks it. Sound stays on then.
+    let saved = true;
+    try {
+      saved = localStorage.getItem(KEY) !== "off";
+    } catch {}
     setOn(saved);
     setEnabled(saved);
   }, []);
@@ -24,7 +28,9 @@ export function SoundToggle() {
     const next = !on;
     setOn(next);
     setEnabled(next);
-    localStorage.setItem(KEY, next ? "on" : "off");
+    try {
+      localStorage.setItem(KEY, next ? "on" : "off");
+    } catch {}
     if (next && (await unlock())) play("select");
   };
 

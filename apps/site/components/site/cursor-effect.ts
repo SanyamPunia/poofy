@@ -6,9 +6,14 @@ import { EFFECTS, type EffectName } from "@/lib/effects";
 const KEY = "poofy-site:cursor";
 const FALLBACK: EffectName = "confetti";
 const listeners = new Set<() => void>();
+// Holds the choice when the browser blocks storage, where every access throws.
+let memory: string | null = null;
 
 function read(): EffectName {
-  const saved = localStorage.getItem(KEY);
+  let saved = memory;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {}
   return EFFECTS.some((e) => e.name === saved) ? (saved as EffectName) : FALLBACK;
 }
 
@@ -24,7 +29,12 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function setCursorEffect(name: EffectName): void {
-  localStorage.setItem(KEY, name);
+  try {
+    localStorage.setItem(KEY, name);
+  } catch {
+    // Blocked storage. The choice still applies until the page closes.
+    memory = name;
+  }
   for (const listener of listeners) listener();
 }
 
