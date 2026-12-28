@@ -84,7 +84,7 @@ pnpm check   # all of the above, this is the gate
   `components/docs/`, `components/playground/`, `components/site/` (header,
   footer, logo, effect marks, the mark swap, the sound toggle, providers and
   the page-wide confetti), `components/motion/` (the `Stagger` entrance and
-  scroll reveal) and `components/ui/` (button, choice, slider, tooltip, copy
+  scroll reveal, `StaggerItem as="li"` inside lists) and `components/ui/` (button, choice, slider, tooltip, copy
   button, code block, language icon). `lib/` holds no
   React: `effects.ts` is the effect registry, `triggers.ts` the trigger
   blurbs, `options.ts` the option docs, `snippet.ts` the code generator and
@@ -110,7 +110,9 @@ pnpm check   # all of the above, this is the gate
   plugin in `lib/syntax-morph.ts`: it cuts the code into sugar-high tokens,
   each a box whose kind is colored by the `--sh-*` variables, and keeps the
   boxes at rest, so colors hold through a morph. The server renders
-  sugar-high's HTML and torph takes over on mount.
+  sugar-high's HTML and torph takes over on mount. The hero word cycles
+  through triggers with `rainbow()` in `lib/rainbow-morph.ts`, which gives each
+  letter a mark hue the same way.
 - **Sound is cuelume, kept quiet.** Every control plays the crisp `select`
   cue, never the sweeping `tap`, `navigate`, `open` or `close`. Volume is
   0.45 and the body carries `data-cuelume-emphasis="subtle"`. No sound on
@@ -118,7 +120,24 @@ pnpm check   # all of the above, this is the gate
   localStorage.
 - **A mark is a pointer with its effect frozen at the tip** (`components/site/marks.tsx`). No faces or mascots.
 - **An element with `data-fx-pad` plays its own effect.** The page-wide
-  confetti skips it and `CONTROLS`.
+  effect skips it and `CONTROLS`.
+- **The visitor picks the page-wide effect.** `components/site/cursor-effect.ts`
+  holds the choice in localStorage (`poofy-site:cursor`, confetti by default)
+  through `useSyncExternalStore`. The hero tiles and the floating
+  `CursorPill` set it, and `PageFx` plays it on the effect's own trigger.
+- **A demo pad tells the reader what to do with `cueOf(trigger)`** from
+  `lib/triggers.ts` ("Press and hold here"), never by printing the trigger
+  name.
+- **Docs and playground on phones.** The docs sidebar becomes `DocsJump`, a
+  sticky menu under the header that shares the sidebar's scroll tracking.
+  Sections use `scroll-mt-32` below `lg` to clear it. The playground pad
+  sticks above its controls at every width, so a slider can be tested while
+  it moves.
+- **Effect cards demo themselves.** `GhostCursor` moves a fake pointer into a
+  card the first time it is in view and sends real pointer events to the
+  pad, so the library plays the effect. It skips reduced motion and
+  automated browsers (`navigator.webdriver`), so e2e tests see only their own
+  input. The one test of the demo overrides `webdriver`.
 - **Real input finds what unit tests cannot.** WebKit on iOS reports a tap's
   `click` with `pointerType` "mouse", so click-like triggers take the type
   from the press. A change to a trigger needs an e2e case, not only a unit
