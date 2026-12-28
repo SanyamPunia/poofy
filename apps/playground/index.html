@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>poofy playground</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>poofy playground</h1>
+      <p><a href="/react.html">React page</a></p>
+
+      <h2>Confetti</h2>
+      <section id="down" class="pad">Press here (down, mouse only, like the portfolio)</section>
+      <section id="click" class="pad">Click here (click, any pointer)</section>
+      <section id="themed" class="pad" style="--fx-a: rgb(37, 99, 235); --fx-b: rgb(220, 38, 38)">
+        Click here (colors from <code>var(--fx-a)</code> and <code>var(--fx-b)</code>)
+        <button type="button">A button, skipped by CONTROLS</button>
+      </section>
+
+      <h2>Parity with the portfolio burst</h2>
+      <p>Left: the portfolio's DOM and WAAPI burst. Right: the library. Press either side.</p>
+      <div class="compare">
+        <section id="reference" class="pad">Portfolio</section>
+        <section id="library" class="pad">Library</section>
+      </div>
+
+      <h2>Effects</h2>
+      <p>Each effect on its default trigger, then on one other.</p>
+      <div class="grid" id="effects">
+        <section class="tile" id="e-ripple-down">ripple, down</section>
+        <section class="tile" id="e-ripple-enter">ripple, enter</section>
+        <section class="tile" id="e-sparkle-click">sparkle, click</section>
+        <section class="tile" id="e-sparkle-dblclick">sparkle, dblclick</section>
+        <section class="tile" id="e-pop-click">pop, click</section>
+        <section class="tile" id="e-pop-rightclick">pop, rightclick</section>
+        <section class="tile" id="e-trail-move">trail, move</section>
+        <section class="tile" id="e-trail-drag" style="color: rgb(220, 38, 38)">trail, drag (red from currentColor)</section>
+        <section class="tile" id="e-charge-hold">charge, hold</section>
+        <section class="tile" id="e-charge-big" style="color: rgb(37, 99, 235)">charge, hold, radius 28</section>
+        <section class="tile" id="e-ripple-wheel">ripple, wheel</section>
+        <section class="tile" id="e-confetti-up">confetti, up</section>
+      </div>
+
+      <h2>Triggers</h2>
+      <p>Each tile binds one trigger. Point triggers play confetti. Gesture triggers play a probe stream. The counts are create, update and end.</p>
+      <div id="triggers" class="grid"></div>
+
+      <h2>Top layer</h2>
+      <button type="button" id="dialog-open">Open a modal dialog</button>
+      <dialog id="dialog">
+        <p>Press inside. Effects draw above the dialog.</p>
+        <section id="in-dialog" class="pad">Press here</section>
+        <button type="button" id="dialog-close">Close</button>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
