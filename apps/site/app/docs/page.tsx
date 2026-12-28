@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { DocsNav, type NavGroup } from "@/components/docs/docs-nav";
+import Link from "next/link";
+import { DocsJump, DocsNav, type NavGroup } from "@/components/docs/docs-nav";
+import { EffectTry } from "@/components/docs/effect-try";
 import { C, DocSection, Item, List, P, RefTable, SubHead } from "@/components/docs/prose";
 import { Mark } from "@/components/site/marks";
 import { CodeBlock } from "@/components/ui/code-block";
@@ -115,6 +117,7 @@ export default function DocsPage() {
       </aside>
 
       <article className="flex min-w-0 max-w-3xl flex-1 flex-col gap-16">
+        <DocsJump groups={GROUPS} />
         <header className="flex flex-col gap-3">
           <h1 className="font-display text-display font-semibold text-ink">Docs</h1>
           <p className="text-lead text-ink-secondary">
@@ -231,11 +234,22 @@ export default function DocsPage() {
                 </SubHead>
                 <P>
                   {entry.blurb} It is a {entry.effect.kind}, and reads best on{" "}
-                  <C>{entry.trigger}</C>.
+                  <C>{entry.trigger}</C>.{" "}
+                  <Link
+                    href={`/playground?effect=${entry.name}&on=${entry.trigger}`}
+                    data-cuelume-navigate="select"
+                    className="focus-ring rounded-sm text-ink underline decoration-stroke-strong underline-offset-4 transition-all duration-150 hover:decoration-ink"
+                  >
+                    Tune it in the playground
+                  </Link>
+                  .
                 </P>
-                <CodeBlock
-                  code={`import { ${entry.name} } from "poofy/${entry.name}";`}
-                />
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
+                  <CodeBlock
+                    code={`import { ${entry.name} } from "poofy/${entry.name}";`}
+                  />
+                  <EffectTry name={entry.name} />
+                </div>
                 <RefTable
                   head={["Option", "Default", "What it does"]}
                   rows={Object.keys(docs).map(

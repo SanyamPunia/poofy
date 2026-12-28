@@ -11,7 +11,7 @@ export function DocSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="flex scroll-mt-24 flex-col gap-4">
+    <section id={id} className="flex scroll-mt-32 lg:scroll-mt-24 flex-col gap-4">
       <h2 className="font-display text-title font-semibold text-ink">{title}</h2>
       {children}
     </section>
@@ -22,7 +22,7 @@ export function SubHead({ id, children }: { id?: string; children: ReactNode }) 
   return (
     <h3
       id={id}
-      className="mt-4 scroll-mt-24 font-display text-lead font-semibold text-ink"
+      className="mt-4 scroll-mt-32 lg:scroll-mt-24 font-display text-lead font-semibold text-ink"
     >
       {children}
     </h3>

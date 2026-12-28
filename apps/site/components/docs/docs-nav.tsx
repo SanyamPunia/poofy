@@ -1,7 +1,9 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { CaretDownIcon } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { TextMorph } from "torph/react";
 import { cn } from "@/lib/utils";
 
 export interface NavGroup {
@@ -94,5 +96,110 @@ export function DocsNav({
         </div>
       ))}
     </nav>
+  );
+}
+
+/**
+ * The docs menu below the sidebar's breakpoint: a bar under the header that
+ * names the section being read and opens the full list.
+ */
+export function DocsJump({ groups }: { groups: readonly NavGroup[] }) {
+  const [ids] = useState(() => groups.flatMap((g) => g.items.map((i) => i.id)));
+  const [active, setActive] = useActiveSection(ids);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const label = groups.flatMap((g) => g.items).find((i) => i.id === active)?.label ?? "";
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={root}
+      className="sticky top-16 z-30 -mx-5 bg-bg/85 px-5 py-2 backdrop-blur-md sm:-mx-8 sm:px-8 lg:hidden"
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="docs-jump-list"
+        onClick={() => setOpen((o) => !o)}
+        data-cuelume-select=""
+        className="focus-ring flex h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-raised pr-3 pl-4 ring-1 ring-stroke transition-all duration-200 hover:ring-stroke-strong active:scale-[0.98] aria-expanded:ring-stroke-strong"
+      >
+        <span className="flex min-w-0 items-center gap-2 font-display text-small">
+          <span className="text-ink-muted">On this page</span>
+          <span
+            aria-hidden="true"
+            className="inline-block size-1 shrink-0 rounded-full bg-stroke-strong"
+          />
+          <TextMorph as="span" className="align-baseline! truncate text-ink">
+            {label}
+          </TextMorph>
+        </span>
+        <CaretDownIcon
+          weight="bold"
+          aria-hidden="true"
+          className={cn(
+            "size-4 shrink-0 text-ink-muted transition-transform duration-200",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      <AnimatePresence>
+        {open ? (
+          <motion.nav
+            id="docs-jump-list"
+            aria-label="Docs"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.15 }}
+            className="absolute inset-x-5 top-full mt-1 flex max-h-[min(70svh,28rem)] origin-top flex-col gap-4 overflow-y-auto rounded-3xl bg-raised p-3 shadow-soft ring-1 ring-stroke sm:inset-x-8"
+          >
+            {groups.map((g) => (
+              <div key={g.title} className="flex flex-col gap-0.5">
+                <p className="px-3 pb-1 font-display text-tiny font-medium text-ink-muted">
+                  {g.title}
+                </p>
+                {g.items.map((item) => {
+                  const on = item.id === active;
+                  return (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      aria-current={on ? "location" : undefined}
+                      data-cuelume-select=""
+                      onClick={() => {
+                        setActive(item.id);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        "focus-ring rounded-full px-3 py-2 font-display text-small transition-all duration-150 active:scale-[0.98]",
+                        on
+                          ? "bg-surface text-ink"
+                          : "text-ink-secondary hover:bg-surface hover:text-ink",
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                })}
+              </div>
+            ))}
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
+    </div>
   );
 }
