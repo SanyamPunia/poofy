@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["@vitest/browser-playwright"]
+  },
+  "include": ["src", "test", "*.config.ts"]
+}

@@ -1,0 +1,111 @@
+[
+  {
+    "name": "core",
+    "path": "dist/index.js",
+    "import": "{ poofy }",
+    "gzip": true,
+    "limit": "6 KB"
+  },
+  {
+    "name": "core + confetti",
+    "path": ["dist/index.js", "dist/effects/confetti.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/confetti.js": "{ confetti }"
+    },
+    "gzip": true,
+    "limit": "6 KB"
+  },
+  {
+    "name": "confetti alone",
+    "path": "dist/effects/confetti.js",
+    "import": "{ confetti }",
+    "gzip": true,
+    "limit": "1.5 KB"
+  },
+  {
+    "name": "core + ripple",
+    "path": ["dist/index.js", "dist/effects/ripple.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/ripple.js": "{ ripple }"
+    },
+    "gzip": true,
+    "limit": "6 KB"
+  },
+  {
+    "name": "ripple alone",
+    "path": "dist/effects/ripple.js",
+    "import": "{ ripple }",
+    "gzip": true,
+    "limit": "1.5 KB"
+  },
+  {
+    "name": "core + sparkle",
+    "path": ["dist/index.js", "dist/effects/sparkle.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/sparkle.js": "{ sparkle }"
+    },
+    "gzip": true,
+    "limit": "6 KB"
+  },
+  {
+    "name": "sparkle alone",
+    "path": "dist/effects/sparkle.js",
+    "import": "{ sparkle }",
+    "gzip": true,
+    "limit": "1.5 KB"
+  },
+  {
+    "name": "core + pop",
+    "path": ["dist/index.js", "dist/effects/pop.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/pop.js": "{ pop }"
+    },
+    "gzip": true,
+    "limit": "6 KB"
+  },
+  {
+    "name": "pop alone",
+    "path": "dist/effects/pop.js",
+    "import": "{ pop }",
+    "gzip": true,
+    "limit": "1.5 KB"
+  },
+  {
+    "name": "core + trail",
+    "path": ["dist/index.js", "dist/effects/trail.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/trail.js": "{ trail }"
+    },
+    "gzip": true,
+    "limit": "6 KB"
+  },
+  {
+    "name": "trail alone",
+    "path": "dist/effects/trail.js",
+    "import": "{ trail }",
+    "gzip": true,
+    "limit": "1.5 KB"
+  },
+  {
+    "name": "core + charge",
+    "path": ["dist/index.js", "dist/effects/charge.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/charge.js": "{ charge }"
+    },
+    "gzip": true,
+    "limit": "6 KB"
+  },
+  {
+    "name": "charge alone",
+    "path": "dist/effects/charge.js",
+    "import": "{ charge }",
+    "gzip": true,
+    "limit": "1.5 KB"
+  }
+]

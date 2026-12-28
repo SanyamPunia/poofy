@@ -1,0 +1,56 @@
+{
+  "name": "poofy",
+  "version": "0.0.0",
+  "description": "Effects at the pointer, on any pointer interaction.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./confetti": {
+      "types": "./dist/effects/confetti.d.ts",
+      "default": "./dist/effects/confetti.js"
+    },
+    "./ripple": {
+      "types": "./dist/effects/ripple.d.ts",
+      "default": "./dist/effects/ripple.js"
+    },
+    "./sparkle": {
+      "types": "./dist/effects/sparkle.d.ts",
+      "default": "./dist/effects/sparkle.js"
+    },
+    "./pop": {
+      "types": "./dist/effects/pop.d.ts",
+      "default": "./dist/effects/pop.js"
+    },
+    "./trail": {
+      "types": "./dist/effects/trail.d.ts",
+      "default": "./dist/effects/trail.js"
+    },
+    "./charge": {
+      "types": "./dist/effects/charge.d.ts",
+      "default": "./dist/effects/charge.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "tc": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "size": "size-limit"
+  },
+  "devDependencies": {
+    "@size-limit/preset-small-lib": "14.3.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.1",
+    "size-limit": "14.3.0",
+    "tsup": "9.0.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
