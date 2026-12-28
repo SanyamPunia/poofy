@@ -72,7 +72,8 @@ export const sparkle = defineEffect<SparkleOptions>({
         color: colors[i % colors.length] ?? "currentColor",
       });
     }
-    const reach = o.maxDistance + o.size + 2;
+    // Either distance can be the larger one, so the box holds both.
+    const reach = Math.max(o.minDistance, o.maxDistance) + o.size + 2;
     const box = {
       x: point.x - reach,
       y: point.y - reach,

@@ -61,7 +61,8 @@ export const confetti = defineEffect<ConfettiOptions>({
       });
     }
 
-    const reach = o.maxDistance + largest + 2;
+    // Either distance can be the larger one, so the box holds both.
+    const reach = Math.max(o.minDistance, o.maxDistance) + largest + 2;
     const box = {
       x: point.x - reach,
       y: point.y - reach,

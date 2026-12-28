@@ -58,11 +58,11 @@ interface Run {
 }
 
 /** Steps an effect to its end, drawing each frame on a clean canvas. */
-function run<O>(effect: Effect<O>, seed = 1): Run {
+function run<O>(effect: Effect<O>, seed = 1, options: Partial<O> = {}): Run {
   const g = surface();
   const instance = effect.create(
     at(ORIGIN.x, ORIGIN.y, { progress: 0 }),
-    effect.defaults,
+    { ...effect.defaults, ...options },
     env(seed),
   );
   const result: Run = { frames: 0, painted: 0, outside: [], snapshot: [] };
@@ -145,6 +145,11 @@ const count = (data: Uint8ClampedArray) => {
   for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 0) n++;
   return n;
 };
+
+test("confetti and sparkle stay in bounds when minDistance passes maxDistance", () => {
+  expect(run(confetti, 1, { minDistance: 54, maxDistance: 10 }).outside).toEqual([]);
+  expect(run(sparkle, 1, { minDistance: 54, maxDistance: 10 }).outside).toEqual([]);
+});
 
 test("ripple: the ring grows", () => {
   const early = extent(paintedAt(ripple, 2));
