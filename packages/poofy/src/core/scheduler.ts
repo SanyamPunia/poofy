@@ -9,7 +9,7 @@ import {
   release,
   type StageState,
 } from "./stage";
-import type { Instance, Rect } from "./types";
+import type { Instance } from "./types";
 
 export const DEFAULT_BUDGET = 2000;
 /** A background tab can return after seconds. Longer steps make effects jump. */
@@ -116,41 +116,33 @@ export function settle(rt: Runtime): void {
   else release(rt.stage);
 }
 
-function union(a: Rect | null, b: Rect): Rect {
-  if (!a) return { ...b };
-  const x = Math.min(a.x, b.x);
-  const y = Math.min(a.y, b.y);
-  return {
-    x,
-    y,
-    width: Math.max(a.x + a.width, b.x + b.width) - x,
-    height: Math.max(a.y + a.height, b.y + b.height) - y,
-  };
-}
+const FAR = Number.POSITIVE_INFINITY;
 
 function tick(rt: Runtime, time: number): void {
   rt.frame = null;
   const dt = Math.min(Math.max(time - rt.last, 0), MAX_DT);
   rt.last = time;
 
+  // Hot path: this runs every frame for every live effect, so nothing here
+  // allocates per entry. The list is compacted in place and the dirty box is
+  // four numbers.
   // One effect that throws must not stop the loop for every other one, so a
   // failing entry is dropped and the frame goes on.
-  const drop = (e: Entry, error: unknown) => {
-    rt.total -= e.cost;
-    warn(`an effect threw and was removed: ${String(error)}`);
-  };
-  rt.entries = rt.entries.filter((e) => {
+  const list = rt.entries;
+  let kept = 0;
+  for (const e of list) {
+    let alive = false;
     try {
-      if (e.instance.step(dt)) return true;
+      alive = e.instance.step(dt);
     } catch (error) {
-      drop(e, error);
-      return false;
+      warn(`an effect threw and was removed: ${String(error)}`);
     }
-    rt.total -= e.cost;
-    return false;
-  });
+    if (alive) list[kept++] = e;
+    else rt.total -= e.cost;
+  }
+  list.length = kept;
 
-  if (rt.entries.length === 0) {
+  if (kept === 0) {
     settle(rt);
     return;
   }
@@ -165,45 +157,68 @@ function tick(rt: Runtime, time: number): void {
   if (g && s.allocated) {
     const { dpr } = s;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (s.dirty) {
+    const d = s.dirty;
+    if (d) {
       // Antialiased edges can spill a pixel past a bound.
-      g.clearRect(s.dirty.x - 2, s.dirty.y - 2, s.dirty.width + 4, s.dirty.height + 4);
+      g.clearRect(d.x - 2, d.y - 2, d.width + 4, d.height + 4);
     }
-    let dirty: Rect | null = null;
-    const failed = new Set<Entry>();
-    for (const e of rt.entries) {
-      const ox = e.scrolls ? e.scrollX - window.scrollX : 0;
-      const oy = e.scrolls ? e.scrollY - window.scrollY : 0;
-      let b: Rect;
+    let x0 = FAR;
+    let y0 = FAR;
+    let x1 = -FAR;
+    let y1 = -FAR;
+    // Read once per frame and only when a burst needs it: reading the scroll
+    // position forces a layout when the page has pending changes.
+    let sx: number | undefined;
+    let sy = 0;
+    kept = 0;
+    for (const e of list) {
+      let ox = 0;
+      let oy = 0;
+      if (e.scrolls) {
+        if (sx === undefined) {
+          sx = window.scrollX;
+          sy = window.scrollY;
+        }
+        ox = e.scrollX - sx;
+        oy = e.scrollY - sy;
+      }
+      let ok = true;
+      let bx = Number.NaN;
+      let by = 0;
+      let bw = 0;
+      let bh = 0;
       g.save();
       try {
         g.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
         e.instance.draw(g);
-        b = e.instance.bounds();
-        // One NaN in a box turns the whole clear into a no-op for every
-        // effect, so a box that is not finite clears the whole view.
-        if (!Number.isFinite(b.x + b.y + b.width + b.height)) {
-          b = { x: -ox, y: -oy, width: window.innerWidth, height: window.innerHeight };
-        }
+        ({ x: bx, y: by, width: bw, height: bh } = e.instance.bounds());
       } catch (error) {
-        failed.add(e);
-        drop(e, error);
-        // Whatever it painted before the throw is unknown, so clear the whole view next frame.
-        b = { x: -ox, y: -oy, width: window.innerWidth, height: window.innerHeight };
+        ok = false;
+        rt.total -= e.cost;
+        warn(`an effect threw and was removed: ${String(error)}`);
       } finally {
         g.restore();
       }
+      if (ok) list[kept++] = e;
+      // After a throw, what was painted is unknown. A box with NaN in it
+      // would turn the whole clear into a no-op for every effect. Both clear
+      // the whole view.
+      if (!Number.isFinite(bx + by + bw + bh)) {
+        bx = -ox;
+        by = -oy;
+        bw = window.innerWidth;
+        bh = window.innerHeight;
+      }
       // An empty box (a stream with nothing to draw yet) adds nothing to the clear.
-      if (b.width <= 0 && b.height <= 0) continue;
-      dirty = union(dirty, {
-        x: b.x + ox,
-        y: b.y + oy,
-        width: b.width,
-        height: b.height,
-      });
+      if (bw <= 0 && bh <= 0) continue;
+      x0 = Math.min(x0, bx + ox);
+      y0 = Math.min(y0, by + oy);
+      x1 = Math.max(x1, bx + ox + bw);
+      y1 = Math.max(y1, by + oy + bh);
     }
-    s.dirty = dirty;
-    if (failed.size > 0) rt.entries = rt.entries.filter((e) => !failed.has(e));
+    // One object per frame, not one per entry.
+    s.dirty = x0 > x1 ? null : { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    list.length = kept;
   }
 
   rt.frame = getClock().request((next) => tick(rt, next));
