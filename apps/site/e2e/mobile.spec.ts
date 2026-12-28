@@ -30,3 +30,13 @@ test("a tap on a critter plays its effect", async ({ page }) => {
     )
     .toBe(1);
 });
+
+test("the docs menu names the section and jumps to another", async ({ page }) => {
+  await page.goto("/docs");
+  const bar = page.getByRole("button", { name: /On this page/ });
+  await expect(bar).toContainText("Install");
+  await bar.click();
+  await page.locator("#docs-jump-list").getByRole("link", { name: "Stopping" }).click();
+  await expect(page.locator("#docs-jump-list")).toHaveCount(0);
+  await expect(bar).toContainText("Stopping");
+});

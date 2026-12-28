@@ -83,6 +83,47 @@ test("the trail card follows the pointer", async ({ page }) => {
     .toBe(1);
 });
 
+test("a hero tile sets the page effect and the choice survives a reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const tile = page
+    .locator("#hero")
+    .getByRole("button", { name: "sparkle", exact: true });
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(tile).toHaveAttribute("aria-pressed", "true");
+  await settle(page);
+  await page.mouse.click(30, 400);
+  expect(await live(page)).toBeGreaterThan(0);
+});
+
+test("the cursor pill shows once the hero is out of view", async ({ page }) => {
+  await page.goto("/");
+  const pill = page.locator("fieldset[aria-label='Cursor effect']").last();
+  await expect(page.locator("fieldset[aria-label='Cursor effect']")).toHaveCount(1);
+  await page.locator("#effects").scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 900);
+  await expect(page.locator("fieldset[aria-label='Cursor effect']")).toHaveCount(2);
+  await pill.getByRole("button", { name: "ripple" }).click();
+  await expect(pill.getByRole("button", { name: "ripple" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("each effect card demos itself once it is in view", async ({ page }) => {
+  // The demo skips automated browsers so other tests see only their own input.
+  await page.addInitScript(() =>
+    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }),
+  );
+  await page.goto("/");
+  await page.locator("#effects [data-fx-pad]").first().scrollIntoViewIfNeeded();
+  // No input at all: the ghost cursor plays the effects.
+  await expect.poll(() => live(page), { timeout: 5000 }).toBeGreaterThan(0);
+});
+
 test("the trigger lab plays on the chosen trigger and counts", async ({ page }) => {
   await page.goto("/");
   const lab = page.locator("section").filter({ hasText: "Every way a mouse says hi" });
@@ -126,6 +167,12 @@ test("text from the URL renders as text, never as markup", async ({ page }) => {
   expect(
     await page.evaluate(() => (window as unknown as { pwned?: number }).pwned),
   ).toBeUndefined();
+});
+
+test("each effect in the docs has a pad that plays it", async ({ page }) => {
+  await page.goto("/docs");
+  await pressIn(page, "#effects [data-fx-pad] >> nth=1", false);
+  await expect.poll(() => live(page)).toBe(1);
 });
 
 test("the docs list every effect and every trigger", async ({ page }) => {
