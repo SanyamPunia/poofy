@@ -12,8 +12,8 @@ export interface StageState {
   /** Union of what the last frame painted, in CSS pixels. */
   dirty: Rect | null;
   popover: boolean;
-  /** A play happened since the last top-layer check. */
-  stale: boolean;
+  /** The frame id of the last top-layer check. */
+  checked: number | null;
   cleanup: (() => void) | null;
 }
 
@@ -27,7 +27,7 @@ export function createStageState(): StageState {
     allocated: false,
     dirty: null,
     popover: false,
-    stale: false,
+    checked: null,
     cleanup: null,
   };
 }
@@ -133,13 +133,17 @@ export function destroy(s: StageState): void {
   Object.assign(s, createStageState());
 }
 
-/**
- * One query for both kinds, so the document is walked once. This runs only
- * where `showPopover` exists, and every engine with popovers knows `:modal`.
- */
+// One query per selector: a selector list with one unknown member throws as
+// a whole, and a popover polyfill can lack either pseudo-class.
 function otherTopLayerOpen(canvas: HTMLCanvasElement): boolean {
-  for (const el of document.querySelectorAll(":modal,:popover-open")) {
-    if (el !== canvas) return true;
+  for (const selector of [":modal", ":popover-open"]) {
+    try {
+      for (const el of document.querySelectorAll(selector)) {
+        if (el !== canvas) return true;
+      }
+    } catch {
+      // The engine does not know this selector.
+    }
   }
   return false;
 }

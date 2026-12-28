@@ -11,6 +11,8 @@ import {
 } from "./stage";
 import type { Instance } from "./types";
 
+const FAR = Number.POSITIVE_INFINITY;
+
 export const DEFAULT_BUDGET = 2000;
 /** A background tab can return after seconds. Longer steps make effects jump. */
 export const MAX_DT = 50;
@@ -56,13 +58,18 @@ export function getRuntime(): Runtime {
 
 /**
  * Makes the canvas ready, so an effect's `create` sees the right DPR. The
- * top-layer check waits for the next frame: it queries the whole document, and
- * a gesture can play many times per event.
+ * top-layer check queries the whole document and a gesture can play many
+ * times per event, so it runs once per frame id. Every copy of the library
+ * requests a new id each frame, so this holds whichever copy runs the loop.
  */
 export function prepare(rt: Runtime): void {
   ensureCanvas(rt.stage);
   allocate(rt.stage);
-  rt.stage.stale = true;
+  const s = rt.stage;
+  if (s.checked !== rt.frame) {
+    s.checked = rt.frame;
+    raise(s);
+  }
 }
 
 function dropAt(rt: Runtime, index: number): void {
@@ -70,7 +77,7 @@ function dropAt(rt: Runtime, index: number): void {
   if (dropped) rt.total -= dropped.cost;
 }
 
-export function spawn(rt: Runtime, entry: Entry, limit = Number.POSITIVE_INFINITY): void {
+export function spawn(rt: Runtime, entry: Entry, limit = FAR): void {
   let own = 0;
   for (const e of rt.entries) if (e.owner === entry.owner) own += e.cost;
   while (own > 0 && own + entry.cost > limit) {
@@ -116,8 +123,6 @@ export function settle(rt: Runtime): void {
   else release(rt.stage);
 }
 
-const FAR = Number.POSITIVE_INFINITY;
-
 function tick(rt: Runtime, time: number): void {
   rt.frame = null;
   const dt = Math.min(Math.max(time - rt.last, 0), MAX_DT);
@@ -148,11 +153,6 @@ function tick(rt: Runtime, time: number): void {
   }
 
   const s = rt.stage;
-  // Before drawing, so the frame that shows a new effect is above any dialog.
-  if (s.stale) {
-    s.stale = false;
-    raise(s);
-  }
   const g = s.g;
   if (g && s.allocated) {
     const { dpr } = s;
@@ -183,7 +183,8 @@ function tick(rt: Runtime, time: number): void {
         oy = e.scrollY - sy;
       }
       let ok = true;
-      let bx = Number.NaN;
+      // Not finite until bounds() returns, so a throw clears the whole view.
+      let bx = FAR;
       let by = 0;
       let bw = 0;
       let bh = 0;

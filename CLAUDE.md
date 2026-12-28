@@ -196,12 +196,15 @@ a gesture. `test/hot-path.test.ts` checks the countable rules.
   objects or closures in `tick`, `step`, `draw` or `bounds`. Reuse one object
   per instance (`createBox().rect()`, the confetti pose) and reset arrays with
   `length = 0`.
-- **No document queries and no forced layout in a play.** Work that walks the
-  document waits for the next frame and runs once there, like the top-layer
-  check behind `stage.stale`. A frame reads `scrollX` and `scrollY` at most
-  once.
-- **Measure once what does not change.** Text metrics, colors and option
-  values are read on create or on the first draw, not on every frame.
+- **No document query or forced layout on every play.** Work that walks the
+  document runs at most once per frame, like the top-layer check keyed on
+  `stage.checked`. A frame reads `scrollX` and `scrollY` at most once.
+- **Measure once what does not change.** Colors and option values are read
+  on create, not on every frame. Text metrics are not stable: a web font can
+  load mid-animation, so `pop` measures on every draw.
+- **Mixed library copies share one loop.** The copy that started the loop
+  runs its own `tick`, which can be an older version. Work a play needs must
+  not depend on the new `tick` running it.
 - **Prove a change with numbers, not by reading the code.** Pixel output must
   stay identical under the seeded random and the manual clock. Keep a change
   only if it moves a measured number: frame time, allocations, input cost or

@@ -14,17 +14,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("many plays in one event query the top layer once, on the next frame", () => {
+test("many plays query the top layer once per frame", () => {
   const el = element();
   track(poofy(dot, { on: "down", target: el, options: { life: 100 } }));
   const query = vi.spyOn(document, "querySelectorAll");
+  // One check is one query per selector, `:modal` and `:popover-open`. The
+  // first event can check twice: once before the loop starts, once after.
   for (let i = 0; i < 50; i++) pointer("pointerdown", el);
   expect(getRuntime().entries.length).toBe(50);
-  expect(query).not.toHaveBeenCalled();
+  expect(query.mock.calls.length).toBeLessThanOrEqual(4);
+  query.mockClear();
   ctx.clock.advance(16);
-  expect(query.mock.calls.length).toBeLessThanOrEqual(1);
-  ctx.clock.advance(16);
-  expect(query.mock.calls.length).toBeLessThanOrEqual(1);
+  for (let i = 0; i < 50; i++) pointer("pointerdown", el);
+  expect(query.mock.calls.length).toBeLessThanOrEqual(2);
 });
 
 test("a frame reads the scroll position once for every live burst", () => {
@@ -36,4 +38,18 @@ test("a frame reads the scroll position once for every live burst", () => {
   ctx.clock.advance(16);
   expect(x).toHaveBeenCalledTimes(1);
   expect(y).toHaveBeenCalledTimes(1);
+});
+
+test("when an older copy's loop runs, a play checks the top layer at once", () => {
+  const el = element();
+  track(poofy(dot, { on: "down", target: el, options: { life: 100 } }));
+  const rt = getRuntime();
+  // A frame this copy did not request, as an older copy's loop would hold.
+  const foreign = ctx.clock.request(() => {});
+  rt.frame = foreign;
+  const query = vi.spyOn(document, "querySelectorAll");
+  pointer("pointerdown", el);
+  expect(query).toHaveBeenCalled();
+  ctx.clock.cancel(foreign);
+  rt.frame = null;
 });
