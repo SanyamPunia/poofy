@@ -47,6 +47,26 @@ function useActiveSection(ids: readonly string[]): [string, (id: string) => void
   return [active, setActive];
 }
 
+const INPUT = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+
+/**
+ * True once the reader has used the page. A reload restores the scroll
+ * position after the first paint, and the active section changes then. That
+ * change is not the reader's, so the fill moves to it without sliding.
+ */
+function useReaderMoved(): boolean {
+  const [moved, setMoved] = useState(false);
+  useEffect(() => {
+    if (moved) return;
+    const on = () => setMoved(true);
+    for (const type of INPUT) window.addEventListener(type, on, { passive: true });
+    return () => {
+      for (const type of INPUT) window.removeEventListener(type, on);
+    };
+  }, [moved]);
+  return moved;
+}
+
 /** The sidebar. Plain anchors, so every section has a link. */
 export function DocsNav({
   groups,
@@ -57,6 +77,7 @@ export function DocsNav({
 }) {
   const [ids] = useState(() => groups.flatMap((g) => g.items.map((i) => i.id)));
   const [active, setActive] = useActiveSection(ids);
+  const moved = useReaderMoved();
   return (
     <nav aria-label="Docs" className={cn("flex flex-col gap-6", className)}>
       {groups.map((g) => (
@@ -81,7 +102,7 @@ export function DocsNav({
                 {on ? (
                   // Only the fill moves. The label never sits in a layout animation.
                   <motion.span
-                    layoutId="docs-nav-active"
+                    layoutId={moved ? "docs-nav-active" : undefined}
                     aria-hidden="true"
                     className="absolute inset-0 z-1 rounded-full bg-surface ring-1 ring-stroke"
                     style={{ borderRadius: 9999 }}
