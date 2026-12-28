@@ -1,0 +1,11 @@
+import type { Hue } from "./effects";
+
+/** The one map from an effect's hue to its classes. Nothing else maps hues. */
+export const HUE: Record<Hue, { text: string; bg: string; soft: string; hex: string }> = {
+  pink: { text: "text-pink", bg: "bg-pink", soft: "bg-pink/15", hex: "#ec8fb0" },
+  sky: { text: "text-sky", bg: "bg-sky", soft: "bg-sky/15", hex: "#82b5e0" },
+  amber: { text: "text-amber", bg: "bg-amber", soft: "bg-amber/15", hex: "#efb45c" },
+  mint: { text: "text-mint", bg: "bg-mint", soft: "bg-mint/15", hex: "#74c2a1" },
+  lilac: { text: "text-lilac", bg: "bg-lilac", soft: "bg-lilac/15", hex: "#a596d8" },
+  coral: { text: "text-coral", bg: "bg-coral", soft: "bg-coral/15", hex: "#f2937a" },
+};

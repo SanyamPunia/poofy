@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+/*
+ * Every color is a token, and every token has a light and a dark value. The
+ * values switch on the system setting in :root below, so components never
+ * need a `dark:` variant for color.
+ */
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-raised: var(--raised);
+  --color-stroke: var(--stroke);
+  --color-stroke-strong: var(--stroke-strong);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-inverse: var(--inverse);
+  --color-inverse-hover: var(--inverse-hover);
+  --color-on-inverse: var(--on-inverse);
+  --color-dot: var(--dot);
+
+  /* The mark palette. Theme-constant: a mark keeps its colors in both themes. */
+  --color-pink: #ec8fb0;
+  --color-amber: #efb45c;
+  --color-mint: #74c2a1;
+  --color-lilac: #a596d8;
+  --color-sky: #82b5e0;
+  --color-coral: #f2937a;
+
+  /* Language logos from svgl.app. React follows svgl's dark variant. */
+  --color-logo-js: #f0db4f;
+  --color-logo-js-ink: #323330;
+  --color-logo-react: var(--logo-react);
+
+  --font-display: var(--font-shantell), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Named type scale. Components use these, never text-sm or text-[15px]. */
+  --text-hero: clamp(2.75rem, 7vw, 5.25rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.02em;
+  --text-display: clamp(2rem, 4.2vw, 3rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.015em;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.25;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.55;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-tiny: 0.75rem;
+  --text-tiny--line-height: 1.4;
+
+  --shadow-soft: 0 1px 2px rgb(30 20 25 / 0.05), 0 6px 18px rgb(30 20 25 / 0.06);
+  --shadow-pill: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.25);
+}
+
+:root {
+  --logo-react: #087ea4;
+  --bg: #fbfaf7;
+  --surface: #f3f1ec;
+  --surface-hover: #ebe8e1;
+  --raised: #ffffff;
+  --stroke: #e8e4dd;
+  --stroke-strong: #d9d4cb;
+  --ink: #252324;
+  --ink-secondary: #6b6662;
+  --ink-muted: #9c968f;
+  --inverse: #252324;
+  --inverse-hover: #3a3738;
+  --on-inverse: #fcfbf9;
+  --dot: #e6e1d8;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --logo-react: #58c4dc;
+    --bg: #161514;
+    --surface: #201f1d;
+    --surface-hover: #2b2927;
+    --raised: #262422;
+    --stroke: #2f2d2a;
+    --stroke-strong: #3e3b37;
+    --ink: #f4f1ec;
+    --ink-secondary: #b5afa7;
+    --ink-muted: #827c75;
+    --inverse: #f4f1ec;
+    --inverse-hover: #ddd8d0;
+    --on-inverse: #1a1918;
+    --dot: #2a2826;
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+  }
+  body {
+    @apply bg-bg font-sans text-body text-ink antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-amber) 45%, transparent);
+  }
+}
+
+@layer components {
+  /* The dotted paper the hero and the pads sit on. */
+  .paper {
+    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+  /* Shantell's informal axis: a little marker-pen wobble, not a full scrawl. */
+  .font-display {
+    font-variation-settings: "INFM" 45;
+  }
+  /* The option slider. The filled part of the track is currentColor up to
+     --fill, which the Slider component sets. */
+  .range {
+    appearance: none;
+    height: 1.25rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      currentColor var(--fill),
+      var(--stroke) var(--fill)
+    );
+  }
+  .range::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--stroke);
+  }
+  .range::-moz-range-progress {
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: var(--raised);
+    box-shadow:
+      0 0 0 1.5px var(--stroke-strong),
+      0 1px 3px rgb(0 0 0 / 0.15);
+    transition:
+      transform 150ms,
+      box-shadow 200ms;
+  }
+  .range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--raised);
+    box-shadow:
+      0 0 0 1.5px var(--stroke-strong),
+      0 1px 3px rgb(0 0 0 / 0.15);
+    transition:
+      transform 150ms,
+      box-shadow 200ms;
+  }
+  .range:hover::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 1.5px currentColor,
+      0 1px 3px rgb(0 0 0 / 0.15);
+  }
+  .range:hover::-moz-range-thumb {
+    box-shadow:
+      0 0 0 1.5px currentColor,
+      0 1px 3px rgb(0 0 0 / 0.15);
+  }
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  .range:active::-moz-range-thumb {
+    transform: scale(1.15);
+  }
+  .range:focus-visible {
+    outline: none;
+  }
+  .range:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 1.5px currentColor,
+      0 0 0 5px color-mix(in oklab, currentColor 25%, transparent);
+  }
+  .range:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 1.5px currentColor,
+      0 0 0 5px color-mix(in oklab, currentColor 25%, transparent);
+  }
+  /* The shared focus ring. Every focusable control carries it. */
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
+  }
+}
+
+/* sugar-high token colors, mapped to the palette. */
+:root {
+  --sh-class: #b0627f;
+  --sh-identifier: var(--ink);
+  --sh-sign: var(--ink-muted);
+  --sh-property: #3f7fb3;
+  --sh-entity: #7a62b8;
+  --sh-jsxliterals: #3f8f6e;
+  --sh-string: #3f8f6e;
+  --sh-keyword: #c0623f;
+  --sh-comment: var(--ink-muted);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sh-class: #ec8fb0;
+    --sh-property: #82b5e0;
+    --sh-entity: #a596d8;
+    --sh-jsxliterals: #74c2a1;
+    --sh-string: #74c2a1;
+    --sh-keyword: #efb45c;
+  }
+}

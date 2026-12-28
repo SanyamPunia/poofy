@@ -1,0 +1,93 @@
+import type { BaseConfig, SkipRules } from "poofy";
+import type { ChargeOptions } from "poofy/charge";
+import type { ConfettiOptions } from "poofy/confetti";
+import type { PopOptions } from "poofy/pop";
+import type { RippleOptions } from "poofy/ripple";
+import type { SparkleOptions } from "poofy/sparkle";
+import type { TrailOptions } from "poofy/trail";
+import type { EffectName } from "./effects";
+
+/**
+ * One line per option, per effect. Each map `satisfies` the effect's own
+ * options type, so a renamed or new option is a type error here.
+ */
+const confetti = {
+  count: "How many pixels.",
+  colors: "CSS colors, used in turn. var(--x) and currentColor work.",
+  sizes: "Pixel sizes in CSS px, used in turn.",
+  minDistance: "Shortest distance a pixel travels, in CSS px.",
+  maxDistance: "Longest distance a pixel travels, in CSS px.",
+  duration: "Life of the first pixel, in ms.",
+  stagger: "Extra ms of life for each later pixel.",
+  fall: "How far a pixel drops at the end, in CSS px.",
+  jitter: "Random turn added to each pixel's angle, in radians.",
+} satisfies Record<keyof ConfettiOptions, string>;
+
+const ripple = {
+  color: "CSS color. Default currentColor, the text color where the event happened.",
+  radius: "Radius each ring reaches, in CSS px.",
+  width: "Ring stroke width at the start, in CSS px. It thins as the ring grows.",
+  duration: "Life of one ring, in ms.",
+  rings: "Number of rings.",
+  gap: "ms between rings.",
+  opacity: "Opacity at the start.",
+} satisfies Record<keyof RippleOptions, string>;
+
+const sparkle = {
+  count: "How many stars.",
+  colors: "CSS colors, used in turn.",
+  size: "Star size at its peak, in CSS px.",
+  minDistance: "Shortest distance a star travels, in CSS px.",
+  maxDistance: "Longest distance a star travels, in CSS px.",
+  duration: "Life of a star, in ms.",
+} satisfies Record<keyof SparkleOptions, string>;
+
+const pop = {
+  text: "The text that pops up.",
+  color: "CSS color. Default currentColor.",
+  font: "A canvas font string. Canvas cannot read CSS variables here.",
+  rise: "How far the text rises, in CSS px.",
+  duration: "Life of the text, in ms.",
+} satisfies Record<keyof PopOptions, string>;
+
+const trail = {
+  color: "CSS color. Default currentColor.",
+  width: "Stroke width at the head, in CSS px. The tail thins to nothing.",
+  life: "ms a point stays visible.",
+  opacity: "Opacity at the head.",
+} satisfies Record<keyof TrailOptions, string>;
+
+const charge = {
+  color: "CSS color. Default currentColor.",
+  radius: "Ring radius, in CSS px.",
+  width: "Ring stroke width, in CSS px.",
+  track: "Opacity of the empty track under the ring.",
+  count: "Particles thrown on a full release. A shorter hold throws fewer.",
+  release: "Length of the release, in ms.",
+} satisfies Record<keyof ChargeOptions, string>;
+
+export const OPTION_DOCS: Record<EffectName, Record<string, string>> = {
+  confetti,
+  ripple,
+  sparkle,
+  pop,
+  trail,
+  charge,
+};
+
+export const CONFIG_DOCS = {
+  on: "One trigger or a list of triggers. Required.",
+  target: "An element, a CSS selector for delegation, or window. Default window.",
+  pointerTypes: 'Which pointers count: "mouse", "pen", "touch". Default all.',
+  filter: "A function that gets the event. Return false to skip it.",
+  skip: "Turns the default skips on or off, one by one. All are on.",
+  limit: "The most live cost this binding may hold. Its oldest effects go first.",
+} satisfies Record<keyof BaseConfig, string>;
+
+export const SKIP_DOCS = {
+  modifiers: "Ctrl, meta or alt is down, so the click opens a new tab or a menu.",
+  defaultPrevented: "An earlier handler called preventDefault.",
+  selection: "The page has a text selection.",
+  reducedMotion: "The reader asked the system for reduced motion.",
+  forcedColors: "Forced colors (high contrast) is on.",
+} satisfies Record<keyof SkipRules, string>;

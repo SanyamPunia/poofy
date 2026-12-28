@@ -1,0 +1,96 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+export function DocSection({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className="flex scroll-mt-24 flex-col gap-4">
+      <h2 className="font-display text-title font-semibold text-ink">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export function SubHead({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <h3
+      id={id}
+      className="mt-4 scroll-mt-24 font-display text-lead font-semibold text-ink"
+    >
+      {children}
+    </h3>
+  );
+}
+
+export function P({ children }: { children: ReactNode }) {
+  return <p className="text-body text-ink-secondary">{children}</p>;
+}
+
+export function C({ children }: { children: ReactNode }) {
+  return (
+    <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[0.875em] text-ink">
+      {children}
+    </code>
+  );
+}
+
+export function List({ children }: { children: ReactNode }) {
+  return <ul className="flex flex-col gap-2 text-body text-ink-secondary">{children}</ul>;
+}
+
+export function Item({ children }: { children: ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span
+        aria-hidden="true"
+        className="mt-2.5 inline-block size-1.5 shrink-0 rounded-full bg-stroke-strong"
+      />
+      <span>{children}</span>
+    </li>
+  );
+}
+
+/** A table of names, a middle column and descriptions. */
+export function RefTable({
+  head,
+  rows,
+  className,
+}: {
+  head: [string, string, string];
+  rows: readonly (readonly [string, string, string])[];
+  className?: string;
+}) {
+  return (
+    <div className={cn("overflow-x-auto rounded-2xl bg-surface", className)}>
+      <table className="w-full min-w-xl border-collapse text-left text-small">
+        <thead>
+          <tr className="text-ink-muted">
+            {head.map((h) => (
+              <th key={h} className="px-4 pt-3 pb-2 font-display font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([a, b, c]) => (
+            <tr key={a} className="border-stroke border-t align-top">
+              <td className="whitespace-nowrap px-4 py-2.5 font-mono text-ink">{a}</td>
+              <td className="max-w-56 px-4 py-2.5 font-mono text-ink-secondary wrap-anywhere">
+                {b}
+              </td>
+              <td className="px-4 py-2.5 text-ink-secondary">{c}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
