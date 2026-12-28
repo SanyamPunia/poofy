@@ -99,3 +99,16 @@ test("the canvas joins the top layer above an open modal dialog", () => {
   dialog.close();
   dialog.remove();
 });
+
+test("an option set to undefined keeps the effect's default", () => {
+  const el = element();
+  // The types reject undefined under exactOptionalPropertyTypes, but plain
+  // JavaScript and looser configs can still pass it.
+  const options = { life: undefined } as unknown as { life: number };
+  track(poofy(dot, { on: "down", target: el, options }));
+  pointer("pointerdown", el);
+  expect(getRuntime().entries.length).toBe(1);
+  expect(Number.isFinite(getRuntime().total)).toBe(true);
+  ctx.clock.advance(MAX_DT);
+  expect(getRuntime().entries.length).toBe(1);
+});

@@ -36,7 +36,13 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
   const play = (point: TriggerPoint, scope: Element): Instance => {
     prepare(rt);
     // Read at play time, so a caller that updates `config.options` sees the change.
-    const options = { ...effect.defaults, ...config.options } as O;
+    // An undefined value keeps the default, so `{ count: props.count }` cannot
+    // clear it and turn the effect's cost into NaN.
+    const merged: Record<string, unknown> = { ...(effect.defaults as object) };
+    for (const [key, value] of Object.entries(config.options ?? {})) {
+      if (value !== undefined) merged[key] = value;
+    }
+    const options = merged as O;
     const env: Env = {
       random: getRandom(),
       color: createColorResolver(origin && scope.contains(origin) ? origin : scope),
