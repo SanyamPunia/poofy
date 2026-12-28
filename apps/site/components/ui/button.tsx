@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "soft" | "ghost";
-type Size = "sm" | "md" | "lg";
+type Size = "sm" | "md" | "lg" | "icon";
 
 const BASE =
   "focus-ring inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full font-display font-medium transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
@@ -18,6 +18,8 @@ const SIZE: Record<Size, string> = {
   sm: "h-8 px-3 text-small",
   md: "h-10 px-4 text-body",
   lg: "h-12 px-6 text-body",
+  // Square, for icon-only controls in the header.
+  icon: "size-8",
 };
 
 /**
@@ -64,6 +66,9 @@ interface ButtonLinkProps {
   variant?: Variant;
   size?: Size;
   className?: string;
+  /** Opens another site in a new tab. */
+  external?: boolean;
+  "aria-label"?: string;
   children: ReactNode;
 }
 
@@ -72,15 +77,21 @@ export function ButtonLink({
   variant,
   size,
   className,
+  external,
+  "aria-label": label,
   children,
 }: ButtonLinkProps) {
-  return (
-    <Link
-      href={href}
-      className={buttonClass(variant, size, className)}
-      {...sound("navigate")}
-    >
-      {children}
-    </Link>
-  );
+  const props = {
+    href,
+    "aria-label": label,
+    className: buttonClass(variant, size, className),
+    ...sound("navigate"),
+  };
+  if (external)
+    return (
+      <a {...props} target="_blank" rel="noreferrer">
+        {children}
+      </a>
+    );
+  return <Link {...props}>{children}</Link>;
 }

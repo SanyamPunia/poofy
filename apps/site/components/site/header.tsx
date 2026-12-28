@@ -1,5 +1,7 @@
+import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import { ButtonLink } from "@/components/ui/button";
-import { PAGE_WIDTH } from "@/lib/constants";
+import { Tooltip } from "@/components/ui/tooltip";
+import { GITHUB_URL, PAGE_WIDTH } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { SoundToggle } from "./sound-toggle";
@@ -29,6 +31,17 @@ export function Header() {
             </ButtonLink>
           ))}
           <span aria-hidden="true" className="mx-1 h-4 w-px bg-stroke" />
+          <Tooltip label="GitHub" side="bottom">
+            <ButtonLink
+              href={GITHUB_URL}
+              external
+              variant="ghost"
+              size="icon"
+              aria-label="GitHub"
+            >
+              <GithubLogoIcon weight="bold" className="size-4" aria-hidden="true" />
+            </ButtonLink>
+          </Tooltip>
           <SoundToggle />
         </nav>
       </div>

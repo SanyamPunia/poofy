@@ -8,3 +8,7 @@ export const NAME = "poofy";
 export const SITE_URL = "https://poofy.sanyam.sh";
 
 export const INSTALL = "npm i poofy";
+
+export const GITHUB_URL = "https://github.com/SanyamPunia/poofy";
+
+export const AUTHOR_URL = "https://sanyam.sh";

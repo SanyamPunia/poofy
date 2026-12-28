@@ -4,6 +4,7 @@ import { SpeakerHighIcon, SpeakerSlashIcon } from "@phosphor-icons/react";
 import { play, setEnabled, unlock } from "cuelume";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { buttonClass } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 
 const KEY = "poofy-site:sound";
@@ -35,7 +36,7 @@ export function SoundToggle() {
         onClick={toggle}
         aria-label={label}
         aria-pressed={on}
-        className="focus-ring relative inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-ink-secondary transition-all duration-200 hover:bg-surface hover:text-ink active:scale-[0.98]"
+        className={buttonClass("ghost", "icon", "relative")}
       >
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
