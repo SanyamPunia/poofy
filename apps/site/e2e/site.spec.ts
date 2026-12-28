@@ -209,3 +209,60 @@ test("a playground link cannot ask for more than the slider allows", async ({ pa
   await expect(count).toHaveValue(max ?? "");
   expect(Number(max)).toBeLessThan(1000);
 });
+
+test("the scoped quick start highlights only the line it adds", async ({ page }) => {
+  await page.goto("/docs");
+  const bars = page.locator("#quick-start [data-added-line]");
+  await expect(bars).toHaveCount(1);
+  await expect(bars).toHaveAttribute("data-added-line", "4");
+  // The bar sits on the fourth line: the 16px padding plus three line heights.
+  const { top, height } = await bars.evaluate((bar) => {
+    const pre = bar.parentElement?.getBoundingClientRect();
+    const box = bar.getBoundingClientRect();
+    return { top: box.top - (pre?.top ?? 0), height: box.height };
+  });
+  expect(Math.abs(top - (16 + 3 * height))).toBeLessThan(1);
+});
+
+test("copy page puts the docs on the clipboard as Markdown", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium grants clipboard reads to tests.");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs");
+  await page.getByRole("button", { name: "Copy page" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const md = await page.evaluate(() => navigator.clipboard.readText());
+  expect(md).toContain("# Docs");
+  expect(md).toContain("## Quick start");
+  expect(md).toContain('```js\nimport { poofy } from "poofy";');
+  expect(md).toContain("| Trigger | Kind | When it plays |");
+  // The morphing code must not repeat its text.
+  expect(md.match(/poofy\(confetti, \{ on: "click" \}\);/g)).toHaveLength(2);
+});
+
+test("a reload mid-page does not slide the nav highlight", async ({ page }) => {
+  await page.goto("/docs");
+  await page.locator("#effects").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.reload();
+  // A slide shows the fill at in-between places on later frames. A move
+  // into place, when the browser restores the scroll late, shows at most two.
+  const tops = await page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const seen: number[] = [];
+        const start = performance.now();
+        const sample = () => {
+          const fill = document.querySelector("aside [aria-current] > span");
+          if (fill) seen.push(Math.round(fill.getBoundingClientRect().top));
+          if (performance.now() - start < 600) requestAnimationFrame(sample);
+          else resolve(seen);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+  expect(new Set(tops).size).toBeLessThanOrEqual(2);
+});
