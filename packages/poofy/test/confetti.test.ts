@@ -35,7 +35,12 @@ describe("motion matches the portfolio's WAAPI burst", () => {
           scale: m.a,
           opacity: Number(getComputedStyle(span).opacity),
         };
-        const got = pose(dx, dy, 8, timing.duration as number, t);
+        const got = pose(dx, dy, 8, timing.duration as number, t, {
+          x: 0,
+          y: 0,
+          scale: 0,
+          opacity: 0,
+        });
         expect(got, `t=${t}`).not.toBe(null);
         if (!got) continue;
         expect(got.x, `x at t=${t}`).toBeCloseTo(expected.x, 1);
@@ -49,7 +54,7 @@ describe("motion matches the portfolio's WAAPI burst", () => {
   }
 
   test("a pixel is gone once its duration ends", () => {
-    expect(pose(10, 10, 8, 420, 420)).toBe(null);
+    expect(pose(10, 10, 8, 420, 420, { x: 0, y: 0, scale: 0, opacity: 0 })).toBe(null);
   });
 });
 

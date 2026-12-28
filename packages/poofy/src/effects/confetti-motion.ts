@@ -20,30 +20,33 @@ export interface Pose {
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
-/** Pose at `elapsed` ms, or null once the pixel has finished. */
+/**
+ * Pose at `elapsed` ms, written into `out`, or null once the pixel has
+ * finished. It fills a caller's object, because it runs for every pixel on
+ * every frame and a new object each time is garbage the page has to collect.
+ */
 export function pose(
   dx: number,
   dy: number,
   fall: number,
   duration: number,
   elapsed: number,
+  out: Pose,
 ): Pose | null {
   if (elapsed >= duration) return null;
   const t = EASE(Math.max(elapsed, 0) / duration);
   if (t <= SPLIT) {
     const k = t / SPLIT;
-    return {
-      x: lerp(START, dx * 0.75, k),
-      y: lerp(START, dy * 0.65, k),
-      scale: 1,
-      opacity: lerp(0.95, 0.85, k),
-    };
+    out.x = lerp(START, dx * 0.75, k);
+    out.y = lerp(START, dy * 0.65, k);
+    out.scale = 1;
+    out.opacity = lerp(0.95, 0.85, k);
+    return out;
   }
   const k = (t - SPLIT) / (1 - SPLIT);
-  return {
-    x: lerp(dx * 0.75, dx, k),
-    y: lerp(dy * 0.65, dy + fall, k),
-    scale: lerp(1, 0.3, k),
-    opacity: lerp(0.85, 0, k),
-  };
+  out.x = lerp(dx * 0.75, dx, k);
+  out.y = lerp(dy * 0.65, dy + fall, k);
+  out.scale = lerp(1, 0.3, k);
+  out.opacity = lerp(0.85, 0, k);
+  return out;
 }

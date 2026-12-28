@@ -1,5 +1,5 @@
 import type { Effect } from "../core/types";
-import { pose } from "./confetti-motion";
+import { type Pose, pose } from "./confetti-motion";
 
 export interface ConfettiOptions {
   count: number;
@@ -18,6 +18,9 @@ export interface ConfettiOptions {
   /** Random turn added to each pixel's even angle, in radians. */
   jitter: number;
 }
+
+/** Reused by every pixel of every burst. `draw` runs one burst at a time. */
+const at: Pose = { x: 0, y: 0, scale: 1, opacity: 1 };
 
 interface Pixel {
   dx: number;
@@ -81,8 +84,7 @@ export const confetti: Effect<ConfettiOptions> = {
       },
       draw(g) {
         for (const p of pixels) {
-          const at = pose(p.dx, p.dy, o.fall, p.duration, elapsed);
-          if (!at) continue;
+          if (!pose(p.dx, p.dy, o.fall, p.duration, elapsed, at)) continue;
           // The DOM version scales each pixel about its own centre.
           const side = p.size * at.scale;
           const inset = (p.size - side) / 2;
