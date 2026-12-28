@@ -1,0 +1,156 @@
+# CLAUDE.md
+
+@~/.claude/rules/base.md
+
+@~/.claude/rules/typescript.md
+
+## Project overview
+
+`poofy` plays a visual effect at the pointer on a pointer
+interaction. The developer picks the effect and the trigger. `PLAN.md` is the
+design and `IMPLEMENTATION.md` is the task list per phase. Read both before
+changing the core.
+
+The React rules in `~/.claude/rules/frontend.md` apply to `packages/react` and
+`apps/site`. The core has no UI and no Tailwind.
+
+## Commands
+
+```bash
+pnpm dev     # playground on Vite
+pnpm site    # landing, docs and playground site on Next.js, port 3300
+pnpm tc      # tsc in every package
+pnpm lint    # biome check
+pnpm build   # tsup for JS, tsc for .d.ts, then the site
+pnpm test    # Vitest browser mode, Chromium, Firefox and WebKit
+pnpm size    # size-limit budgets
+pnpm ssr     # imports the build in Node, must not throw
+pnpm e2e     # Playwright suites against the playground and the built site
+pnpm check   # all of the above, this is the gate
+```
+
+## Stack declaration
+
+| Parameter | This project |
+|---|---|
+| Package manager | `pnpm` workspace |
+| Language | TypeScript 7 (native compiler), strict |
+| Build | tsup for JavaScript, `tsc --emitDeclarationOnly` for types. tsup's `dts` uses the TypeScript JS API, which TypeScript 7 does not have |
+| Tests | Vitest 5 browser mode with Playwright. No jsdom: it has no canvas and incomplete `PointerEvent` support |
+| Formatter and linter | Biome |
+| Size budget | `packages/poofy/.size-limit.json` |
+
+## Layout
+
+- `packages/poofy/src/core/` is the engine: stage, scheduler, triggers,
+  listeners, skips, colors. Nothing in it may touch `window` or `document` at
+  import time, because the SSR check imports the build in Node.
+- `packages/poofy/src/core/triggers/` holds one file per trigger, the
+  table in `index.ts` and shared gesture code in `gesture.ts`. A trigger calls
+  `accepts` on the event that starts the interaction, then `emit` (point) or
+  `begin` (gesture). It never creates instances itself.
+- `packages/poofy/src/effects/` holds one file per effect, plus an optional
+  `<name>-motion.ts` with its pure pose math, so tests can check the math
+  alone. An effect imports only `core/define.ts`, `core/easing.ts`,
+  `core/math.ts` and types,
+  never the stage, the scheduler or the binding. A new effect also needs an
+  entry in `tsup.config.ts`, the `exports` map and `.size-limit.json`. The
+  playground resolves `poofy/<name>` to `src/effects/<name>.ts` by pattern.
+- **Every effect must paint only inside its `bounds()`.** The stage clears only
+  the last frame's bounds, so paint outside them stays on the page.
+  `test/effects.test.ts` checks every effect for this on each frame. Add a new
+  effect to its `ALL` list.
+- `packages/poofy/test/` holds the browser tests. `test/fixtures/` holds test
+  effects that are not exported.
+- `packages/react/` is `@poofy/react`, the `usePoofy` hook. The build
+  adds `"use client"` through tsup's `banner`, because esbuild drops
+  module-level directives, and `scripts/check-directive.mjs` fails the build
+  if it is missing. Its tests import core internals and fixtures from
+  `packages/poofy` by relative path.
+- `apps/playground/` is a Vite app that imports the library source through an
+  alias, for manual checks. `index.html` is plain JavaScript, `react.html` is
+  the React page.
+- `apps/playground/e2e/` is the end-to-end suite. It drives real input
+  (`page.mouse`, `page.touchscreen`, keyboard) through Playwright, never
+  synthetic `dispatchEvent`. Projects: Chromium, Firefox and WebKit desktop,
+  Pixel 7 and iPhone 15 for `touch.spec.ts`, and Chromium alone for
+  `perf.spec.ts`. `e2e.html` and `src/e2e.ts` are its harness page: they put
+  the library on `window.harness` and count each `create`, `update` and `end`.
+  The harness is playground only and never ships.
+- `apps/site/` is the public site at https://poofy.sanyam.sh (`SITE_URL` in
+  `lib/constants.ts`): landing (`/`), `/docs` and `/playground`.
+  It imports the built `dist` of both packages, so `pnpm build` runs the
+  libraries first. Folders: `app/` routes, `components/landing/`,
+  `components/docs/`, `components/playground/`, `components/site/` (header,
+  footer, logo, effect marks, the mark swap, the sound toggle, providers and
+  the page-wide confetti), `components/motion/` (the `Stagger` entrance and
+  scroll reveal) and `components/ui/` (button, choice, slider, tooltip, copy
+  button, code block, language icon). `lib/` holds no
+  React: `effects.ts` is the effect registry, `triggers.ts` the trigger
+  blurbs, `options.ts` the option docs, `snippet.ts` the code generator and
+  `hue.ts` the one hue-to-class map. `e2e/` runs against `next start` on
+  port 3301.
+- **Site docs come from the library.** Option tables read each effect's real
+  `defaults`. `lib/options.ts` and `lib/triggers.ts` use `satisfies` against
+  the library types, so a renamed option or a new trigger is a type error
+  until its docs exist.
+- **Motion (`motion/react`) runs every transition.** `MotionConfig
+  reducedMotion="user"` wraps the app. A sliding selection puts `layoutId` on
+  a fill element only, never on text. The fill is `z-1` and every label
+  `z-2` in one shared stacking context (no option sets its own z-index), so a
+  sliding fill passes over the other options' backgrounds and under all their
+  labels. Fieldsets that hold wrapping chip rows carry `w-full min-w-0`,
+  because a fieldset sizes to its content and grew while torph morphed the
+  line below. Stagger uses `delayChildren: stagger(...)`, because
+  `staggerChildren` is deprecated.
+- **torph morphs text that changes in place**: tooltip labels, the trigger
+  name, counters, slider values and code. torph has no `"use client"`, so
+  import it only from client components. Its root sets `vertical-align: top`,
+  so inline uses add `align-baseline!`. Code morphs through the `syntax()`
+  plugin in `lib/syntax-morph.ts`: it cuts the code into sugar-high tokens,
+  each a box whose kind is colored by the `--sh-*` variables, and keeps the
+  boxes at rest, so colors hold through a morph. The server renders
+  sugar-high's HTML and torph takes over on mount.
+- **Sound is cuelume, kept quiet.** Every control plays the crisp `select`
+  cue, never the sweeping `tap`, `navigate`, `open` or `close`. Volume is
+  0.45 and the body carries `data-cuelume-emphasis="subtle"`. No sound on
+  hover, effect pads or slider steps. The header toggle stores the choice in
+  localStorage.
+- **A mark is a pointer with its effect frozen at the tip** (`components/site/marks.tsx`). No faces or mascots.
+- **An element with `data-fx-pad` plays its own effect.** The page-wide
+  confetti skips it and `CONTROLS`.
+- **Real input finds what unit tests cannot.** WebKit on iOS reports a tap's
+  `click` with `pointerType` "mouse", so click-like triggers take the type
+  from the press. A change to a trigger needs an e2e case, not only a unit
+  test.
+
+## Site stack declaration
+
+| Parameter | `apps/site` |
+|---|---|
+| Framework | Next.js 16 App Router, Turbopack. Tailwind 4 through `@tailwindcss/turbopack`, not PostCSS |
+| Fonts | Shantell Sans (`font-display`, informal axis at 45), Figtree (body), JetBrains Mono (`font-mono`), all through `next/font/google` |
+| Color tokens | `app/globals.css` `@theme`: `bg`, `surface`, `surface-hover`, `raised`, `stroke`, `stroke-strong`, `ink`, `ink-secondary`, `ink-muted`, `inverse`, `inverse-hover`, `on-inverse`, plus the mark hues and the `logo-*` language logo colors (from svgl.app, used by `components/ui/lang-icon.tsx`). Dark values come from `prefers-color-scheme`. No hex in components, except the playground's color swatches, which are effect option values |
+| Type scale | `text-hero`, `display`, `title`, `lead`, `body`, `small`, `tiny` |
+| Icons | Phosphor, `*Icon` exports, `/dist/ssr` in server components |
+| Focus | `.focus-ring` |
+| Page width | `PAGE_WIDTH` in `lib/constants.ts` |
+| Button heights | `size` prop on `Button`: `sm`, `md`, `lg` |
+
+## React hook rules
+
+- **Only `effect`, `on` and the target cause a rebind.** Every other config
+  field goes to the core through getters on a ref, and the core reads them on
+  each event. A new core config field must be read at event time too, or the
+  hook silently keeps the first render's value.
+- **A page-wide binding in a server-rendered app uses `target: "body"`.**
+  `window` does not exist during SSR, so `target: window` throws there.
+
+## Rules
+
+- **The core never changes page behaviour.** No `preventDefault`, no pointer
+  capture, no `touch-action`, passive listeners only.
+- **One canvas for every binding.** The stage lives on
+  `Symbol.for("poofy.runtime")`, with the scheduler, so two copies of the library share it.
+- **Tests use the manual clock and a seeded random.** Never assert on real
+  frame timing.
