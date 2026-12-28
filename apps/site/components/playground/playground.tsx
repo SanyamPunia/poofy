@@ -51,9 +51,18 @@ function fromParams(params: URLSearchParams, defaults: Options): Options {
   for (const [key, base] of Object.entries(defaults)) {
     const raw = params.get(key);
     if (raw === null) continue;
-    if (typeof base === "number" && Number.isFinite(Number(raw))) out[key] = Number(raw);
-    else if (typeof base === "string") out[key] = raw;
-    else if (Array.isArray(base)) out[key] = raw.split(",");
+    // Clamped to the slider's range, so a shared link cannot ask for a
+    // million particles and freeze the tab.
+    if (typeof base === "number" && Number.isFinite(Number(raw))) {
+      const r = range(base);
+      out[key] = Math.min(Math.max(Number(raw), r.min), r.max);
+    } else if (typeof base === "string") out[key] = raw;
+    else if (Array.isArray(base) && typeof base[0] === "number") {
+      // Number lists such as sizes keep only real numbers. A list with none
+      // left keeps the default.
+      const list = raw.split(",").map(Number).filter(Number.isFinite);
+      if (list.length > 0) out[key] = list;
+    } else if (Array.isArray(base)) out[key] = raw.split(",");
   }
   return out;
 }

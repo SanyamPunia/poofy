@@ -201,3 +201,11 @@ test("an unknown page shows the 404 page", async ({ page }) => {
   errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("status of 404")));
   await expect(page.getByRole("heading", { name: "This page went poof." })).toBeVisible();
 });
+
+test("a playground link cannot ask for more than the slider allows", async ({ page }) => {
+  await page.goto("/playground?effect=confetti&count=100000000");
+  const count = page.locator("#opt-count");
+  const max = await count.getAttribute("max");
+  await expect(count).toHaveValue(max ?? "");
+  expect(Number(max)).toBeLessThan(1000);
+});
