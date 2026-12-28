@@ -171,6 +171,11 @@ function tick(rt: Runtime, time: number): void {
         g.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
         e.instance.draw(g);
         b = e.instance.bounds();
+        // One NaN in a box turns the whole clear into a no-op for every
+        // effect, so a box that is not finite clears the whole view.
+        if (!Number.isFinite(b.x + b.y + b.width + b.height)) {
+          b = { x: -ox, y: -oy, width: window.innerWidth, height: window.innerHeight };
+        }
       } catch (error) {
         failed.add(e);
         drop(e, error);
