@@ -6,6 +6,7 @@
       "!**/dist",
       "!**/node_modules",
       "!**/.next",
+      "!**/.vercel",
       "!**/next-env.d.ts",
       "!**/__screenshots__",
       "!**/test-results",
