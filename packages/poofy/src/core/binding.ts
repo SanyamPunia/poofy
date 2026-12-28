@@ -123,8 +123,7 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
     const gesture = GESTURE_TRIGGERS.has(name);
     if (gesture !== (effect.kind === "stream")) {
       warn(
-        `"${effect.name}" is a ${effect.kind} effect on the "${name}" trigger. ` +
-          `It works, but ${gesture ? "a burst plays at every point" : "the stream gets one point only"}.`,
+        `${effect.kind} "${effect.name}" on "${name}": ${gesture ? "a burst plays at every point" : "the stream gets one point only"}.`,
       );
     }
     detach.push(def.setup(context));
