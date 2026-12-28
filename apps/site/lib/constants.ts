@@ -7,7 +7,8 @@ export const NAME = "poofy";
 /** Where the site is served. Metadata resolves its URLs against it. */
 export const SITE_URL = "https://poofy.sanyam.sh";
 
-export const INSTALL = "npm i poofy";
+// The shadcn registry until the npm packages are published.
+export const INSTALL = `npx shadcn@latest add ${SITE_URL}/r/confetti.json`;
 
 export const GITHUB_URL = "https://github.com/SanyamPunia/poofy";
 

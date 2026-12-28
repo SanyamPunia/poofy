@@ -53,7 +53,7 @@ export function Hero() {
           </p>
         </StaggerItem>
 
-        <StaggerItem className="flex flex-col items-center gap-3 sm:flex-row">
+        <StaggerItem className="flex min-w-0 max-w-full flex-col items-center gap-3 sm:flex-row">
           <ButtonLink href="/docs" variant="primary" size="lg">
             <BookOpenIcon weight="fill" className="size-5" />
             Read the docs

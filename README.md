@@ -7,24 +7,19 @@ Site, docs and playground: https://poofy.sanyam.sh
 
 ## Install
 
-```bash
-npm i poofy
-# React
-npm i poofy @poofy/react
-```
-
-### With the shadcn CLI
-
-The registry copies the source into your `lib` folder. Each effect brings the
-core with it, and `use-poofy` is the React hook.
+poofy installs through the shadcn CLI for now. The registry copies the
+source into your `lib` folder. Each effect brings the core with it, and
+`use-poofy` is the React hook.
 
 ```bash
 npx shadcn@latest add https://poofy.sanyam.sh/r/confetti.json
+# React
 npx shadcn@latest add https://poofy.sanyam.sh/r/use-poofy.json
 ```
 
 Imports then use your alias: `@/lib/poofy`, `@/lib/poofy/effects/confetti`
-and `@/hooks/use-poofy`.
+and `@/hooks/use-poofy`. The examples below use the npm package names
+`poofy` and `@poofy/react`, which are not published yet.
 
 ### Agent skill
 

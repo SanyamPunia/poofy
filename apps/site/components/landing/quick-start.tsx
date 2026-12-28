@@ -6,7 +6,7 @@ import { SectionHead } from "./section-head";
 const STEPS = [
   {
     title: "Install",
-    body: "One package, no dependencies. React gets a small hook package too.",
+    body: "The shadcn CLI copies the source into your project. No dependencies.",
   },
   {
     title: "Import an effect",
@@ -28,7 +28,7 @@ export function QuickStart() {
       <Stagger
         play="view"
         gap={0.08}
-        className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-12"
+        className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-12"
       >
         <ol className="flex flex-col gap-6">
           {STEPS.map((step, i) => (
@@ -39,13 +39,13 @@ export function QuickStart() {
               >
                 {i + 1}
               </span>
-              <div className="flex flex-col items-start gap-1.5 pt-1">
+              <div className="flex min-w-0 flex-col items-start gap-1.5 pt-1">
                 <h3 className="font-display text-body font-semibold text-ink">
                   {step.title}
                 </h3>
                 <p className="text-small text-ink-secondary">{step.body}</p>
                 {i === 0 ? (
-                  <div className="mt-2">
+                  <div className="mt-2 max-w-full">
                     <InstallPill />
                   </div>
                 ) : null}

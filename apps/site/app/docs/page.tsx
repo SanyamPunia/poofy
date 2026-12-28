@@ -18,8 +18,7 @@ export const metadata: Metadata = {
   description: `How to install ${NAME}, bind an effect to a trigger, use it from React and write your own effect.`,
 };
 
-const SHADCN = `npx shadcn@latest add ${SITE_URL}/r/confetti.json
-npx shadcn@latest add ${SITE_URL}/r/use-poofy.json`;
+const HOOK = `npx shadcn@latest add ${SITE_URL}/r/use-poofy.json`;
 
 const SKILL = `npx skills add ${GITHUB_URL.replace("https://github.com/", "")}
 # or
@@ -136,20 +135,14 @@ export default function DocsPage() {
 
         <DocSection id="install" title="Install">
           <P>
-            One package for the core and the effects. React is a separate, optional
-            package.
+            Install with the shadcn CLI. It copies the source into your <C>lib</C> folder,
+            so you own the code. Each effect is one item and brings the core with it.
           </P>
           <div>
             <InstallPill />
           </div>
-          <CodeBlock code="npm i @poofy/react" label="Terminal" />
-          <SubHead id="shadcn">With the shadcn CLI</SubHead>
-          <P>
-            The registry copies the source into your <C>lib</C> folder, so you own the
-            code. Each effect is one item and brings the core with it. The hook is the{" "}
-            <C>use-poofy</C> item.
-          </P>
-          <CodeBlock code={SHADCN} label="Terminal" />
+          <P>For React, add the hook too.</P>
+          <CodeBlock code={HOOK} label="Terminal" />
           <P>
             Imports then use your own alias: <C>@/lib/poofy</C>,{" "}
             <C>@/lib/poofy/effects/confetti</C> and <C>@/hooks/use-poofy</C>.
