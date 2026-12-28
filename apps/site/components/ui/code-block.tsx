@@ -102,7 +102,11 @@ export function CodeBlock({
       >
         <div ref={inner}>
           <pre className="overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">
-            {mounted ? (
+            {/* Shell commands are not TypeScript: the highlighter would read
+                the // in a URL as a comment. */}
+            {!files && label === "Terminal" ? (
+              <code className="text-ink">{text}</code>
+            ) : mounted ? (
               <TextMorph as="code" plugins={MORPH} duration={MORPH_MS}>
                 {text}
               </TextMorph>

@@ -6,7 +6,7 @@ import { C, DocSection, Item, List, P, RefTable, SubHead } from "@/components/do
 import { Mark } from "@/components/site/marks";
 import { CodeBlock } from "@/components/ui/code-block";
 import { InstallPill } from "@/components/ui/install-pill";
-import { NAME, PAGE_WIDTH } from "@/lib/constants";
+import { GITHUB_URL, NAME, PAGE_WIDTH, SITE_URL } from "@/lib/constants";
 import { EFFECTS } from "@/lib/effects";
 import { CONFIG_DOCS, OPTION_DOCS, SKIP_DOCS } from "@/lib/options";
 import { snippet } from "@/lib/snippet";
@@ -17,6 +17,13 @@ export const metadata: Metadata = {
   title: "Docs",
   description: `How to install ${NAME}, bind an effect to a trigger, use it from React and write your own effect.`,
 };
+
+const SHADCN = `npx shadcn@latest add ${SITE_URL}/r/confetti.json
+npx shadcn@latest add ${SITE_URL}/r/use-poofy.json`;
+
+const SKILL = `npx skills add ${GITHUB_URL.replace("https://github.com/", "")}
+# or
+npx shadcn@latest add ${SITE_URL}/r/skill.json`;
 
 const GROUPS: readonly NavGroup[] = [
   {
@@ -42,6 +49,7 @@ const GROUPS: readonly NavGroup[] = [
     items: [
       { id: "custom", label: "Your own effect" },
       { id: "behaviour", label: "How it behaves" },
+      { id: "agents", label: "AI agents" },
     ],
   },
 ];
@@ -135,6 +143,17 @@ export default function DocsPage() {
             <InstallPill />
           </div>
           <CodeBlock code="npm i @poofy/react" label="Terminal" />
+          <SubHead id="shadcn">With the shadcn CLI</SubHead>
+          <P>
+            The registry copies the source into your <C>lib</C> folder, so you own the
+            code. Each effect is one item and brings the core with it. The hook is the{" "}
+            <C>use-poofy</C> item.
+          </P>
+          <CodeBlock code={SHADCN} label="Terminal" />
+          <P>
+            Imports then use your own alias: <C>@/lib/poofy</C>,{" "}
+            <C>@/lib/poofy/effects/confetti</C> and <C>@/hooks/use-poofy</C>.
+          </P>
         </DocSection>
 
         <DocSection id="quick-start" title="Quick start">
@@ -340,6 +359,26 @@ export default function DocsPage() {
               in a browser.
             </Item>
           </List>
+        </DocSection>
+
+        <DocSection id="agents" title="AI agents">
+          <P>
+            The {NAME} skill teaches a coding agent the API, the effects and the triggers.
+            Add it from GitHub with the skills CLI, or through the registry.
+          </P>
+          <CodeBlock code={SKILL} label="Terminal" />
+          <P>
+            Read it first on{" "}
+            <a
+              href={`${GITHUB_URL}/blob/main/skills/poofy/SKILL.md`}
+              target="_blank"
+              rel="noreferrer"
+              className="focus-ring rounded-sm text-ink underline decoration-stroke-strong underline-offset-4 transition-all duration-150 hover:decoration-ink"
+            >
+              GitHub
+            </a>
+            .
+          </P>
         </DocSection>
       </article>
     </div>

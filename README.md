@@ -13,6 +13,28 @@ npm i poofy
 npm i poofy @poofy/react
 ```
 
+### With the shadcn CLI
+
+The registry copies the source into your `lib` folder. Each effect brings the
+core with it, and `use-poofy` is the React hook.
+
+```bash
+npx shadcn@latest add https://poofy.sanyam.sh/r/confetti.json
+npx shadcn@latest add https://poofy.sanyam.sh/r/use-poofy.json
+```
+
+Imports then use your alias: `@/lib/poofy`, `@/lib/poofy/effects/confetti`
+and `@/hooks/use-poofy`.
+
+### Agent skill
+
+[`skills/poofy/SKILL.md`](skills/poofy/SKILL.md) teaches a coding agent the
+API, the effects and the triggers.
+
+```bash
+npx skills add SanyamPunia/poofy
+```
+
 ## Quick start
 
 ```js
@@ -183,3 +205,5 @@ pnpm check   # typecheck, lint, build, unit tests, size, SSR and e2e
 | `packages/react` | `@poofy/react`, the `usePoofy` hook |
 | `apps/site` | The site, docs and playground |
 | `apps/playground` | A Vite playground and the end-to-end suites |
+| `skills/poofy` | The agent skill |
+| `scripts/registry.mjs` | Builds the shadcn registry from the source |
