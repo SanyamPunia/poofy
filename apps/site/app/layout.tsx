@@ -5,7 +5,7 @@ import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { PageFx } from "@/components/site/page-fx";
 import { Providers } from "@/components/site/providers";
-import { NAME, SITE_URL } from "@/lib/constants";
+import { NAME, SITE_URL, TAGLINE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -20,7 +20,7 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${NAME}: little sparks for every click`, template: `%s - ${NAME}` },
+  title: { default: `${NAME}: ${TAGLINE}`, template: `%s - ${NAME}` },
   description:
     "Six tiny canvas effects for clicks, drags, holds and scrolls. Pick the effect, pick the trigger. Plain JavaScript or React.",
 };

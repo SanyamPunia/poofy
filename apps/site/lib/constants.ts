@@ -4,6 +4,9 @@ export const PAGE_WIDTH = "mx-auto w-full max-w-5xl px-5 sm:px-8";
 /** The library name, in one place. */
 export const NAME = "poofy";
 
+/** The one-line pitch, in the page title and the social card. */
+export const TAGLINE = "little sparks for every click";
+
 /** Where the site is served. Metadata resolves its URLs against it. */
 export const SITE_URL = "https://poofy.sanyam.sh";
 
