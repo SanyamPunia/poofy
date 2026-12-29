@@ -8,7 +8,7 @@ function boundaryTrigger(kind: "enter" | "leave"): TriggerDef {
       return target.boundary(kind, (e, scope) => {
         const pointerType = pointerTypeOf(e);
         if (!accepts(e, pointerType)) return;
-        emit({ x: e.clientX, y: e.clientY, trigger: kind, pointerType }, scope);
+        emit({ x: e.clientX, y: e.clientY, trigger: kind, pointerType }, scope, e.target);
       });
     },
   };

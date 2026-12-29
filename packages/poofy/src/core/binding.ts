@@ -27,13 +27,12 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
     typeof config.on === "string" ? [config.on] : config.on;
   const target = resolveTarget(config.target);
   const live = new Map<GestureHandle, TriggerPoint>();
-  // The element the last accepted event came from. Colors resolve there, so
-  // `currentColor` is the text color where the event happened, not the
-  // binding's. A gesture's first event is the accepted one, so a drag keeps
-  // the color of the element it started on.
-  let origin: Element | null = null;
-
-  const play = (point: TriggerPoint, scope: Element): Instance => {
+  // Origins belong to an emission or active gesture, never to the binding.
+  const play = (
+    point: TriggerPoint,
+    scope: Element,
+    origin: EventTarget | null,
+  ): Instance => {
     prepare(rt);
     // Read at play time, so a caller that updates `config.options` sees the change.
     // An undefined value keeps the default, so `{ count: props.count }` cannot
@@ -45,7 +44,9 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
     const options = merged as O;
     const env: Env = {
       random: getRandom(),
-      color: createColorResolver(origin && scope.contains(origin) ? origin : scope),
+      color: createColorResolver(
+        origin instanceof Element && scope.contains(origin) ? origin : scope,
+      ),
       dpr: rt.stage.dpr,
     };
     const instance = effect.create(point, options, env);
@@ -71,23 +72,21 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
       // Read per event, like `options` and `filter`, so a caller can change them live.
       const rules = { ...DEFAULT_SKIPS, ...config.skip };
       if (shouldSkip(event, rules, options?.allowCtrl)) return false;
-      if (config.filter && !config.filter(event)) return false;
-      origin = event.target instanceof Element ? event.target : null;
-      return true;
+      return !config.filter || config.filter(event);
     },
-    emit(point, scope) {
-      const instance = play(point, scope);
+    emit(point, scope, origin) {
+      const instance = play(point, scope, origin);
       // A stream on a point trigger gets one point, then ends.
       if (effect.kind === "stream") instance.end?.(point);
     },
-    begin(point, scope) {
+    begin(point, scope, origin) {
       if (effect.kind === "burst") {
         // A burst on a gesture trigger plays at every point.
-        play(point, scope);
+        play(point, scope, origin);
         const handle: GestureHandle = {
           update: (p) => {
             live.set(handle, p);
-            play(p, scope);
+            play(p, scope, origin);
           },
           end: () => {
             live.delete(handle);
@@ -96,7 +95,7 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
         live.set(handle, point);
         return handle;
       }
-      const instance = play(point, scope);
+      const instance = play(point, scope, origin);
       const handle: GestureHandle = {
         update: (p) => {
           if (!live.has(handle)) return;
@@ -134,7 +133,7 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
   return (options) => {
     if (stopped) return;
     stopped = true;
-    for (const off of detach) off();
+    for (const off of detach.splice(0)) off();
     for (const [handle, last] of [...live]) handle.end(last);
     rt.bindings--;
     if (options?.immediate) removeOwner(rt, id);

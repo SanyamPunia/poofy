@@ -18,7 +18,7 @@ export function EffectTry({ name }: { name: EffectName }) {
       ref={ref}
       data-fx-pad=""
       className={cn(
-        "paper group flex min-h-28 cursor-pointer select-none flex-col items-center justify-center gap-1.5 rounded-2xl bg-raised ring-1 ring-stroke transition-all duration-200 hover:ring-stroke-strong",
+        "paper group flex min-h-28 cursor-pointer select-none flex-col items-center justify-center gap-1.5 rounded-2xl bg-raised ring-1 ring-stroke transition-all duration-200 hover:ring-stroke-strong [&_*]:pointer-events-none",
         HUE[entry.hue].text,
       )}
     >

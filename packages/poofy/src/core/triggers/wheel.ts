@@ -55,7 +55,7 @@ export const wheel: TriggerDef = {
       // Ctrl+wheel is a pinch zoom on a trackpad, which the modifier skip covers.
       if (!accepts(e, "mouse")) return;
       live = {
-        handle: begin(point, scope),
+        handle: begin(point, scope, e.target),
         last: point,
         timer: setTimeout(finish, IDLE),
         off: onInterrupt(null, finish),

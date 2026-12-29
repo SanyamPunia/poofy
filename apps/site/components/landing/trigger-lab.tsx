@@ -109,7 +109,7 @@ export function TriggerLab() {
             ref={ref}
             data-fx-pad=""
             className={cn(
-              "paper relative flex min-h-80 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] bg-raised",
+              "paper relative flex min-h-80 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] bg-raised [&_*]:pointer-events-none",
               HUE[entry.hue].text,
             )}
           >

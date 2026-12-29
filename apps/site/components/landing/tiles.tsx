@@ -34,7 +34,7 @@ function Tile({ entry, chosen }: { entry: EffectEntry; chosen: boolean }) {
       data-fx-pad=""
       data-cuelume-select=""
       className={cn(
-        "group focus-ring flex cursor-pointer select-none flex-col items-center gap-2 rounded-3xl",
+        "group focus-ring flex cursor-pointer select-none flex-col items-center gap-2 rounded-3xl [&_*]:pointer-events-none",
         HUE[entry.hue].text,
       )}
     >

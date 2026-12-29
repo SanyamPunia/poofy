@@ -48,6 +48,7 @@ export const hold: TriggerDef = {
       const scope = target.scopeOf(e.target);
       const pointerType: PointerKind = pointerTypeOf(e);
       if (!scope || !accepts(e, pointerType)) return;
+      const origin = e.target;
       finish(e.pointerId);
       const id = e.pointerId;
       const press: Press = {
@@ -56,7 +57,7 @@ export const hold: TriggerDef = {
         started: 0,
         timer: setTimeout(() => {
           press.started = performance.now();
-          press.handle = begin(at(press), scope);
+          press.handle = begin(at(press), scope, origin);
           press.timer = setInterval(() => press.handle?.update(at(press)), TICK);
         }, HOLD_DELAY),
         off: () => {},

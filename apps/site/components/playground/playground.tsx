@@ -128,7 +128,7 @@ export function Playground() {
           ref={ref}
           data-fx-pad=""
           className={cn(
-            "paper flex h-40 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-raised shadow-soft ring-1 ring-stroke lg:h-[min(70svh,36rem)] lg:gap-4 lg:rounded-[2rem] lg:shadow-none",
+            "paper flex h-40 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-raised shadow-soft ring-1 ring-stroke lg:h-[min(70svh,36rem)] lg:gap-4 lg:rounded-[2rem] lg:shadow-none [&_*]:pointer-events-none",
             HUE[entry.hue].text,
           )}
         >

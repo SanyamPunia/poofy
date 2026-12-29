@@ -11,7 +11,7 @@ export const up: TriggerDef = {
       const scope = target.scopeOf(e.target);
       const pointerType = pointerTypeOf(e);
       if (!scope || !accepts(e, pointerType)) return;
-      emit({ x: e.clientX, y: e.clientY, trigger: "up", pointerType }, scope);
+      emit({ x: e.clientX, y: e.clientY, trigger: "up", pointerType }, scope, e.target);
     });
   },
 };

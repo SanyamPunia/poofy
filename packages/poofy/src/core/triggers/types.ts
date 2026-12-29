@@ -30,10 +30,10 @@ export interface TriggerContext {
    * begins, so a text selection made by the drag itself does not cancel it.
    */
   accepts(event: Event, pointerType: PointerKind, options?: AcceptOptions): boolean;
-  /** Plays the effect once at a point. */
-  emit(point: TriggerPoint, scope: Element): void;
-  /** Starts a gesture. */
-  begin(point: TriggerPoint, scope: Element): GestureHandle;
+  /** Plays once, resolving colors at this event's origin without saving it. */
+  emit(point: TriggerPoint, scope: Element, origin: EventTarget | null): void;
+  /** Starts a gesture with its own accepted origin, retained only while active. */
+  begin(point: TriggerPoint, scope: Element, origin: EventTarget | null): GestureHandle;
 }
 
 export interface TriggerDef {
