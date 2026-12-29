@@ -37,10 +37,11 @@ export const move: TriggerDef = {
       if (!g) {
         const pointerType = pointerTypeOf(e);
         if (!accepts(e, pointerType)) return;
+        const origin = e.target;
         let handle: GestureHandle | null = null;
         const path = createPath({ trigger: "move", pointerType }, (point) => {
           if (handle) handle.update(point);
-          else handle = begin(point, scope);
+          else handle = begin(point, scope, origin);
         });
         path.push(e);
         if (!handle) return;

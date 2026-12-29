@@ -50,9 +50,11 @@ export const rightclick: TriggerDef = {
       emit(
         { x: p.event.clientX, y: p.event.clientY, trigger: "rightclick", pointerType },
         scope,
+        e.target,
       );
     });
     return () => {
+      press = null;
       offDown();
       offMenu();
     };

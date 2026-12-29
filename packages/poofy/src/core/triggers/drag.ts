@@ -36,6 +36,7 @@ export const drag: TriggerDef = {
       const pointerType = pointerTypeOf(e);
       // Checked on the press, before the drag itself selects any text.
       if (!scope || !accepts(e, pointerType)) return;
+      const origin = e.target;
       finish(e.pointerId);
       const id = e.pointerId;
       const press: Press = {
@@ -45,7 +46,7 @@ export const drag: TriggerDef = {
         handle: null,
         path: createPath({ trigger: "drag", pointerType }, (point) => {
           if (press.handle) press.handle.update(point);
-          else press.handle = begin(point, scope);
+          else press.handle = begin(point, scope, origin);
         }),
         off: () => {},
       };

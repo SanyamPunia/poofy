@@ -17,7 +17,7 @@ function clickLike(type: "click" | "dblclick", trigger: PointTrigger): TriggerDe
         const scope = target.scopeOf(e.target);
         const pointerType = pressType();
         if (!scope || !accepts(e, pointerType)) return;
-        emit({ x: e.clientX, y: e.clientY, trigger, pointerType }, scope);
+        emit({ x: e.clientX, y: e.clientY, trigger, pointerType }, scope, e.target);
       });
       return () => {
         unlisten();
