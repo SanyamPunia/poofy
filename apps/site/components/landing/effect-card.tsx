@@ -16,13 +16,14 @@ export function EffectCard({ name, index }: { name: EffectName; index: number })
   const entry = getEffect(name);
   const ref = usePoofy<object, HTMLDivElement>(entry.effect, { on: entry.trigger });
   const hue = HUE[entry.hue];
+  // Decorative children must not become the origin of a currentColor effect.
   return (
     <article className="flex h-full flex-col gap-3 rounded-3xl bg-surface p-2 sm:gap-4 sm:rounded-[2rem] sm:p-3">
       <div
         ref={ref}
         data-fx-pad=""
         className={cn(
-          "paper group relative flex h-36 cursor-pointer select-none flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-raised sm:h-56 sm:gap-3 sm:rounded-[1.5rem]",
+          "paper group relative flex h-36 cursor-pointer select-none flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-raised sm:h-56 sm:gap-3 sm:rounded-[1.5rem] [&_*]:pointer-events-none",
           hue.text,
         )}
       >
