@@ -1,7 +1,7 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { InstallPill } from "@/components/ui/install-pill";
 import { AUTHOR_URL, GITHUB_URL, PAGE_WIDTH } from "@/lib/constants";
-import { EFFECTS } from "@/lib/effects";
+import { FEATURED } from "@/lib/effects";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { Mark } from "./marks";
@@ -101,7 +101,7 @@ export function Footer() {
             </a>
           </p>
           <ul aria-hidden="true" className="flex items-center gap-1">
-            {EFFECTS.map((e) => (
+            {FEATURED.map((e) => (
               <li key={e.name}>
                 <Mark name={e.name} className="size-6" />
               </li>

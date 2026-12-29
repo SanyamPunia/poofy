@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${NAME}: ${TAGLINE}`, template: `%s - ${NAME}` },
   description:
-    "Six tiny canvas effects for clicks, drags, holds and scrolls. Pick the effect, pick the trigger. Plain JavaScript or React.",
+    "Ten tiny canvas effects for clicks, drags, holds and scrolls. Pick the effect, pick the trigger. Plain JavaScript or React.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

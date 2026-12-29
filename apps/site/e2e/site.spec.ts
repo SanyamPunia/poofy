@@ -54,9 +54,15 @@ for (const [index, name, hold] of [
   [2, "sparkle", false],
   [3, "pop", false],
   [5, "charge", true],
+  [6, "poof", false],
+  [7, "burst", false],
+  [8, "hearts", false],
 ] as const) {
   test(`the ${name} card plays its own effect`, async ({ page }) => {
     await page.goto("/");
+    // The cards past the first six wait behind "Show more".
+    if (index >= 6)
+      await page.locator("#effects").getByRole("button", { name: /more/ }).click();
     const pad = `#effects [data-fx-pad] >> nth=${index}`;
     await pressIn(page, pad, hold);
     // A click on a pad plays the pad's effect only, not the page confetti too.
@@ -177,7 +183,18 @@ test("each effect in the docs has a pad that plays it", async ({ page }) => {
 
 test("the docs list every effect and every trigger", async ({ page }) => {
   await page.goto("/docs");
-  for (const name of ["confetti", "ripple", "sparkle", "pop", "trail", "charge"]) {
+  for (const name of [
+    "confetti",
+    "ripple",
+    "sparkle",
+    "pop",
+    "trail",
+    "charge",
+    "poof",
+    "burst",
+    "hearts",
+    "bubbles",
+  ]) {
     await expect(page.locator(`#effect-${name}`)).toBeVisible();
   }
   const triggers = page.locator("#triggers tbody tr");

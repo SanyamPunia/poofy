@@ -2,12 +2,14 @@
 
 import { usePoofy } from "@poofy/react";
 import { motion, type Variants } from "motion/react";
+import { useEffect, useState } from "react";
 import { STAGGER_ITEM, Stagger } from "@/components/motion/stagger";
 import { setCursorEffect, useCursorEffect } from "@/components/site/cursor-effect";
 import { Mark } from "@/components/site/marks";
-import { EFFECTS, type EffectEntry } from "@/lib/effects";
+import { type EffectEntry, FEATURED, MORE } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { cn } from "@/lib/utils";
+import { ShowMore } from "./show-more";
 
 const BOX: Variants = {
   lift: { y: -4, transition: { type: "spring", bounce: 0.4, duration: 0.35 } },
@@ -70,17 +72,39 @@ function Tile({ entry, chosen }: { entry: EffectEntry; chosen: boolean }) {
  */
 export function Tiles() {
   const current = useCursorEffect();
+  const [open, setOpen] = useState(false);
+  // Open when the saved pick is one of the extras, so the chosen tile shows.
+  useEffect(() => {
+    if (MORE.some((e) => e.name === current)) setOpen(true);
+  }, [current]);
   return (
     // No `play`: it follows the hero's Stagger, so the tiles land last.
-    <fieldset aria-label="Cursor effect" className="min-w-0">
+    <fieldset
+      aria-label="Cursor effect"
+      className="flex min-w-0 flex-col items-center gap-6"
+    >
       <Stagger
         gap={0.05}
         className="flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-10"
       >
-        {EFFECTS.map((entry) => (
+        {FEATURED.map((entry) => (
           <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
         ))}
       </Stagger>
+      <div id="hero-more" hidden={!open}>
+        {open ? (
+          <Stagger
+            play="mount"
+            gap={0.05}
+            className="flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-10"
+          >
+            {MORE.map((entry) => (
+              <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
+            ))}
+          </Stagger>
+        ) : null}
+      </div>
+      <ShowMore open={open} onToggle={() => setOpen(!open)} controls="hero-more" />
     </fieldset>
   );
 }

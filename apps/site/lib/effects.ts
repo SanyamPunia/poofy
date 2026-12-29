@@ -1,13 +1,37 @@
 import type { Effect, Trigger } from "poofy";
+import { bubbles } from "poofy/bubbles";
+import { burst } from "poofy/burst";
 import { charge } from "poofy/charge";
 import { confetti } from "poofy/confetti";
+import { hearts } from "poofy/hearts";
+import { poof } from "poofy/poof";
 import { pop } from "poofy/pop";
 import { ripple } from "poofy/ripple";
 import { sparkle } from "poofy/sparkle";
 import { trail } from "poofy/trail";
 
-export type EffectName = "confetti" | "ripple" | "sparkle" | "pop" | "trail" | "charge";
-export type Hue = "pink" | "sky" | "amber" | "mint" | "lilac" | "coral";
+export type EffectName =
+  | "confetti"
+  | "ripple"
+  | "sparkle"
+  | "pop"
+  | "trail"
+  | "charge"
+  | "poof"
+  | "burst"
+  | "hearts"
+  | "bubbles";
+export type Hue =
+  | "pink"
+  | "sky"
+  | "amber"
+  | "mint"
+  | "lilac"
+  | "coral"
+  | "smoke"
+  | "lime"
+  | "rose"
+  | "teal";
 
 export interface EffectEntry {
   name: EffectName;
@@ -23,7 +47,7 @@ export interface EffectEntry {
 }
 
 /**
- * The six effects, in the order the site shows them. The effect objects are
+ * The ten effects, in the order the site shows them. The effect objects are
  * the real exports, so defaults and kinds come from the library itself.
  */
 export const EFFECTS: readonly EffectEntry[] = [
@@ -75,7 +99,43 @@ export const EFFECTS: readonly EffectEntry[] = [
     hue: "coral",
     hint: "Press and hold",
   },
+  {
+    name: "poof",
+    effect: poof,
+    blurb: "A soft puff of smoke that billows out and fades.",
+    trigger: "click",
+    hue: "smoke",
+    hint: "Click anywhere",
+  },
+  {
+    name: "burst",
+    effect: burst,
+    blurb: "Short lines that shoot out from the pointer and vanish.",
+    trigger: "down",
+    hue: "lime",
+    hint: "Press anywhere",
+  },
+  {
+    name: "hearts",
+    effect: hearts,
+    blurb: "A few small hearts that float up and drift apart.",
+    trigger: "click",
+    hue: "rose",
+    hint: "Click anywhere",
+  },
+  {
+    name: "bubbles",
+    effect: bubbles,
+    blurb: "Little rings that rise as the pointer moves, then pop.",
+    trigger: "move",
+    hue: "teal",
+    hint: "Move around",
+  },
 ];
+
+/** The six the landing shows first. The rest wait behind "Show more". */
+export const FEATURED: readonly EffectEntry[] = EFFECTS.slice(0, 6);
+export const MORE: readonly EffectEntry[] = EFFECTS.slice(6);
 
 export function getEffect(name: string | null | undefined): EffectEntry {
   return EFFECTS.find((e) => e.name === name) ?? (EFFECTS[0] as EffectEntry);

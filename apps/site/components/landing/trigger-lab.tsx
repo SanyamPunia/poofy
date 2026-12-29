@@ -9,18 +9,26 @@ import { MarkSwap } from "@/components/site/mark-swap";
 import { Mark } from "@/components/site/marks";
 import { Choice } from "@/components/ui/choice";
 import { CodeBlock } from "@/components/ui/code-block";
-import { EFFECTS, type EffectName, getEffect } from "@/lib/effects";
+import { type EffectName, FEATURED, getEffect, MORE } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { snippet } from "@/lib/snippet";
 import { cueOf, TRIGGERS } from "@/lib/triggers";
 import { cn } from "@/lib/utils";
 import { SectionHead } from "./section-head";
+import { ShowMore } from "./show-more";
 
 /** Any effect on any trigger, with the code for it. */
 export function TriggerLab() {
   const [name, setName] = useState<EffectName>("sparkle");
   const [trigger, setTrigger] = useState<Trigger>("click");
   const [plays, setPlays] = useState(0);
+  const [more, setMore] = useState(false);
+  // Folded, the six plus the current pick when it is one of the extras.
+  const effects = more
+    ? [...FEATURED, ...MORE]
+    : FEATURED.some((e) => e.name === name)
+      ? FEATURED
+      : [...FEATURED, getEffect(name)];
   const entry = getEffect(name);
   const info = TRIGGERS.find((t) => t.name === trigger);
 
@@ -52,8 +60,8 @@ export function TriggerLab() {
               <legend className="mb-3 font-display text-small font-medium text-ink-muted">
                 Effect
               </legend>
-              <div className="flex flex-wrap gap-2">
-                {EFFECTS.map((e) => (
+              <div id="lab-effects" className="flex flex-wrap gap-2">
+                {effects.map((e) => (
                   <Choice
                     key={e.name}
                     group="lab-effect"
@@ -64,6 +72,11 @@ export function TriggerLab() {
                     {e.name}
                   </Choice>
                 ))}
+                <ShowMore
+                  open={more}
+                  onToggle={() => setMore(!more)}
+                  controls="lab-effects"
+                />
               </div>
             </fieldset>
 

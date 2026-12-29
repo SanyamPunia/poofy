@@ -6,7 +6,7 @@ import { setCursorEffect, useCursorEffect } from "@/components/site/cursor-effec
 import { Mark } from "@/components/site/marks";
 import { Choice } from "@/components/ui/choice";
 import { Tooltip } from "@/components/ui/tooltip";
-import { EFFECTS } from "@/lib/effects";
+import { FEATURED, getEffect } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +32,10 @@ function useScrolledPast(id: string): boolean {
 export function CursorPill() {
   const current = useCursorEffect();
   const shown = useScrolledPast("hero");
+  // The featured six, plus the current pick when it is one of the extras.
+  const entries = FEATURED.some((e) => e.name === current)
+    ? FEATURED
+    : [...FEATURED, getEffect(current)];
   return (
     <AnimatePresence>
       {shown ? (
@@ -49,7 +53,7 @@ export function CursorPill() {
             <span className="px-3 font-display text-small font-medium text-ink-muted max-sm:hidden">
               Your cursor
             </span>
-            {EFFECTS.map((entry) => {
+            {entries.map((entry) => {
               const chosen = entry.name === current;
               return (
                 <Tooltip key={entry.name} label={entry.name}>

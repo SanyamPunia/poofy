@@ -8,4 +8,8 @@ export const HUE: Record<Hue, { text: string; bg: string; soft: string; hex: str
   mint: { text: "text-mint", bg: "bg-mint", soft: "bg-mint/15", hex: "#74c2a1" },
   lilac: { text: "text-lilac", bg: "bg-lilac", soft: "bg-lilac/15", hex: "#a596d8" },
   coral: { text: "text-coral", bg: "bg-coral", soft: "bg-coral/15", hex: "#f2937a" },
+  smoke: { text: "text-smoke", bg: "bg-smoke", soft: "bg-smoke/15", hex: "#a99f96" },
+  lime: { text: "text-lime", bg: "bg-lime", soft: "bg-lime/15", hex: "#9fc25a" },
+  rose: { text: "text-rose", bg: "bg-rose", soft: "bg-rose/15", hex: "#e8708c" },
+  teal: { text: "text-teal", bg: "bg-teal", soft: "bg-teal/15", hex: "#5db7bd" },
 };

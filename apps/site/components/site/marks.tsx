@@ -25,6 +25,12 @@ function star(cx: number, cy: number, r: number): string {
   return `M${cx} ${cy - r} Q${cx} ${cy} ${cx + r} ${cy} Q${cx} ${cy} ${cx} ${cy + r} Q${cx} ${cy} ${cx - r} ${cy} Q${cx} ${cy} ${cx} ${cy - r} Z`;
 }
 
+/** A heart of width `s` centred on cx, cy, the same shape the hearts effect draws. */
+function heart(cx: number, cy: number, s: number): string {
+  const h = s / 2;
+  return `M${cx} ${cy + h * 0.9} C${cx - h * 1.1} ${cy + h * 0.1} ${cx - h} ${cy - h * 0.9} ${cx} ${cy - h * 0.35} C${cx + h} ${cy - h * 0.9} ${cx + h * 1.1} ${cy + h * 0.1} ${cx} ${cy + h * 0.9} Z`;
+}
+
 function Svg({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
@@ -133,6 +139,63 @@ const MARKS: Record<EffectName, ReactNode> = {
         strokeWidth={4}
         strokeLinecap="round"
       />
+      <Pointer x={28} y={28} />
+    </>
+  ),
+  poof: (
+    <>
+      {/* One fill for the whole cloud, as the effect draws it. */}
+      <path
+        d="M10 24 a7 7 0 0 1 4 -12 a8 8 0 0 1 14 -2 a7 7 0 0 1 8 9 a6 6 0 0 1 -4 9 h-18 a5 5 0 0 1 -4 -4 Z"
+        className="fill-smoke"
+        opacity={0.75}
+      />
+      <Pointer x={30} y={30} />
+    </>
+  ),
+  burst: (
+    <>
+      {[-90, -45, -135, 180, 135, 0].map((deg) => {
+        const a = (deg * Math.PI) / 180;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        return (
+          <path
+            key={deg}
+            d={`M${28 + c * 8} ${28 + s * 8} L${28 + c * 17} ${28 + s * 17}`}
+            className="stroke-lime"
+            strokeWidth={3.5}
+            strokeLinecap="round"
+          />
+        );
+      })}
+      <Pointer x={28} y={28} />
+    </>
+  ),
+  hearts: (
+    <>
+      <path d={heart(17, 16, 14)} className="fill-rose" />
+      <path d={heart(36, 10, 9)} className="fill-rose" opacity={0.6} />
+      <Pointer x={28} y={28} />
+    </>
+  ),
+  bubbles: (
+    <>
+      {[
+        { x: 18, y: 18, r: 6, o: 1 },
+        { x: 32, y: 10, r: 4, o: 0.75 },
+        { x: 12, y: 6, r: 3, o: 0.5 },
+      ].map((b) => (
+        <circle
+          key={`${b.x}-${b.y}`}
+          cx={b.x}
+          cy={b.y}
+          r={b.r}
+          className="fill-none stroke-teal"
+          strokeWidth={2.5}
+          opacity={b.o}
+        />
+      ))}
       <Pointer x={28} y={28} />
     </>
   ),

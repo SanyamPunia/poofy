@@ -27,6 +27,10 @@
   --color-lilac: #a596d8;
   --color-sky: #82b5e0;
   --color-coral: #f2937a;
+  --color-smoke: #a99f96;
+  --color-lime: #9fc25a;
+  --color-rose: #e8708c;
+  --color-teal: #5db7bd;
 
   /* Language logos from svgl.app. React follows svgl's dark variant. */
   --color-logo-js: #f0db4f;

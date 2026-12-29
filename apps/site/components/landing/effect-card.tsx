@@ -17,7 +17,7 @@ export function EffectCard({ name, index }: { name: EffectName; index: number })
   const ref = usePoofy<object, HTMLDivElement>(entry.effect, { on: entry.trigger });
   const hue = HUE[entry.hue];
   return (
-    <article className="flex flex-col gap-3 rounded-3xl bg-surface p-2 sm:gap-4 sm:rounded-[2rem] sm:p-3">
+    <article className="flex h-full flex-col gap-3 rounded-3xl bg-surface p-2 sm:gap-4 sm:rounded-[2rem] sm:p-3">
       <div
         ref={ref}
         data-fx-pad=""
@@ -38,11 +38,12 @@ export function EffectCard({ name, index }: { name: EffectName; index: number })
         <GhostCursor trigger={entry.trigger} delay={(index % 3) * 450} />
       </div>
       <div className="flex flex-col gap-1.5 px-1.5 pb-1.5 sm:px-3 sm:pb-3">
-        <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        {/* The chip wraps under the name when the card is too narrow for both. */}
+        <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5">
           <h3 className="font-display text-title font-semibold text-ink">{entry.name}</h3>
           <span
             className={cn(
-              "rounded-full px-2.5 py-0.5 font-mono text-tiny text-ink",
+              "whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-tiny text-ink",
               hue.soft,
             )}
           >

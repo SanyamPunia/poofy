@@ -1,6 +1,10 @@
 import type { BaseConfig, SkipRules } from "poofy";
+import type { BubblesOptions } from "poofy/bubbles";
+import type { BurstOptions } from "poofy/burst";
 import type { ChargeOptions } from "poofy/charge";
 import type { ConfettiOptions } from "poofy/confetti";
+import type { HeartsOptions } from "poofy/hearts";
+import type { PoofOptions } from "poofy/poof";
 import type { PopOptions } from "poofy/pop";
 import type { RippleOptions } from "poofy/ripple";
 import type { SparkleOptions } from "poofy/sparkle";
@@ -66,6 +70,43 @@ const charge = {
   release: "Length of the release, in ms.",
 } satisfies Record<keyof ChargeOptions, string>;
 
+const poof = {
+  color: "CSS color. Default currentColor.",
+  count: "How many puffs make the cloud.",
+  size: "Puff radius at its largest, in CSS px.",
+  spread: "How far the puffs spread from the pointer, in CSS px.",
+  rise: "How far the cloud drifts up as it fades, in CSS px.",
+  duration: "Life of the cloud, in ms.",
+  opacity: "Opacity of the cloud at the start.",
+} satisfies Record<keyof PoofOptions, string>;
+
+const burst = {
+  color: "CSS color. Default currentColor.",
+  count: "How many lines.",
+  radius: "Distance the lines reach, in CSS px.",
+  gap: "Space left clear around the pointer, in CSS px.",
+  width: "Line width, in CSS px.",
+  duration: "Life of the burst, in ms.",
+} satisfies Record<keyof BurstOptions, string>;
+
+const hearts = {
+  count: "How many hearts.",
+  colors: "CSS colors, used in turn.",
+  size: "Heart width, in CSS px.",
+  rise: "How far the hearts float up, in CSS px.",
+  spread: "How far apart the hearts drift sideways, in CSS px.",
+  duration: "Life of one heart, in ms.",
+} satisfies Record<keyof HeartsOptions, string>;
+
+const bubbles = {
+  color: "CSS color. Default currentColor.",
+  size: "Largest bubble radius, in CSS px.",
+  every: "CSS px the pointer travels between two bubbles.",
+  rise: "How far a bubble floats up, in CSS px.",
+  life: "ms a bubble lives, ending in a pop.",
+  opacity: "Ring opacity.",
+} satisfies Record<keyof BubblesOptions, string>;
+
 export const OPTION_DOCS: Record<EffectName, Record<string, string>> = {
   confetti,
   ripple,
@@ -73,6 +114,10 @@ export const OPTION_DOCS: Record<EffectName, Record<string, string>> = {
   pop,
   trail,
   charge,
+  poof,
+  burst,
+  hearts,
+  bubbles,
 };
 
 export const CONFIG_DOCS = {
