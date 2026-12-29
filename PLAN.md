@@ -299,6 +299,10 @@ Chosen to test every part of the contract.
 | `pop` | burst | `click` | text drawing ("+1") |
 | `trail` | stream | `move` | `update`, coalesced points, fade |
 | `charge` | stream | `hold` | `progress`, `end` with a release burst |
+| `poof` | burst | `click` | one fill for many shapes, so overlaps do not darken |
+| `burst` | burst | `down` | strokes only, one path |
+| `hearts` | burst | `click` | staggered starts, overshoot, rotation |
+| `bubbles` | stream | `move` | spawns by distance travelled, pop at the end |
 
 ### Confetti parity checklist (from `www/components/ui/site-cursor.tsx`)
 

@@ -1,6 +1,6 @@
 ---
 name: poofy
-description: Add pointer effects with poofy (confetti, ripple, sparkle, pop, trail, charge) on click, hover, drag, hold, scroll and other pointer interactions, in plain JavaScript or React. Use when the user asks for click confetti, a cursor trail, a ripple on press, a hold-to-charge ring, or any small effect at the pointer.
+description: Add pointer effects with poofy (confetti, ripple, sparkle, pop, trail, charge, poof, burst, hearts, bubbles) on click, hover, drag, hold, scroll and other pointer interactions, in plain JavaScript or React. Use when the user asks for click confetti, a cursor trail, a ripple on press, a hold-to-charge ring, or any small effect at the pointer.
 ---
 
 # poofy
@@ -24,7 +24,8 @@ npx shadcn@latest add https://poofy.sanyam.sh/r/use-poofy.json
 ```
 
 Each effect is its own item: `confetti`, `ripple`, `sparkle`, `pop`, `trail`,
-`charge`. Each one installs the core (`poofy`) too.
+`charge`, `poof`, `burst`, `hearts`, `bubbles`. Each one installs the core
+(`poofy`) too.
 
 ## Use
 
@@ -61,8 +62,9 @@ export function LikeButton() {
 | `hold` | Press and keep still. Progress runs up to one second |
 | `wheel` | While the wheel or trackpad scrolls |
 
-Good pairs: `confetti`, `sparkle` and `pop` on `click`. `ripple` on `down`.
-`trail` on `move` or `drag`. `charge` on `hold`.
+Good pairs: `confetti`, `sparkle`, `pop`, `poof` and `hearts` on `click`.
+`ripple` and `burst` on `down`. `trail` and `bubbles` on `move` or `drag`.
+`charge` on `hold`.
 
 ## Config
 

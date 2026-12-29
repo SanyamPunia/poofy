@@ -74,6 +74,10 @@ export function PageTrail() {
 | `pop` | A word that bounces up and floats away, `+1` by default |
 | `trail` | A ribbon that follows the pointer and fades behind it |
 | `charge` | A ring that fills while you hold, then lets go |
+| `poof` | A soft puff of smoke that billows out and fades |
+| `burst` | Short lines that shoot out from the pointer and vanish |
+| `hearts` | A few small hearts that float up and drift apart |
+| `bubbles` | Little rings that rise as the pointer moves, then pop |
 
 Every effect takes its own `options`. The docs list each one with its default.
 
