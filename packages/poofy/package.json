@@ -36,6 +36,22 @@
     "./charge": {
       "types": "./dist/effects/charge.d.ts",
       "default": "./dist/effects/charge.js"
+    },
+    "./poof": {
+      "types": "./dist/effects/poof.d.ts",
+      "default": "./dist/effects/poof.js"
+    },
+    "./burst": {
+      "types": "./dist/effects/burst.d.ts",
+      "default": "./dist/effects/burst.js"
+    },
+    "./hearts": {
+      "types": "./dist/effects/hearts.d.ts",
+      "default": "./dist/effects/hearts.js"
+    },
+    "./bubbles": {
+      "types": "./dist/effects/bubbles.d.ts",
+      "default": "./dist/effects/bubbles.js"
     }
   },
   "scripts": {

@@ -107,5 +107,73 @@
     "import": "{ charge }",
     "gzip": true,
     "limit": "1 KB"
+  },
+  {
+    "name": "core + poof",
+    "path": ["dist/index.js", "dist/effects/poof.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/poof.js": "{ poof }"
+    },
+    "gzip": true,
+    "limit": "5.85 KB"
+  },
+  {
+    "name": "poof alone",
+    "path": "dist/effects/poof.js",
+    "import": "{ poof }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + burst",
+    "path": ["dist/index.js", "dist/effects/burst.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/burst.js": "{ burst }"
+    },
+    "gzip": true,
+    "limit": "5.75 KB"
+  },
+  {
+    "name": "burst alone",
+    "path": "dist/effects/burst.js",
+    "import": "{ burst }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + hearts",
+    "path": ["dist/index.js", "dist/effects/hearts.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/hearts.js": "{ hearts }"
+    },
+    "gzip": true,
+    "limit": "5.95 KB"
+  },
+  {
+    "name": "hearts alone",
+    "path": "dist/effects/hearts.js",
+    "import": "{ hearts }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + bubbles",
+    "path": ["dist/index.js", "dist/effects/bubbles.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/bubbles.js": "{ bubbles }"
+    },
+    "gzip": true,
+    "limit": "5.8 KB"
+  },
+  {
+    "name": "bubbles alone",
+    "path": "dist/effects/bubbles.js",
+    "import": "{ bubbles }",
+    "gzip": true,
+    "limit": "1 KB"
   }
 ]

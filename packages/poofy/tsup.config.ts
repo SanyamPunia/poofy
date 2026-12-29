@@ -9,6 +9,10 @@ export default defineConfig({
     "src/effects/pop.ts",
     "src/effects/trail.ts",
     "src/effects/charge.ts",
+    "src/effects/poof.ts",
+    "src/effects/burst.ts",
+    "src/effects/hearts.ts",
+    "src/effects/bubbles.ts",
   ],
   format: ["esm"],
   // Effects import one shared core chunk, so the core is never duplicated.

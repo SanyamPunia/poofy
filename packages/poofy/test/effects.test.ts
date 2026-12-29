@@ -1,8 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { createRandom } from "../src/core/random";
 import type { Effect, Env, Instance, Rect, TriggerPoint } from "../src/core/types";
+import { bubbles } from "../src/effects/bubbles";
+import { burst } from "../src/effects/burst";
 import { charge } from "../src/effects/charge";
 import { confetti } from "../src/effects/confetti";
+import { hearts } from "../src/effects/hearts";
+import { poof } from "../src/effects/poof";
 import { pop } from "../src/effects/pop";
 import { ripple } from "../src/effects/ripple";
 import { sparkle } from "../src/effects/sparkle";
@@ -95,7 +99,18 @@ function run<O>(effect: Effect<O>, seed = 1, options: Partial<O> = {}): Run {
   return result;
 }
 
-const ALL = [confetti, ripple, sparkle, pop, trail, charge] as Effect<unknown>[];
+const ALL = [
+  confetti,
+  ripple,
+  sparkle,
+  pop,
+  trail,
+  charge,
+  poof,
+  burst,
+  hearts,
+  bubbles,
+] as Effect<unknown>[];
 
 describe.each(ALL.map((e) => [e.name, e] as const))(
   "%s: effect contract",

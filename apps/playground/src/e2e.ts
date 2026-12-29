@@ -1,7 +1,11 @@
 import { DragGesture } from "@use-gesture/vanilla";
 import { CONTROLS, type Config, type Effect, poofy, type Stop } from "poofy";
+import { bubbles } from "poofy/bubbles";
+import { burst } from "poofy/burst";
 import { charge } from "poofy/charge";
 import { confetti } from "poofy/confetti";
+import { hearts } from "poofy/hearts";
+import { poof } from "poofy/poof";
 import { pop } from "poofy/pop";
 import { ripple } from "poofy/ripple";
 import { sparkle } from "poofy/sparkle";
@@ -22,9 +26,13 @@ interface Record {
 }
 
 const EFFECTS: { [name: string]: Effect<object> } = {
+  bubbles,
+  burst,
   charge,
   confetti,
   dot,
+  hearts,
+  poof,
   pop,
   ripple,
   sparkle,
