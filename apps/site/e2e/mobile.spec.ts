@@ -285,15 +285,43 @@ for (const width of [320, 390, 560, 768, 1024]) {
     await page.locator("button[aria-controls=hero-tiles]").click();
     const tiles = page.locator("#hero-tiles button");
     await expect(tiles).toHaveCount(10);
-    const rows = await tiles.evaluateAll((els) => {
-      const count = new Map<number, number>();
-      for (const el of els) {
-        const top = Math.round(el.getBoundingClientRect().top);
-        count.set(top, (count.get(top) ?? 0) + 1);
-      }
-      return [...count.values()];
-    });
-    expect(new Set(rows).size).toBe(1);
+    const rowsOf = () =>
+      tiles.evaluateAll((els) => {
+        const count = new Map<number, number>();
+        for (const el of els) {
+          const top = Math.round(el.getBoundingClientRect().top);
+          count.set(top, (count.get(top) ?? 0) + 1);
+        }
+        return [...count.values()];
+      });
+    // The tile that moves to the next row glides there, so wait for it to land.
+    await expect.poll(async () => new Set(await rowsOf()).size).toBe(1);
+    const rows = await rowsOf();
     expect(rows[0]).toBeGreaterThan(1);
   });
 }
+
+test("opening the hero tiles on a phone leaves the first six where they were", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const tiles = page.locator("#hero-tiles button");
+  await expect(tiles).toHaveCount(6);
+  const before = await tiles.evaluateAll((els) =>
+    els.map((el) => {
+      const b = el.getBoundingClientRect();
+      return [Math.round(b.x), Math.round(b.y + window.scrollY)];
+    }),
+  );
+  await page.locator("button[aria-controls=hero-tiles]").click();
+  await expect(tiles).toHaveCount(10);
+  const after = await tiles.evaluateAll((els) =>
+    els.slice(0, 6).map((el) => {
+      const b = el.getBoundingClientRect();
+      return [Math.round(b.x), Math.round(b.y + window.scrollY)];
+    }),
+  );
+  expect(after).toEqual(before);
+});

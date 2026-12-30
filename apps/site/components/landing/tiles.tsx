@@ -27,6 +27,8 @@ function Tile({ entry, chosen }: { entry: EffectEntry; chosen: boolean }) {
       ref={ref}
       type="button"
       variants={STAGGER_ITEM}
+      // Going from 6 to 5 columns moves a tile to the next row. Glide it there.
+      layout="position"
       whileHover="lift"
       whileTap="press"
       aria-pressed={chosen}
@@ -83,16 +85,17 @@ export function Tiles() {
       aria-label="Cursor effect"
       className="flex min-w-0 flex-col items-center gap-6"
     >
-      {/* One grid for every tile, so the rows stay even. Six tiles fill 3 + 3
-          or one row of 6. All ten fill rows of 2 on phones, or 5 + 5. */}
+      {/* One grid for every tile, so the rows stay even: rows of 2 on phones,
+          and one row of 6 or 5 + 5 on wider screens. */}
       <div id="hero-tiles" className="contents">
         <Stagger
           gap={0.05}
           className={cn(
             "grid gap-x-4 gap-y-6 sm:gap-x-6 min-[52rem]:gap-x-10",
-            open
-              ? "grid-cols-2 min-[35rem]:grid-cols-5"
-              : "grid-cols-3 min-[35rem]:grid-cols-6",
+            // Phones keep 2 columns open or closed, so opening only adds rows
+            // and the tiles in view never move.
+            "grid-cols-2",
+            open ? "min-[35rem]:grid-cols-5" : "min-[35rem]:grid-cols-6",
           )}
         >
           {(open ? [...FEATURED, ...MORE] : FEATURED).map((entry) => (
