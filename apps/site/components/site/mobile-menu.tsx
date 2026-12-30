@@ -38,11 +38,10 @@ const PAPER: Variants = {
 };
 
 // Rotate fixed bars instead of rewriting SVG geometry on every frame.
-const GLYPH =
-  "grid size-9 place-items-center rounded-xl bg-pink/12 text-ink inset-ring inset-ring-pink/25";
-const BAR = "col-start-1 row-start-1 h-0.5 w-4.5 rounded-full bg-current";
-const TOP = "translateY(-3px) rotate(0deg)";
-const BOTTOM = "translateY(3px) rotate(0deg)";
+const GLYPH = "grid size-6 place-items-center text-ink";
+const BAR = "col-start-1 row-start-1 h-0.5 w-5 rounded-full bg-current";
+const TOP = "translateY(-4px) rotate(0deg)";
+const BOTTOM = "translate(3px, 4px) rotate(0deg) scaleX(0.7)";
 
 function CloseGlyph({ instant }: { instant: boolean }) {
   const transition = { duration: instant ? 0 : 0.15, ease: EASE_OUT };
@@ -61,7 +60,7 @@ function CloseGlyph({ instant }: { instant: boolean }) {
         transition={transition}
         variants={{
           hidden: { transform: BOTTOM },
-          show: { transform: "translateY(0px) rotate(-45deg)" },
+          show: { transform: "translate(0px, 0px) rotate(-45deg) scaleX(1)" },
         }}
       />
     </span>
@@ -109,7 +108,7 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
       <Button
         variant="ghost"
         size="icon"
-        className="size-11 rounded-2xl transition-[scale] duration-100 hover:bg-transparent motion-reduce:active:scale-100 sm:hidden"
+        className="size-11 transition-[scale] duration-100 motion-reduce:active:scale-100 sm:hidden"
         aria-label="Open menu"
         aria-haspopup="dialog"
         aria-controls={phase === "idle" ? undefined : "mobile-menu"}
@@ -121,13 +120,7 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
       >
         <span className={GLYPH} aria-hidden="true">
           <span className={BAR} style={{ transform: TOP }} />
-          <span
-            className="col-start-1 row-start-1 flex items-center gap-0.5"
-            style={{ transform: BOTTOM }}
-          >
-            <span className="h-0.5 w-3 rounded-full bg-current" />
-            <span className="size-1 rounded-full bg-rose" />
-          </span>
+          <span className={BAR} style={{ transform: BOTTOM }} />
         </span>
       </Button>
       {phase !== "idle" && (
@@ -176,7 +169,7 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="-mr-2 size-11 rounded-2xl transition-[scale] duration-100 hover:bg-transparent motion-reduce:active:scale-100"
+                        className="-mr-2 size-11 transition-[scale] duration-100 motion-reduce:active:scale-100"
                         aria-label="Close menu"
                         onClick={() => setPhase("closed")}
                       >
