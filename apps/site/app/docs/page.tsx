@@ -273,6 +273,7 @@ export default function DocsPage() {
                 </P>
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
                   <CodeBlock
+                    className="grid grid-cols-1 grid-rows-[auto_1fr] items-center"
                     code={`import { ${entry.name} } from "poofy/${entry.name}";`}
                   />
                   <EffectTry name={entry.name} />

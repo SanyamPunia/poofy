@@ -1,15 +1,27 @@
 "use client";
 
 import { usePoofy } from "@poofy/react";
-import { motion, type Variants } from "motion/react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useEffect, useState } from "react";
-import { STAGGER_ITEM, Stagger } from "@/components/motion/stagger";
+import { EASE_OUT, STAGGER_ITEM, Stagger } from "@/components/motion/stagger";
 import { setCursorEffect, useCursorEffect } from "@/components/site/cursor-effect";
 import { Mark } from "@/components/site/marks";
 import { type EffectEntry, FEATURED, MORE } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { cn } from "@/lib/utils";
 import { ShowMore } from "./show-more";
+
+const phoneMotion = () =>
+  matchMedia("(width < 35rem) and (prefers-reduced-motion: no-preference)").matches;
+
+const EXTRA: Variants = {
+  hidden: () => (phoneMotion() ? { opacity: 0, y: 6 } : { opacity: 1, y: 0 }),
+  show: { opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_OUT } },
+  exit: () =>
+    phoneMotion()
+      ? { opacity: 0, y: 6, transition: { duration: 0.15, ease: EASE_OUT } }
+      : { opacity: 0, transition: { duration: 0 } },
+};
 
 const BOX: Variants = {
   lift: { y: -4, transition: { type: "spring", bounce: 0.4, duration: 0.35 } },
@@ -18,6 +30,7 @@ const BOX: Variants = {
 
 function Tile({ entry, chosen }: { entry: EffectEntry; chosen: boolean }) {
   const ref = usePoofy<object, HTMLButtonElement>(entry.effect, { on: entry.trigger });
+  const extra = MORE.includes(entry);
   return (
     // The root catches the pointer and never moves, so its hit box stays put.
     // Only the box inside lifts, through the "lift" and "press" labels this
@@ -26,7 +39,10 @@ function Tile({ entry, chosen }: { entry: EffectEntry; chosen: boolean }) {
     <motion.button
       ref={ref}
       type="button"
-      variants={STAGGER_ITEM}
+      variants={extra ? EXTRA : STAGGER_ITEM}
+      initial={extra ? "hidden" : undefined}
+      animate={extra ? "show" : undefined}
+      exit={extra ? "exit" : undefined}
       // Going from 6 to 5 columns moves a tile to the next row. Glide it there.
       layout="position"
       whileHover="lift"
@@ -85,22 +101,23 @@ export function Tiles() {
       aria-label="Cursor effect"
       className="flex min-w-0 flex-col items-center gap-6"
     >
-      {/* One grid for every tile, so the rows stay even: rows of 2 on phones,
-          and one row of 6 or 5 + 5 on wider screens. */}
+      {/* Three columns on phones; one row of 6 or 5 + 5 on wider screens. */}
       <div id="hero-tiles" className="contents">
         <Stagger
           gap={0.05}
           className={cn(
             "grid gap-x-4 gap-y-6 sm:gap-x-6 min-[52rem]:gap-x-10",
-            // Phones keep 2 columns open or closed, so opening only adds rows
+            // Phones keep 3 columns open or closed, so opening only adds rows
             // and the tiles in view never move.
-            "grid-cols-2",
+            "grid-cols-3",
             open ? "min-[35rem]:grid-cols-5" : "min-[35rem]:grid-cols-6",
           )}
         >
-          {(open ? [...FEATURED, ...MORE] : FEATURED).map((entry) => (
-            <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
-          ))}
+          <AnimatePresence>
+            {(open ? [...FEATURED, ...MORE] : FEATURED).map((entry) => (
+              <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
+            ))}
+          </AnimatePresence>
         </Stagger>
       </div>
       <ShowMore open={open} onToggle={() => setOpen(!open)} controls="hero-tiles" />

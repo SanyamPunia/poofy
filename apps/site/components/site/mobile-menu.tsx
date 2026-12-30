@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowUpRightIcon, GithubLogoIcon, XIcon } from "@phosphor-icons/react";
+import {
+  ArrowLineRightIcon,
+  ArrowUpRightIcon,
+  GithubLogoIcon,
+  SidebarSimpleIcon,
+} from "@phosphor-icons/react";
 import { motion, type Variants } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,9 +32,7 @@ const ROW: Variants = {
 const PRESS =
   "focus-ring flex items-center rounded-2xl transition-[scale,background-color] duration-100 hover:bg-surface active:bg-surface-hover motion-safe:active:scale-[0.98]";
 
-// Two fixed bars. The header's icon buttons are 44px, so the sheet's close
-// button can sit in the exact spot the menu button had.
-const BAR = "col-start-1 row-start-1 h-0.5 w-5 rounded-full bg-current";
+// Both controls share a 44px target, so closing stays in the opening button's spot.
 const ICON_BUTTON = "size-11 text-ink transition-[scale] duration-100";
 
 interface MenuItem {
@@ -64,13 +67,12 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
           className={cn(ICON_BUTTON, "sm:hidden")}
           aria-label="Open menu"
         >
-          <span className="grid size-6 place-items-center" aria-hidden="true">
-            <span className={BAR} style={{ transform: "translateY(-4px)" }} />
-            <span
-              className={BAR}
-              style={{ transform: "translate(3px, 4px) scaleX(0.7)" }}
-            />
-          </span>
+          <SidebarSimpleIcon
+            mirrored
+            weight="bold"
+            className="size-6"
+            aria-hidden="true"
+          />
         </Button>
       </SheetTrigger>
       <SheetContent
@@ -98,7 +100,7 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
               className={ICON_BUTTON}
               aria-label="Close menu"
             >
-              <XIcon weight="bold" className="size-5" aria-hidden="true" />
+              <ArrowLineRightIcon weight="bold" className="size-6" aria-hidden="true" />
             </Button>
           </SheetClose>
         </div>

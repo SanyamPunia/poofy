@@ -278,7 +278,9 @@ test("the finale marks clear the heading and the buttons stay on one line at 320
 });
 
 for (const width of [320, 390, 560, 768, 1024]) {
-  test(`hero tiles fill even rows at ${width}px with the list open`, async ({ page }) => {
+  test(`hero tiles use the expected columns at ${width}px with the list open`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
@@ -295,9 +297,7 @@ for (const width of [320, 390, 560, 768, 1024]) {
         return [...count.values()];
       });
     // The tile that moves to the next row glides there, so wait for it to land.
-    await expect.poll(async () => new Set(await rowsOf()).size).toBe(1);
-    const rows = await rowsOf();
-    expect(rows[0]).toBeGreaterThan(1);
+    await expect.poll(rowsOf).toEqual(width < 560 ? [3, 3, 3, 1] : [5, 5]);
   });
 }
 
