@@ -4,14 +4,14 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { GITHUB_URL, PAGE_WIDTH } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
+import { MobileMenu } from "./mobile-menu";
 import { SoundToggle } from "./sound-toggle";
 
-// Effects is a section of the home page, so phones drop it to keep the bar on one line.
 const LINKS = [
-  { href: "/#effects", label: "Effects", wide: true },
-  { href: "/playground", label: "Playground" },
-  { href: "/docs", label: "Docs" },
-];
+  { href: "/#effects", label: "Effects", mark: "sparkles" },
+  { href: "/playground", label: "Playground", mark: "gamepad" },
+  { href: "/docs", label: "Docs", mark: "book" },
+] as const;
 
 export function Header() {
   return (
@@ -19,30 +19,27 @@ export function Header() {
       <div className={cn(PAGE_WIDTH, "flex h-16 items-center justify-between gap-4")}>
         <Logo />
         <nav aria-label="Main" className="flex items-center gap-1">
-          {LINKS.map((link) => (
-            <ButtonLink
-              key={link.href}
-              href={link.href}
-              variant="ghost"
-              size="sm"
-              className={link.wide ? "max-sm:hidden" : undefined}
-            >
-              {link.label}
-            </ButtonLink>
-          ))}
-          <span aria-hidden="true" className="mx-1 h-4 w-px bg-stroke" />
-          <Tooltip label="GitHub" side="bottom">
-            <ButtonLink
-              href={GITHUB_URL}
-              external
-              variant="ghost"
-              size="icon"
-              aria-label="GitHub"
-            >
-              <GithubLogoIcon weight="bold" className="size-4" aria-hidden="true" />
-            </ButtonLink>
-          </Tooltip>
+          <div className="hidden items-center gap-1 sm:flex">
+            {LINKS.map((link) => (
+              <ButtonLink key={link.href} href={link.href} variant="ghost" size="sm">
+                {link.label}
+              </ButtonLink>
+            ))}
+            <span aria-hidden="true" className="mx-1 h-4 w-px bg-stroke" />
+            <Tooltip label="GitHub" side="bottom">
+              <ButtonLink
+                href={GITHUB_URL}
+                external
+                variant="ghost"
+                size="icon"
+                aria-label="GitHub"
+              >
+                <GithubLogoIcon weight="bold" className="size-4" aria-hidden="true" />
+              </ButtonLink>
+            </Tooltip>
+          </div>
           <SoundToggle />
+          <MobileMenu links={LINKS} />
         </nav>
       </div>
     </header>

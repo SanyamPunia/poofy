@@ -5,8 +5,8 @@ import { CONTROLS } from "poofy";
 import { getEffect } from "@/lib/effects";
 import { useCursorEffect } from "./cursor-effect";
 
-// Demo pads play their own effect, so the page binding stays out of them.
-const SKIP = `${CONTROLS}, [data-fx-pad]`;
+// Demo pads play their own effect. The menu and its backdrop stay quiet.
+const SKIP = `${CONTROLS}, [data-fx-pad], #mobile-menu`;
 
 /** The visitor's chosen effect, on its own trigger, anywhere that is not a control or a demo pad. */
 export function PageFx() {

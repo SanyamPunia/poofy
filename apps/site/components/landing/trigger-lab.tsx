@@ -97,7 +97,10 @@ export function TriggerLab() {
                   </Choice>
                 ))}
               </div>
-              <TextMorph as="p" className="min-h-12 text-small text-ink-secondary">
+              <TextMorph
+                as="p"
+                className="min-h-12 text-small text-ink-secondary max-sm:[&>[torph-text]]:whitespace-normal!"
+              >
                 {info?.blurb ?? ""}
               </TextMorph>
             </fieldset>
