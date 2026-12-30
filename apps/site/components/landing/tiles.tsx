@@ -83,28 +83,24 @@ export function Tiles() {
       aria-label="Cursor effect"
       className="flex min-w-0 flex-col items-center gap-6"
     >
-      <Stagger
-        gap={0.05}
-        className="grid grid-cols-3 gap-x-4 gap-y-6 min-[35rem]:grid-cols-6 sm:gap-x-2 md:gap-x-6 min-[52rem]:gap-x-10"
-      >
-        {FEATURED.map((entry) => (
-          <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
-        ))}
-      </Stagger>
-      <div id="hero-more" hidden={!open}>
-        {open ? (
-          <Stagger
-            play="mount"
-            gap={0.05}
-            className="grid grid-cols-2 gap-x-4 gap-y-6 min-[25rem]:grid-cols-4 sm:gap-x-10"
-          >
-            {MORE.map((entry) => (
-              <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
-            ))}
-          </Stagger>
-        ) : null}
+      {/* One grid for every tile, so the rows stay even. Six tiles fill 3 + 3
+          or one row of 6. All ten fill rows of 2 on phones, or 5 + 5. */}
+      <div id="hero-tiles" className="contents">
+        <Stagger
+          gap={0.05}
+          className={cn(
+            "grid gap-x-4 gap-y-6 sm:gap-x-6 min-[52rem]:gap-x-10",
+            open
+              ? "grid-cols-2 min-[35rem]:grid-cols-5"
+              : "grid-cols-3 min-[35rem]:grid-cols-6",
+          )}
+        >
+          {(open ? [...FEATURED, ...MORE] : FEATURED).map((entry) => (
+            <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
+          ))}
+        </Stagger>
       </div>
-      <ShowMore open={open} onToggle={() => setOpen(!open)} controls="hero-more" />
+      <ShowMore open={open} onToggle={() => setOpen(!open)} controls="hero-tiles" />
     </fieldset>
   );
 }

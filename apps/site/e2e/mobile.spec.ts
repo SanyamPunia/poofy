@@ -17,24 +17,17 @@ test("the mobile sheet waits for first use and stops animating when closed", asy
   await page.goto("/docs");
   const open = page.getByRole("button", { name: "Open menu" });
   await expect(open).toBeVisible();
-  await expect(page.locator("#mobile-menu .menu-paper")).toHaveCount(0);
+  await expect(page.locator("#mobile-menu")).toHaveCount(0);
   const triggerBox = await open.boundingBox();
   await open.tap();
   const close = page.getByRole("button", { name: "Close menu" });
-  // The two lines and the cross must pivot around the same point.
+  // The close button takes the menu button's exact spot.
   await expect(close).toBeVisible();
-  expect(await close.boundingBox()).toEqual(triggerBox);
+  await expect.poll(() => close.boundingBox()).toEqual(triggerBox);
   await close.tap();
   await expect(page.getByRole("dialog", { name: "Main menu" })).toBeHidden();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          document.querySelector("#mobile-menu")?.getAnimations({ subtree: true })
-            .length ?? 0,
-      ),
-    )
-    .toBe(0);
+  // Closed means unmounted: nothing left to lay out or animate.
+  await expect(page.locator("#mobile-menu")).toHaveCount(0);
 });
 
 test("the mobile menu fits a narrow phone and jumps to Effects", async ({ page }) => {
@@ -90,13 +83,13 @@ test("the mobile menu links Docs, Playground and the home Effects section", asyn
   await expect(page.locator("#effects")).toBeInViewport();
 });
 
-test("the mobile menu dismisses on an outside tap or Escape", async ({ page }) => {
+test("the mobile menu closes from its button or Escape", async ({ page }) => {
   await page.goto("/");
   const open = page.getByRole("button", { name: "Open menu" });
   const menu = page.getByRole("dialog", { name: "Main menu" });
   await open.tap();
   await expect(menu).toBeVisible();
-  await page.touchscreen.tap(12, 200);
+  await menu.getByRole("button", { name: "Close menu" }).tap();
   await expect(menu).toBeHidden();
   await open.press("Enter");
   await expect(menu).toBeVisible();
@@ -105,20 +98,23 @@ test("the mobile menu dismisses on an outside tap or Escape", async ({ page }) =
   await expect(open).toBeFocused();
 });
 
-test("the compact menu leaves the page below it available for dismissal", async ({
-  page,
-}) => {
+test("the menu is a full-width sheet with no title row of its own", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const menu = page.getByRole("dialog", { name: "Main menu" });
   await page.getByRole("button", { name: "Open menu" }).tap();
-  await expect(menu.getByRole("link", { name: "GitHub" })).toBeInViewport();
-  await page.touchscreen.tap(200, 500);
-  await expect(menu).toBeHidden();
-  await expect(page).toHaveURL("/");
+  await expect(menu).toBeVisible();
+  const viewport = page.viewportSize();
+  await expect
+    .poll(() => menu.boundingBox())
+    .toEqual({ x: 0, y: 0, width: viewport?.width, height: viewport?.height });
+  // The name is for screen readers only. No visible "Menu" heading.
+  const title = await menu.getByText("Main menu").boundingBox();
+  expect(title?.width).toBeLessThanOrEqual(1);
+  await expect(menu.getByRole("link", { name: "GitHub" })).toBeInViewport({ ratio: 1 });
 });
 
-test("the menu reopens at the top after scrolling on a short screen", async ({
+test("on a short screen the links scroll and the close button and GitHub stay put", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 480, height: 275 });
@@ -126,10 +122,11 @@ test("the menu reopens at the top after scrolling on a short screen", async ({
   const menu = page.getByRole("dialog", { name: "Main menu" });
   const open = page.getByRole("button", { name: "Open menu" });
   await open.tap();
-  const github = menu.getByRole("link", { name: "GitHub" });
-  await github.scrollIntoViewIfNeeded();
-  await expect(github).toBeInViewport({ ratio: 1 });
-  await page.touchscreen.tap(20, 190);
+  const docs = menu.getByRole("link", { name: "Docs" });
+  await docs.scrollIntoViewIfNeeded();
+  await expect(docs).toBeInViewport({ ratio: 1 });
+  await expect(menu.getByRole("link", { name: "GitHub" })).toBeInViewport({ ratio: 1 });
+  await menu.getByRole("button", { name: "Close menu" }).tap();
   await expect(menu).toBeHidden();
   await open.tap();
   await expect(menu.getByRole("button", { name: "Close menu" })).toBeInViewport({
@@ -224,3 +221,79 @@ test("the docs menu names the section and jumps to another", async ({ page }) =>
   await expect(page.locator("#docs-jump-list")).toHaveCount(0);
   await expect(bar).toContainText("Stopping");
 });
+
+test("the trigger lab lines up its controls with the pad and puts the pad before the code", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const lab = page.locator("#lab-effects").locator("xpath=ancestor::fieldset[1]/..");
+  const pad = page
+    .locator("section [data-fx-pad]")
+    .filter({ hasText: /Played|Nothing yet/ });
+  const code = lab.locator("[data-code-lang]").first();
+  const effects = page.locator("#lab-effects");
+  await effects.scrollIntoViewIfNeeded();
+  const [padBox, codeBox, effectsBox] = await Promise.all([
+    pad.boundingBox(),
+    code.boundingBox(),
+    effects.boundingBox(),
+  ]);
+  expect(effectsBox?.x).toBe(padBox?.x);
+  expect(padBox && codeBox && padBox.y < codeBox.y).toBe(true);
+});
+
+test("the finale marks clear the heading and the buttons stay on one line at 320px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  const finale = page.locator("main [data-fx-pad].bg-inverse");
+  await finale.scrollIntoViewIfNeeded();
+  const overlaps = await finale.evaluate((card) => {
+    const boxes = (sel: string) =>
+      [...card.querySelectorAll(sel)].map((el) => el.getBoundingClientRect());
+    const marks = boxes(":scope > svg, :scope > span, :scope > div[aria-hidden]").filter(
+      (b) => b.width <= 64,
+    );
+    const text = boxes("h2, p, a");
+    return marks.some((m) =>
+      text.some(
+        (t) =>
+          m.left < t.right && t.left < m.right && m.top < t.bottom && t.top < m.bottom,
+      ),
+    );
+  });
+  expect(overlaps).toBe(false);
+  // A label that wrapped would overflow its fixed-height button or the card.
+  const card = await finale.boundingBox();
+  for (const link of await finale.getByRole("link").all()) {
+    const fits = await link.evaluate((a) => a.scrollWidth <= a.clientWidth);
+    const box = await link.boundingBox();
+    expect(fits).toBe(true);
+    expect(
+      box && card && box.x >= card.x && box.x + box.width <= card.x + card.width,
+    ).toBe(true);
+  }
+});
+
+for (const width of [320, 390, 560, 768, 1024]) {
+  test(`hero tiles fill even rows at ${width}px with the list open`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.locator("button[aria-controls=hero-tiles]").click();
+    const tiles = page.locator("#hero-tiles button");
+    await expect(tiles).toHaveCount(10);
+    const rows = await tiles.evaluateAll((els) => {
+      const count = new Map<number, number>();
+      for (const el of els) {
+        const top = Math.round(el.getBoundingClientRect().top);
+        count.set(top, (count.get(top) ?? 0) + 1);
+      }
+      return [...count.values()];
+    });
+    expect(new Set(rows).size).toBe(1);
+    expect(rows[0]).toBeGreaterThan(1);
+  });
+}

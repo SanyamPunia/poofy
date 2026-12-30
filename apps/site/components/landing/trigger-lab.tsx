@@ -55,8 +55,10 @@ export function TriggerLab() {
 
       <Stagger play="view">
         <StaggerItem className="grid gap-4 rounded-[2rem] bg-surface p-3 lg:grid-cols-[1fr_1.15fr]">
-          <div className="flex min-w-0 flex-col gap-5 p-1 sm:gap-6 sm:p-4">
-            <fieldset className="flex w-full min-w-0 flex-col gap-3">
+          {/* One column on phones: the controls share the card's inset with the
+              pad, and the pad comes before the code so it can be tried first. */}
+          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6 lg:p-4">
+            <fieldset className="order-1 flex w-full min-w-0 flex-col gap-3 pt-2 lg:order-none lg:pt-0">
               <legend className="mb-3 font-display text-small font-medium text-ink-muted">
                 Effect
               </legend>
@@ -84,7 +86,7 @@ export function TriggerLab() {
               </div>
             </fieldset>
 
-            <fieldset className="flex w-full min-w-0 flex-col gap-3">
+            <fieldset className="order-1 flex w-full min-w-0 flex-col gap-3 lg:order-none">
               <legend className="mb-3 font-display text-small font-medium text-ink-muted">
                 Trigger
               </legend>
@@ -104,14 +106,16 @@ export function TriggerLab() {
               <p className="min-h-12 text-small text-ink-secondary">{info?.blurb}</p>
             </fieldset>
 
-            <CodeBlock code={snippet(entry.name, trigger)} />
+            <div className="order-3 min-w-0 lg:order-none">
+              <CodeBlock code={snippet(entry.name, trigger)} />
+            </div>
           </div>
 
           <div
             ref={ref}
             data-fx-pad=""
             className={cn(
-              "paper relative flex min-h-60 min-w-0 sm:min-h-80 cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] bg-raised [&_*]:pointer-events-none",
+              "paper relative order-2 flex min-h-60 min-w-0 sm:min-h-80 lg:order-none cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] bg-raised [&_*]:pointer-events-none",
               HUE[entry.hue].text,
             )}
           >

@@ -16,15 +16,15 @@ export function Finale() {
     <div
       ref={ref}
       data-fx-pad=""
-      className="relative flex flex-col items-center gap-5 overflow-hidden rounded-[2rem] bg-inverse px-3 py-14 text-center sm:gap-6 sm:rounded-[2.5rem] sm:px-6 sm:py-16"
+      className="relative flex flex-col items-center gap-5 overflow-hidden rounded-[2rem] bg-inverse px-3 py-20 text-center sm:gap-6 sm:rounded-[2.5rem] sm:px-6 sm:py-16"
     >
       <Mark
         name="sparkle"
-        className="absolute top-3 left-[8%] size-10 rotate-12 sm:top-8 sm:size-14"
+        className="absolute top-5 left-[8%] size-10 rotate-12 sm:top-8 sm:size-14"
       />
       <Mark
         name="confetti"
-        className="absolute right-[8%] bottom-3 size-10 -rotate-12 sm:bottom-8 sm:size-14"
+        className="absolute right-[8%] bottom-5 size-10 -rotate-12 sm:bottom-8 sm:size-14"
       />
       <h2 className="max-w-lg text-balance font-display text-display font-semibold text-on-inverse">
         Go make something sparkle.
@@ -36,7 +36,7 @@ export function Finale() {
         <ButtonLink
           href="/playground"
           size="lg"
-          className="bg-bg text-ink hover:bg-surface max-sm:px-3 max-sm:text-small"
+          className="whitespace-nowrap bg-bg text-ink hover:bg-surface max-sm:px-4 max-sm:text-small"
         >
           <SlidersHorizontalIcon weight="bold" className="size-5" />
           Open the playground
@@ -45,7 +45,7 @@ export function Finale() {
           href="/docs"
           size="lg"
           variant="ghost"
-          className="text-on-inverse/80 hover:bg-on-inverse/10 hover:text-on-inverse"
+          className="whitespace-nowrap text-on-inverse/80 hover:bg-on-inverse/10 hover:text-on-inverse"
         >
           <BookOpenIcon weight="fill" className="size-5" />
           Read the docs

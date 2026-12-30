@@ -122,18 +122,6 @@
     background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
     background-size: 22px 22px;
   }
-  /* Punch the ends of the perforation just above the menu's GitHub link. */
-  .menu-paper {
-    --stub: 4.25rem;
-    mask-image:
-      radial-gradient(circle at left calc(100% - var(--stub)), transparent 8px, black 9px),
-      radial-gradient(
-        circle at right calc(100% - var(--stub)),
-        transparent 8px,
-        black 9px
-      );
-    mask-composite: intersect;
-  }
   /* Shantell's informal axis: a little marker-pen wobble, not a full scrawl. */
   .font-display {
     font-variation-settings: "INFM" 45;
