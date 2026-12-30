@@ -31,8 +31,12 @@ export function EffectCard({ name, index }: { name: EffectName; index: number })
           name={entry.name}
           className="size-14 transition-transform duration-200 group-hover:scale-110 sm:size-20"
         />
-        <span className="inline-flex items-center gap-1.5 font-display text-tiny font-medium text-ink-muted sm:text-small">
-          <CursorClickIcon weight="fill" className="size-4" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 text-center font-display text-tiny font-medium text-ink-muted sm:text-small">
+          <CursorClickIcon
+            weight="fill"
+            className="size-4 max-[23rem]:hidden"
+            aria-hidden="true"
+          />
           {entry.hint}
         </span>
         {/* Staggered, so cards that enter view together take turns. */}
@@ -41,10 +45,12 @@ export function EffectCard({ name, index }: { name: EffectName; index: number })
       <div className="flex flex-col gap-1.5 px-1.5 pb-1.5 sm:px-3 sm:pb-3">
         {/* The chip wraps under the name when the card is too narrow for both. */}
         <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5">
-          <h3 className="font-display text-title font-semibold text-ink">{entry.name}</h3>
+          <h3 className="font-display text-lead font-semibold sm:text-title text-ink">
+            {entry.name}
+          </h3>
           <span
             className={cn(
-              "whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-tiny text-ink",
+              "whitespace-nowrap rounded-full px-2 sm:px-2.5 py-0.5 font-mono text-tiny text-ink",
               hue.soft,
             )}
           >

@@ -14,11 +14,11 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <div className={cn(PAGE_WIDTH, "flex flex-col gap-32")}>
+      <div className={cn(PAGE_WIDTH, "flex flex-col gap-20 sm:gap-32")}>
         <EffectsGrid />
         <TriggerLab />
         <QuickStart />
-        <section className="flex flex-col gap-12">
+        <section className="flex flex-col gap-7 sm:gap-12">
           <SectionHead eyebrow="Under the hood" title="Small, polite and quick." />
           <Facts />
         </section>

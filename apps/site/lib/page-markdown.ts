@@ -21,7 +21,9 @@ function inline(node: Node): string {
   if (!(node instanceof Element) || node.matches(SKIP)) return "";
   if (node.tagName === "CODE") return `\`${node.textContent ?? ""}\``;
   const text = [...node.childNodes].map(inline).join("");
-  if (node instanceof HTMLAnchorElement) return `[${squash(text)}](${node.href})`;
+  // A heading's permalink is navigation. Keep the heading text in the export.
+  if (node instanceof HTMLAnchorElement && !node.hasAttribute("data-heading-anchor"))
+    return `[${squash(text)}](${node.href})`;
   return text;
 }
 

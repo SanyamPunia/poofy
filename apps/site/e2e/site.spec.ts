@@ -201,6 +201,24 @@ test("the docs list every effect and every trigger", async ({ page }) => {
   await expect(triggers).toHaveCount(11);
 });
 
+test("docs headings link to their own section or effect", async ({ page }) => {
+  await page.goto("/docs");
+  const headings = page.locator("article :is(h2, h3)");
+  await expect(headings).toHaveCount(21);
+  for (const heading of await headings.all()) {
+    const id = await heading.evaluate((el) => el.closest("[id]")?.id);
+    expect(id).toBeTruthy();
+    await expect(heading.getByRole("link")).toHaveAttribute("href", `#${id}`);
+  }
+  await page.getByRole("heading", { name: "Quick start" }).getByRole("link").click();
+  await expect(page).toHaveURL(/\/docs#quick-start$/);
+  const effect = page.locator("#effect-ripple a");
+  await effect.focus();
+  await effect.press("Enter");
+  await expect(page).toHaveURL(/\/docs#effect-ripple$/);
+  await expect(effect).toBeInViewport({ ratio: 1 });
+});
+
 test("the registry serves each item with its source", async ({ request }) => {
   const res = await request.get("/r/confetti.json");
   expect(res.ok()).toBe(true);
@@ -248,16 +266,28 @@ test("copy page puts the docs on the clipboard as Markdown", async ({
 }) => {
   test.skip(browserName !== "chromium", "Only Chromium grants clipboard reads to tests.");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/docs");
-  await page.getByRole("button", { name: "Copy page" }).click();
-  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
-  const md = await page.evaluate(() => navigator.clipboard.readText());
+  const copyDocs = async () => {
+    await page.goto("/docs");
+    await page.getByRole("button", { name: "Copy page" }).click();
+    await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+    // Windows clipboard text uses CRLF.
+    return (await page.evaluate(() => navigator.clipboard.readText())).replaceAll(
+      "\r\n",
+      "\n",
+    );
+  };
+  const md = await copyDocs();
   expect(md).toContain("# Docs");
   expect(md).toContain("## Quick start");
+  expect(md).toContain("### ripple");
   expect(md).toContain('```js\nimport { poofy } from "poofy";');
   expect(md).toContain("| Trigger | Kind | When it plays |");
+  expect(md).toContain("| click | point |");
   // The morphing code must not repeat its text.
   expect(md.match(/poofy\(confetti, \{ on: "click" \}\);/g)).toHaveLength(2);
+  // The stacked phone rows have extra visual labels that must stay out of Markdown.
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await copyDocs()).toBe(md);
 });
 
 test("a reload mid-page does not slide the nav highlight", async ({ page }) => {

@@ -128,11 +128,14 @@ export function Playground() {
           ref={ref}
           data-fx-pad=""
           className={cn(
-            "paper flex h-40 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-raised shadow-soft ring-1 ring-stroke lg:h-[min(70svh,36rem)] lg:gap-4 lg:rounded-[2rem] lg:shadow-none [&_*]:pointer-events-none",
+            "paper flex h-[clamp(7rem,22svh,10rem)] min-w-0 max-lg:[@media(max-height:30rem)]:h-16 max-lg:[@media(max-height:30rem)]:flex-row cursor-pointer select-none flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-raised shadow-soft ring-1 ring-stroke lg:h-[min(70svh,36rem)] lg:gap-4 lg:rounded-[2rem] lg:shadow-none [&_*]:pointer-events-none",
             HUE[entry.hue].text,
           )}
         >
-          <MarkSwap name={entry.name} className="size-16 lg:size-28" />
+          <MarkSwap
+            name={entry.name}
+            className="size-14 max-lg:[@media(max-height:30rem)]:size-10 lg:size-28"
+          />
           <TextMorph
             as="p"
             className="font-display text-body font-medium text-ink lg:text-lead"
@@ -142,10 +145,10 @@ export function Playground() {
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-6 rounded-[2rem] bg-surface p-5">
+      <div className="flex min-w-0 flex-col gap-5 rounded-3xl bg-surface p-3 sm:gap-6 sm:rounded-[2rem] sm:p-5">
         <fieldset className="flex w-full min-w-0 flex-col gap-3">
           <legend className={cn(LABEL, "mb-3")}>Effect</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {EFFECTS.map((e) => (
               <Choice
                 key={e.name}
@@ -153,7 +156,7 @@ export function Playground() {
                 selected={e.name === name}
                 onSelect={() => update({ name: e.name })}
               >
-                <Mark name={e.name} className="size-7" />
+                <Mark name={e.name} className="size-7 max-[20rem]:size-5" />
                 {e.name}
               </Choice>
             ))}

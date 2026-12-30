@@ -125,19 +125,19 @@ const show = (value: unknown) => JSON.stringify(value);
 
 export default function DocsPage() {
   return (
-    <div className={cn(PAGE_WIDTH, "flex gap-12 pt-12")}>
-      <aside className="sticky top-24 hidden h-fit w-48 shrink-0 lg:block">
+    <div className={cn(PAGE_WIDTH, "flex justify-center gap-12 pt-3 lg:pt-12")}>
+      <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-48 shrink-0 self-start overflow-y-auto lg:block">
         <DocsNav groups={GROUPS} />
       </aside>
 
-      <article className="flex min-w-0 max-w-3xl flex-1 flex-col gap-16">
+      <article className="flex min-w-0 max-w-3xl flex-1 flex-col gap-8 sm:gap-12 lg:gap-16">
         <DocsJump groups={GROUPS} />
         <header className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-4">
             <h1 className="font-display text-display font-semibold text-ink">Docs</h1>
             <CopyPage />
           </div>
-          <p className="text-lead text-ink-secondary">
+          <p className="text-pretty text-body text-ink-secondary sm:text-lead">
             {NAME} plays a small effect at the pointer when something happens: a click, a
             press, a drag, a hold. You choose the effect and the moment.
           </p>

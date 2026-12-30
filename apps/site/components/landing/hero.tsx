@@ -20,11 +20,11 @@ export function Hero() {
         gap={0.08}
         className={cn(
           PAGE_WIDTH,
-          "relative flex flex-col items-center gap-8 pt-20 pb-24 text-center sm:pt-28",
+          "relative flex flex-col items-center gap-6 pt-10 pb-16 text-center sm:gap-8 sm:pt-28 sm:pb-24",
         )}
       >
         <StaggerItem>
-          <p className="inline-flex items-center gap-2 rounded-full bg-raised px-3.5 py-1.5 text-small text-ink-secondary shadow-soft ring-1 ring-stroke">
+          <p className="inline-flex items-center gap-2 rounded-full bg-raised px-3 py-1.5 text-small max-[22rem]:text-tiny max-[20rem]:px-1.5 text-ink-secondary shadow-soft ring-1 ring-stroke">
             <span
               aria-hidden="true"
               className="inline-block size-1.5 shrink-0 rounded-full bg-mint"
@@ -34,20 +34,19 @@ export function Hero() {
         </StaggerItem>
 
         <StaggerItem>
-          <h1 className="max-w-4xl font-display text-hero font-semibold text-ink">
+          <h1 className="max-w-4xl font-display text-hero max-[26rem]:text-[10.6vw] font-semibold text-ink">
             Little sparks for
             <br />
             every{" "}
             <span className="inline-flex items-baseline">
               <LogoMark className="mr-1 inline-block size-[0.9em] -rotate-12 translate-y-[0.12em]" />
-              <HeroWord />
+              <HeroWord />.
             </span>
-            .
           </h1>
         </StaggerItem>
 
         <StaggerItem>
-          <p className="max-w-xl text-lead text-ink-secondary">
+          <p className="max-w-xl text-pretty text-body sm:text-lead text-ink-secondary">
             Tiny canvas effects for clicks, drags, holds and scrolls. You pick the effect
             and the moment it plays. Plain JavaScript or React.
           </p>
@@ -61,9 +60,9 @@ export function Hero() {
           <InstallPill />
         </StaggerItem>
 
-        <div className="mt-10 flex flex-col items-center gap-5">
+        <div className="mt-4 flex flex-col items-center gap-5 sm:mt-10">
           <StaggerItem>
-            <p className="font-display text-small font-medium text-ink-muted">
+            <p className="text-balance font-display text-small font-medium text-ink-muted">
               Pick an effect for your cursor, then click anywhere
             </p>
           </StaggerItem>

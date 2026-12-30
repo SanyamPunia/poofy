@@ -61,8 +61,8 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-stroke border-t bg-surface/40">
-      <div className={cn(PAGE_WIDTH, "flex flex-col gap-12 py-14")}>
+    <footer className="mt-16 border-stroke sm:mt-24 border-t bg-surface/40">
+      <div className={cn(PAGE_WIDTH, "flex flex-col gap-8 py-10 sm:gap-12 sm:py-14")}>
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div className="flex max-w-xs flex-col items-start gap-4">
             <Logo />
@@ -71,7 +71,10 @@ export function Footer() {
             </p>
             <InstallPill />
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-3 gap-8 sm:gap-14">
+          <nav
+            aria-label="Footer"
+            className="flex flex-wrap justify-between gap-4 sm:gap-12"
+          >
             {GROUPS.map((group) => (
               <div key={group.title} className="flex flex-col gap-3">
                 <h2 className="font-display text-small font-semibold text-ink">

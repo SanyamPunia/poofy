@@ -10,7 +10,7 @@ import { ShowMore } from "./show-more";
 export function EffectsGrid() {
   const [open, setOpen] = useState(false);
   return (
-    <section id="effects" className="flex scroll-mt-20 flex-col gap-12">
+    <section id="effects" className="flex scroll-mt-20 flex-col gap-7 sm:gap-12">
       <SectionHead eyebrow="The effects" title="Ten little effects, all live.">
         Every card runs the real library. Watch one, then try it yourself.
       </SectionHead>

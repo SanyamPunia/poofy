@@ -21,7 +21,7 @@ const STEPS = [
 /** The quick start: three steps beside the code they add up to. */
 export function QuickStart() {
   return (
-    <section className="flex flex-col gap-12">
+    <section className="flex flex-col gap-7 sm:gap-12">
       <SectionHead eyebrow="Getting started" title="Three steps to your first spark.">
         The same code works in plain JavaScript and in React.
       </SectionHead>

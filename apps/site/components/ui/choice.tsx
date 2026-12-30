@@ -9,7 +9,7 @@ type Look = "pill" | "chip" | "tab" | "icon";
 const LOOK: Record<Look, { base: string; on: string; off: string; fill: string }> = {
   // An effect or a tab: the chosen one sits on a raised pill.
   pill: {
-    base: "h-10 pr-4 pl-1.5 font-display font-medium",
+    base: "h-10 pr-2 pl-1 sm:pr-4 sm:pl-1.5 font-display font-medium",
     on: "text-ink",
     off: "text-ink-secondary hover:bg-surface-hover hover:text-ink",
     fill: "bg-raised shadow-soft ring-1 ring-stroke",
@@ -32,7 +32,7 @@ const LOOK: Record<Look, { base: string; on: string; off: string; fill: string }
   },
   // A trigger name: mono, and the chosen one inverts.
   chip: {
-    base: "h-9 px-3.5 font-mono",
+    base: "h-9 px-2.5 font-mono sm:px-3.5",
     on: "text-on-inverse",
     off: "bg-raised text-ink-secondary ring-1 ring-stroke hover:text-ink hover:ring-stroke-strong",
     fill: "bg-inverse",
@@ -90,7 +90,9 @@ export function Choice({
       {/* No option makes its own stacking context, so every fill (z-1) and
           every label (z-2) share one. A sliding fill passes over the other
           options' backgrounds and under all of their labels. */}
-      <span className="relative z-2 inline-flex items-center gap-2">{children}</span>
+      <span className="relative z-2 inline-flex items-center gap-1.5 sm:gap-2">
+        {children}
+      </span>
     </button>
   );
 }

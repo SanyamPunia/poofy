@@ -48,19 +48,22 @@ export function TriggerLab() {
   };
 
   return (
-    <section className="flex flex-col gap-12">
+    <section className="flex flex-col gap-7 sm:gap-12">
       <SectionHead eyebrow="The triggers" title="Every way a mouse says hi.">
         Pick any effect and any of the eleven triggers. They all mix.
       </SectionHead>
 
       <Stagger play="view">
         <StaggerItem className="grid gap-4 rounded-[2rem] bg-surface p-3 lg:grid-cols-[1fr_1.15fr]">
-          <div className="flex min-w-0 flex-col gap-6 p-4">
+          <div className="flex min-w-0 flex-col gap-5 p-1 sm:gap-6 sm:p-4">
             <fieldset className="flex w-full min-w-0 flex-col gap-3">
               <legend className="mb-3 font-display text-small font-medium text-ink-muted">
                 Effect
               </legend>
-              <div id="lab-effects" className="flex flex-wrap gap-2">
+              <div
+                id="lab-effects"
+                className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+              >
                 {effects.map((e) => (
                   <Choice
                     key={e.name}
@@ -68,13 +71,14 @@ export function TriggerLab() {
                     selected={e.name === name}
                     onSelect={() => pick({ name: e.name })}
                   >
-                    <Mark name={e.name} className="size-7" />
+                    <Mark name={e.name} className="size-7 max-[20rem]:size-5" />
                     {e.name}
                   </Choice>
                 ))}
                 <ShowMore
                   open={more}
                   onToggle={() => setMore(!more)}
+                  className="max-sm:col-span-2 max-sm:justify-self-center"
                   controls="lab-effects"
                 />
               </div>
@@ -97,12 +101,7 @@ export function TriggerLab() {
                   </Choice>
                 ))}
               </div>
-              <TextMorph
-                as="p"
-                className="min-h-12 text-small text-ink-secondary max-sm:[&>[torph-text]]:whitespace-normal!"
-              >
-                {info?.blurb ?? ""}
-              </TextMorph>
+              <p className="min-h-12 text-small text-ink-secondary">{info?.blurb}</p>
             </fieldset>
 
             <CodeBlock code={snippet(entry.name, trigger)} />
@@ -112,7 +111,7 @@ export function TriggerLab() {
             ref={ref}
             data-fx-pad=""
             className={cn(
-              "paper relative flex min-h-80 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] bg-raised [&_*]:pointer-events-none",
+              "paper relative flex min-h-60 min-w-0 sm:min-h-80 cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] bg-raised [&_*]:pointer-events-none",
               HUE[entry.hue].text,
             )}
           >

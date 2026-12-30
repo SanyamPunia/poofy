@@ -73,22 +73,23 @@ export function CodeBlock({
       data-code-lang={current?.label ?? label}
       data-code={text}
       className={cn(
-        "overflow-hidden rounded-2xl bg-raised ring-1 ring-stroke",
+        "@container overflow-hidden rounded-2xl bg-raised ring-1 ring-stroke",
         className,
       )}
     >
-      <div className="flex h-11 items-center justify-between gap-3 border-stroke border-b pr-1.5 pl-2">
+      <div className="flex h-11 items-center justify-between gap-1 border-stroke border-b pr-1.5 pl-2 @min-[17rem]:gap-3">
         {files ? (
           <fieldset aria-label="Code flavor" className="flex min-w-0 items-center gap-1">
             {files.map((f) => (
               <Choice
                 key={f.id}
                 look="tab"
+                className="@max-[17rem]:px-2"
                 group={group}
                 selected={f.id === tab}
                 onSelect={() => setTab(f.id)}
               >
-                <LangIcon lang={f.label} />
+                <LangIcon lang={f.label} className="@max-[17rem]:hidden" />
                 {f.label}
               </Choice>
             ))}

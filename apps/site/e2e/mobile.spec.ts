@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 for (const path of ["/", "/docs", "/playground"]) {
   test(`${path} fits a phone with no sideways scroll`, async ({ page }) => {
     await page.goto(path);
-    const { scroll, width } = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      width: document.documentElement.clientWidth,
-    }));
-    expect(scroll).toBe(width);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 375, 640, 768, 1024, 320]) {
+      await page.setViewportSize({ width, height: 740 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
   });
 }
 
@@ -135,6 +135,64 @@ test("the menu reopens at the top after scrolling on a short screen", async ({
   await expect(menu.getByRole("button", { name: "Close menu" })).toBeInViewport({
     ratio: 1,
   });
+});
+
+test("the phone headline fits two lines and the footer stays clear", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page
+    .locator("h1")
+    .evaluate(
+      (h) =>
+        h.getBoundingClientRect().height /
+        Number.parseFloat(getComputedStyle(h).lineHeight),
+    );
+  expect(Math.round(lines)).toBe(2);
+  const pickers = page.locator("fieldset[aria-label='Cursor effect']");
+  await page.locator("#effects").evaluate((el) => el.scrollIntoView());
+  await page.evaluate(() => window.scrollBy(0, 160));
+  await expect(pickers).toHaveCount(2);
+  await page.locator("footer").evaluate((el) => el.scrollIntoView());
+  await expect(pickers).toHaveCount(1);
+});
+
+test("phone reference rows and the landscape docs menu fit the viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/docs");
+  await page.evaluate(() => document.fonts.ready);
+  expect(
+    await page
+      .locator("table")
+      .evaluateAll((tables) =>
+        tables.every((t) => t.scrollWidth <= (t.parentElement?.clientWidth ?? 0)),
+      ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 667, height: 320 });
+  await page.getByRole("button", { name: /On this page/ }).tap();
+  const menu = page.locator("#docs-jump-list");
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  const last = menu.getByRole("link").last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+});
+
+test("playground tabs leave room for copy and the landscape pad stays compact", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/playground");
+  const tabs = page.locator("fieldset[aria-label='Code flavor']");
+  await expect(tabs).toBeAttached();
+  expect(await tabs.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.setViewportSize({ width: 667, height: 320 });
+  const pad = page.locator("main [data-fx-pad]").first();
+  expect(
+    await pad.evaluate((el) => el.getBoundingClientRect().height),
+  ).toBeLessThanOrEqual(80);
 });
 
 test("a tap on a critter plays its effect", async ({ page }) => {

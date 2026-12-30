@@ -10,28 +10,27 @@ import { FEATURED, getEffect } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { cn } from "@/lib/utils";
 
-/** Whether the element with this id is out of view. False until measured. */
-function useScrolledPast(id: string): boolean {
-  const [past, setPast] = useState(false);
+/** Keep the floating picker off the hero tiles and the footer links. */
+function usePickerVisible(): boolean {
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry) setPast(!entry.isIntersecting);
+    const inView = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+      }
+      setVisible(inView.size === 0);
     });
-    io.observe(el);
+    for (const el of document.querySelectorAll("#hero, footer")) io.observe(el);
     return () => io.disconnect();
-  }, [id]);
-  return past;
+  }, []);
+  return visible;
 }
 
-/**
- * A floating picker for the cursor effect. It shows once the hero, which has
- * the big picker, is out of view.
- */
 export function CursorPill() {
   const current = useCursorEffect();
-  const shown = useScrolledPast("hero");
+  const shown = usePickerVisible();
   // The featured six, plus the current pick when it is one of the extras.
   const entries = FEATURED.some((e) => e.name === current)
     ? FEATURED
@@ -44,11 +43,11 @@ export function CursorPill() {
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{ opacity: 0, y: 16, filter: "blur(4px)" }}
           transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
-          className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
+          className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-2"
         >
           <fieldset
             aria-label="Cursor effect"
-            className="flex min-w-0 items-center gap-1 rounded-full bg-raised p-1 shadow-soft ring-1 ring-stroke"
+            className="pointer-events-auto flex min-w-0 items-center gap-1 rounded-full max-[20rem]:gap-0 bg-raised p-1 shadow-soft ring-1 ring-stroke"
           >
             <span className="px-3 font-display text-small font-medium text-ink-muted max-sm:hidden">
               Your cursor

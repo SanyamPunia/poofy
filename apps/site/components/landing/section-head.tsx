@@ -26,7 +26,9 @@ export function SectionHead({
       </StaggerItem>
       {children ? (
         <StaggerItem>
-          <p className="text-lead text-ink-secondary">{children}</p>
+          <p className="text-pretty text-body text-ink-secondary sm:text-lead">
+            {children}
+          </p>
         </StaggerItem>
       ) : null}
     </Stagger>

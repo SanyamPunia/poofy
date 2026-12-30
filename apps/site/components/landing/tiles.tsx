@@ -41,7 +41,7 @@ function Tile({ entry, chosen }: { entry: EffectEntry; chosen: boolean }) {
       <motion.span
         variants={BOX}
         className={cn(
-          "grid size-18 place-items-center rounded-3xl bg-raised shadow-soft ring-1 transition-colors duration-200 sm:size-22",
+          "grid size-18 max-[20rem]:size-16 place-items-center rounded-3xl bg-raised shadow-soft ring-1 transition-colors duration-200 sm:size-22",
           chosen ? "ring-stroke-strong" : "ring-stroke group-hover:ring-stroke-strong",
         )}
       >
@@ -85,7 +85,7 @@ export function Tiles() {
     >
       <Stagger
         gap={0.05}
-        className="flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-10"
+        className="grid grid-cols-3 gap-x-4 gap-y-6 min-[35rem]:grid-cols-6 sm:gap-x-2 md:gap-x-6 min-[52rem]:gap-x-10"
       >
         {FEATURED.map((entry) => (
           <Tile key={entry.name} entry={entry} chosen={entry.name === current} />
@@ -96,7 +96,7 @@ export function Tiles() {
           <Stagger
             play="mount"
             gap={0.05}
-            className="flex flex-wrap items-start justify-center gap-x-6 gap-y-6 sm:gap-x-10"
+            className="grid grid-cols-2 gap-x-4 gap-y-6 min-[25rem]:grid-cols-4 sm:gap-x-10"
           >
             {MORE.map((entry) => (
               <Tile key={entry.name} entry={entry} chosen={entry.name === current} />

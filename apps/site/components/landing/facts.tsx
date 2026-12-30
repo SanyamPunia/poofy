@@ -42,13 +42,15 @@ export function Facts() {
       {FACTS.map(({ icon: Glyph, title, body, hue }) => (
         <StaggerItem
           key={title}
-          className="flex flex-col gap-3 rounded-[1.75rem] bg-surface p-6"
+          className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 rounded-3xl bg-surface p-4 sm:flex sm:flex-col sm:items-start sm:gap-3 sm:rounded-[1.75rem] sm:p-6"
         >
           <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-raised shadow-soft">
             <Glyph weight="fill" className={`size-6 ${hue}`} aria-hidden="true" />
           </span>
-          <h3 className="font-display text-title font-semibold text-ink">{title}</h3>
-          <p className="text-small text-ink-secondary">{body}</p>
+          <h3 className="font-display text-lead sm:text-title lg:text-lead font-semibold text-ink">
+            {title}
+          </h3>
+          <p className="col-span-2 text-small text-ink-secondary">{body}</p>
         </StaggerItem>
       ))}
     </Stagger>

@@ -24,10 +24,11 @@ function useActiveSection(ids: readonly string[]): [string, (id: string) => void
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       let current = ids[0] ?? "";
+      // The jump bar and header cover the first 120px on a landscape phone.
+      const readLine = Math.max(132, window.innerHeight * READ_LINE);
       for (const id of ids) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * READ_LINE)
-          current = id;
+        if (el && el.getBoundingClientRect().top <= readLine) current = id;
       }
       // The last sections may never reach the line on a tall screen.
       setActive(atBottom ? (ids[ids.length - 1] ?? current) : current);
@@ -159,7 +160,7 @@ export function DocsJump({ groups }: { groups: readonly NavGroup[] }) {
         className="focus-ring flex h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-raised pr-3 pl-4 ring-1 ring-stroke transition-all duration-200 hover:ring-stroke-strong active:scale-[0.98] aria-expanded:ring-stroke-strong"
       >
         <span className="flex min-w-0 items-center gap-2 font-display text-small">
-          <span className="text-ink-muted">On this page</span>
+          <span className="shrink-0 text-ink-muted">On this page</span>
           <span
             aria-hidden="true"
             className="inline-block size-1 shrink-0 rounded-full bg-stroke-strong"
@@ -186,7 +187,7 @@ export function DocsJump({ groups }: { groups: readonly NavGroup[] }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-x-5 top-full mt-1 flex max-h-[min(70svh,28rem)] origin-top flex-col gap-4 overflow-y-auto rounded-3xl bg-raised p-3 shadow-soft ring-1 ring-stroke sm:inset-x-8"
+            className="absolute inset-x-5 top-full mt-1 flex max-h-[min(28rem,calc(100dvh-9rem))] origin-top flex-col gap-4 overflow-y-auto rounded-3xl bg-raised p-3 shadow-soft ring-1 ring-stroke sm:inset-x-8"
           >
             {groups.map((g) => (
               <div key={g.title} className="flex flex-col gap-0.5">

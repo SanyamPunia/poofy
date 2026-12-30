@@ -16,21 +16,27 @@ export function Finale() {
     <div
       ref={ref}
       data-fx-pad=""
-      className="relative flex flex-col items-center gap-6 overflow-hidden rounded-[2.5rem] bg-inverse px-6 py-16 text-center"
+      className="relative flex flex-col items-center gap-5 overflow-hidden rounded-[2rem] bg-inverse px-3 py-14 text-center sm:gap-6 sm:rounded-[2.5rem] sm:px-6 sm:py-16"
     >
-      <Mark name="sparkle" className="absolute top-8 left-[8%] size-14 rotate-12" />
-      <Mark name="confetti" className="absolute right-[8%] bottom-8 size-14 -rotate-12" />
-      <h2 className="max-w-lg font-display text-display font-semibold text-on-inverse">
+      <Mark
+        name="sparkle"
+        className="absolute top-3 left-[8%] size-10 rotate-12 sm:top-8 sm:size-14"
+      />
+      <Mark
+        name="confetti"
+        className="absolute right-[8%] bottom-3 size-10 -rotate-12 sm:bottom-8 sm:size-14"
+      />
+      <h2 className="max-w-lg text-balance font-display text-display font-semibold text-on-inverse">
         Go make something sparkle.
       </h2>
-      <p className="max-w-md text-lead text-on-inverse/70">
+      <p className="max-w-md text-balance text-body sm:text-lead text-on-inverse/70">
         Two lines to start. Every option is there when you want it.
       </p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <ButtonLink
           href="/playground"
           size="lg"
-          className="bg-bg text-ink hover:bg-surface"
+          className="bg-bg text-ink hover:bg-surface max-sm:px-3 max-sm:text-small"
         >
           <SlidersHorizontalIcon weight="bold" className="size-5" />
           Open the playground
