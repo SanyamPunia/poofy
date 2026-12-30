@@ -15,9 +15,10 @@ import { MenuMark, type MenuMarkName } from "./menu-mark";
 const MenuLink = motion.create(Link);
 const ENTER = { duration: 0.27, ease: EASE_OUT } as const;
 const EXIT = { duration: 0.18, ease: [0.32, 0.14, 0.36, 1] } as const;
-// Clear the labels before the moving edge cuts through them. Fade the paper last.
+// Clear the labels before the moving edge cuts through them. Fade the backdrop last.
 const EXIT_LABELS = { ...EXIT, opacity: { duration: 0.075, ease: "easeOut" } } as const;
 const EXIT_FADE = { duration: EXIT.duration, ease: [0.56, 0, 0.78, 0.64] } as const;
+const FADE = { hidden: { opacity: 0 }, show: { opacity: 1 } };
 const ROW: Variants = {
   hidden: { opacity: 0, transform: "translateY(5px)" },
   show: { opacity: 1, transform: "translateY(0px)" },
@@ -28,12 +29,11 @@ const PRESS =
 // Reveal the paper from the button, keeping its type and drawings at full size.
 const PAPER: Variants = {
   hidden: {
-    clipPath: "inset(0px 0px calc(100% - 56px) calc(100% - 60px) round 28px)",
-    transform: "translateY(-4px)",
+    // Keep the two bars visible at the center of the collapsed paper.
+    clipPath: "inset(8px 14px calc(100% - 40px) calc(100% - 46px) round 28px)",
   },
   show: {
     clipPath: "inset(0px 0px calc(0% - 0px) calc(0% - 0px) round 28px)",
-    transform: "translateY(0px)",
   },
 };
 
@@ -43,8 +43,11 @@ const BAR = "col-start-1 row-start-1 h-0.5 w-5 rounded-full bg-current";
 const TOP = "translateY(-4px) rotate(0deg)";
 const BOTTOM = "translate(3px, 4px) rotate(0deg) scaleX(0.7)";
 
-function CloseGlyph({ instant }: { instant: boolean }) {
-  const transition = { duration: instant ? 0 : 0.15, ease: EASE_OUT };
+function CloseGlyph({ instant, open }: { instant: boolean; open: boolean }) {
+  const transition = {
+    duration: instant ? 0 : open ? 0.2 : 0.16,
+    ease: [0.35, 0, 0.2, 1],
+  } as const;
   return (
     <span className={GLYPH} aria-hidden="true">
       <motion.span
@@ -130,20 +133,15 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
             ref={dialog}
             id="mobile-menu"
             aria-label="Main menu"
-            className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-clip bg-black/30 p-0 text-ink backdrop:bg-transparent"
+            className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-clip bg-transparent p-0 text-ink backdrop:bg-transparent"
             initial="hidden"
             animate={open ? "show" : "hidden"}
-            variants={{ show: { opacity: 1 }, hidden: { opacity: 0 } }}
-            transition={folding ? EXIT_FADE : transition}
             onCancel={(event) => {
               event.preventDefault();
               setPhase("closed");
             }}
             onClick={(event) => {
               if (event.target === event.currentTarget) setPhase("closed");
-            }}
-            onAnimationComplete={(variant) => {
-              if (variant === "hidden" && !open) dialog.current?.close();
             }}
             onClose={() => {
               setPhase("closed");
@@ -153,15 +151,25 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
               if (href) router.push(href);
             }}
           >
+            {/* Fade only the backdrop so the moving bars stay fully opaque. */}
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-black/30"
+              variants={FADE}
+              transition={folding ? EXIT_FADE : transition}
+              onAnimationComplete={(variant) => {
+                if (variant === "hidden" && !open) dialog.current?.close();
+              }}
+            />
             <div className="pointer-events-none absolute top-2 right-3 w-[min(100vw-3rem,21rem)] drop-shadow-xl">
               <motion.div
                 ref={sheet}
-                variants={PAPER}
-                className="pointer-events-auto max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain rounded-[28px] motion-reduce:[clip-path:none]! motion-reduce:transform-none!"
+                variants={reduce ? FADE : PAPER}
+                className="pointer-events-auto max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain rounded-[28px] motion-reduce:[clip-path:none]!"
               >
                 <div className="menu-paper rounded-[28px] bg-bg">
                   <div className="paper rounded-t-[28px] px-4 pb-5">
-                    <div className="flex h-14 items-center justify-between pl-3">
+                    <div className="flex h-12 items-center justify-between pl-3">
                       <span className="flex items-center gap-1.5 font-display text-body font-semibold">
                         <LogoMark className="size-6 -rotate-6" />
                         Menu
@@ -173,11 +181,11 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
                         aria-label="Close menu"
                         onClick={() => setPhase("closed")}
                       >
-                        <CloseGlyph instant={keyboard || !!reduce} />
+                        <CloseGlyph open={open} instant={keyboard || !!reduce} />
                       </Button>
                     </div>
                     <Stagger
-                      className="mt-2 flex flex-col gap-1"
+                      className="mt-4 flex flex-col gap-1"
                       delay={reduce || keyboard ? 0 : 0.03}
                       gap={reduce || keyboard ? 0 : 0.025}
                     >

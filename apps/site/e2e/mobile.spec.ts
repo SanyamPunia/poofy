@@ -18,8 +18,13 @@ test("the mobile sheet waits for first use and stops animating when closed", asy
   const open = page.getByRole("button", { name: "Open menu" });
   await expect(open).toBeVisible();
   await expect(page.locator("#mobile-menu .menu-paper")).toHaveCount(0);
+  const triggerBox = await open.boundingBox();
   await open.tap();
-  await page.getByRole("button", { name: "Close menu" }).tap();
+  const close = page.getByRole("button", { name: "Close menu" });
+  // The two lines and the cross must pivot around the same point.
+  await expect(close).toBeVisible();
+  expect(await close.boundingBox()).toEqual(triggerBox);
+  await close.tap();
   await expect(page.getByRole("dialog", { name: "Main menu" })).toBeHidden();
   await expect
     .poll(() =>
