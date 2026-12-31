@@ -190,6 +190,10 @@ pnpm check   # all of the above, this is the gate
   variables or `next/font`, so it copies the light theme hexes and loads
   a static font from `apps/site/assets/` (Shantell Sans 600, OFL). It shows
   the pointer mark and the name only.
+- **Code blocks share one line-number switch.** `LineNumbersToggle`
+  (`components/ui/line-numbers.tsx`) sits left of copy and stores the choice
+  in localStorage, so every block follows it. The gutter is `aria-hidden`, so
+  copy and "Copy page" get the code alone. Terminal blocks have no toggle.
 - **A snippet that builds on one shown before it passes `base`** to
   `CodeBlock`. `lib/line-diff.ts` finds the lines it adds, and the block
   highlights them. Derive the second snippet from the first in code, so the

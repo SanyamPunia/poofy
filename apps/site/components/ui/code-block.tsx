@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useState } from "react";
 import { highlight } from "sugar-high";
 import { TextMorph } from "torph/react";
@@ -11,6 +11,7 @@ import { syntax } from "@/lib/syntax-morph";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 import { type Lang, LangIcon } from "./lang-icon";
+import { LineNumbersToggle, useLineNumbers } from "./line-numbers";
 
 export interface CodeFile {
   id: string;
@@ -53,6 +54,13 @@ export function CodeBlock({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  // Shell commands get no numbers: they are one line to paste.
+  const numberable = !(!files && label === "Terminal");
+  const numbered = useLineNumbers() && numberable;
+  const gutter = Array.from({ length: text.split("\n").length }, (_, i) => i + 1).join(
+    "\n",
+  );
+
   return (
     <div
       // Read by "Copy page". The morphing code repeats its text for screen
@@ -88,7 +96,10 @@ export function CodeBlock({
             {label}
           </span>
         )}
-        <CopyButton text={text} label="Copy code" side="top-end" />
+        <div className="flex shrink-0 items-center gap-0.5">
+          {numberable && <LineNumbersToggle />}
+          <CopyButton text={text} label="Copy code" side="top-end" />
+        </div>
       </div>
       {/* The frame tweens its height. The code itself never sits in a layout
           animation, because that scales the text. The frame clips, not the
@@ -100,7 +111,24 @@ export function CodeBlock({
         className="relative overflow-hidden rounded-b-2xl"
       >
         <div ref={inner}>
-          <pre className="relative isolate overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">
+          <pre className="relative isolate flex overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">
+            {/* The gutter tweens its width, so the code slides over rather
+                than jumping. aria-hidden keeps it out of "Copy page". */}
+            <AnimatePresence initial={false}>
+              {numbered && (
+                <motion.span
+                  key="gutter"
+                  aria-hidden="true"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: "auto", opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ type: "spring", bounce: 0, duration: MORPH_MS / 1000 }}
+                  className="shrink-0 select-none overflow-hidden text-right text-ink-muted tabular-nums"
+                >
+                  <span className="block w-max pr-4">{gutter}</span>
+                </motion.span>
+              )}
+            </AnimatePresence>
             {/* One bar per added line, behind the code. `lh` is the pre's line
                 height, so a bar matches its line at any font size. */}
             {[...(added ?? [])].map((line) => (
