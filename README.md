@@ -18,8 +18,17 @@ npx shadcn@latest add https://poofy.sanyam.sh/r/use-poofy.json
 ```
 
 Imports then use your alias: `@/lib/poofy`, `@/lib/poofy/effects/confetti`
-and `@/hooks/use-poofy`. The examples below use the npm package names
-`poofy` and `@poofy/react`, which are not published yet.
+and `@/hooks/use-poofy`. The npm package names `poofy` and `@poofy/react`
+are not published yet, so they do not resolve.
+
+- The CLI needs a `components.json` in the project. Without one it stops at
+  a question and installs nothing. Run `npx shadcn@latest init` first.
+- To install by hand, copy `packages/poofy/src` into your `lib/poofy`. The
+  files import each other by relative path.
+- The source is formatted at 90 columns. Run your own formatter over
+  `lib/poofy` if your project checks formatting.
+- https://poofy.sanyam.sh/llms.txt is the whole reference as plain text, and
+  https://poofy.sanyam.sh/r/registry.json lists every registry item.
 
 ### Agent skill
 
@@ -33,8 +42,8 @@ npx skills add SanyamPunia/poofy
 ## Quick start
 
 ```js
-import { poofy } from "poofy";
-import { confetti } from "poofy/confetti";
+import { poofy } from "@/lib/poofy";
+import { confetti } from "@/lib/poofy/effects/confetti";
 
 poofy(confetti, { on: "click" });
 ```
@@ -45,8 +54,8 @@ imports.
 ### React
 
 ```tsx
-import { usePoofy } from "@poofy/react";
-import { confetti } from "poofy/confetti";
+import { usePoofy } from "@/hooks/use-poofy";
+import { confetti } from "@/lib/poofy/effects/confetti";
 
 export function Button() {
   const ref = usePoofy(confetti, { on: "click" });
@@ -85,7 +94,7 @@ Every effect takes its own `options`. The docs list each one with its default.
 
 | Trigger | When it plays |
 |---|---|
-| `click` | A single click. A double click fires it once, not twice |
+| `click` | A single click. Fast repeat clicks fire it only once |
 | `dblclick` | The native double click |
 | `rightclick` | A right click, ctrl+click on a Mac, or a long press on touch |
 | `down` | A button or finger goes down |
@@ -99,11 +108,15 @@ Every effect takes its own `options`. The docs list each one with its default.
 
 `on` takes one trigger or a list.
 
+`click` plays the first click of a fast run at one spot and skips the rest,
+because the browser counts those as a double or triple click. For an effect
+on every press, use `down`.
+
 ## Config
 
 ```js
-import { poofy, CONTROLS } from "poofy";
-import { ripple } from "poofy/ripple";
+import { poofy, CONTROLS } from "@/lib/poofy";
+import { ripple } from "@/lib/poofy/effects/ripple";
 
 poofy(ripple, {
   on: ["down", "enter"],
@@ -143,7 +156,7 @@ stop({ immediate: true }); // Also clears this binding's live effects.
 ## Your own effect
 
 ```js
-import { poofy, defineEffect } from "poofy";
+import { poofy, defineEffect } from "@/lib/poofy";
 
 const dot = defineEffect({
   name: "dot",
@@ -206,3 +219,7 @@ pnpm check   # typecheck, lint, build, unit tests, size, SSR and e2e
 | `apps/playground` | A Vite playground and the end-to-end suites |
 | `skills/poofy` | The agent skill |
 | `scripts/registry.mjs` | Builds the shadcn registry from the source |
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -10,7 +10,7 @@ happens. The developer picks the effect and the trigger.
 
 - Source: https://github.com/SanyamPunia/poofy
 - Docs and playground: https://poofy.sanyam.sh/docs
-- Full reference: https://github.com/SanyamPunia/poofy/blob/main/README.md
+- Full reference: https://poofy.sanyam.sh/llms.txt
 
 ## Install
 
@@ -22,6 +22,15 @@ npx shadcn@latest add https://poofy.sanyam.sh/r/confetti.json
 # React hook
 npx shadcn@latest add https://poofy.sanyam.sh/r/use-poofy.json
 ```
+
+The CLI needs a `components.json` in the project. Without one it stops at a
+question, installs nothing and still exits 0. Check for the file first. If it
+is missing, run `npx shadcn@latest init`, or copy `packages/poofy/src` from
+the repository into `lib/poofy` by hand. After the install, check that
+`lib/poofy/index.ts` exists.
+
+The source is formatted at 90 columns. Run the project's formatter over
+`lib/poofy` if the project checks formatting.
 
 Each effect is its own item: `confetti`, `ripple`, `sparkle`, `pop`, `trail`,
 `charge`, `poof`, `burst`, `hearts`, `bubbles`. Each one installs the core
@@ -62,6 +71,9 @@ export function LikeButton() {
 | `hold` | Press and keep still. Progress runs up to one second |
 | `wheel` | While the wheel or trackpad scrolls |
 
+`click` plays the first click of a fast run at one spot and skips the rest.
+For an effect on every press, use `down`.
+
 Good pairs: `confetti`, `sparkle`, `pop`, `poof` and `hearts` on `click`.
 `ripple` and `burst` on `down`. `trail` and `bubbles` on `move` or `drag`.
 `charge` on `hold`.
@@ -82,8 +94,15 @@ Colors accept any CSS color, including `var(--brand)` and `currentColor`.
 
 ## Rules
 
-- In a server-rendered app (Next.js), bind the whole page with
-  `target: "body"`. `window` does not exist on the server.
+- With no `target`, the whole page is bound, and that is safe on the server.
+  Do not write `target: window` in code that also renders on the server
+  (Next.js), because `window` does not exist there. Use `target: "body"`.
+- The `selection` skip stops every click while the page has a text
+  selection, and a double click on text makes one. For an effect that plays
+  on every click, pass `skip: { selection: false }`.
+- The canvas is in the browser's top layer. Nothing on the page can sit above
+  it, a custom cursor included.
+- The names `poofy` and `@poofy/react` are not on npm. Never import them.
 - Keep effects off controls with `filter: (e) => !e.target.closest(CONTROLS)`.
   `CONTROLS` comes from `@/lib/poofy`.
 - Keep the effect object at module scope in React. A new object each render
