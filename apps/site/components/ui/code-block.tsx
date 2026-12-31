@@ -73,7 +73,9 @@ export function CodeBlock({
       data-code-lang={current?.label ?? label}
       data-code={text}
       className={cn(
-        "overflow-hidden rounded-2xl bg-raised ring-1 ring-stroke",
+        // min-w-0: the block does not clip, so without it a grid or flex
+        // parent would size it to its longest code line.
+        "min-w-0 rounded-2xl bg-raised ring-1 ring-stroke",
         className,
       )}
     >
@@ -99,15 +101,16 @@ export function CodeBlock({
             {label}
           </span>
         )}
-        <CopyButton text={text} label="Copy code" side="left" />
+        <CopyButton text={text} label="Copy code" side="top-end" />
       </div>
       {/* The frame tweens its height. The code itself never sits in a layout
-          animation, because that scales the text. */}
+          animation, because that scales the text. The frame clips, not the
+          block, so the copy tooltip can show above the block. */}
       <motion.div
         animate={{ height }}
         initial={false}
         transition={{ type: "spring", bounce: 0, duration: MORPH_MS / 1000 }}
-        className="relative"
+        className="relative overflow-hidden rounded-b-2xl"
       >
         <div ref={inner}>
           <pre className="relative isolate overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">
