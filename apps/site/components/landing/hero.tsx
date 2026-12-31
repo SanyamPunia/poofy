@@ -53,15 +53,15 @@ export function Hero() {
           </p>
         </StaggerItem>
 
-        <StaggerItem className="flex min-w-0 max-w-full flex-col items-center gap-3 sm:flex-row">
+        <StaggerItem className="flex w-full max-w-sm flex-col items-stretch gap-3 sm:w-auto sm:max-w-full sm:flex-row sm:items-center">
           <ButtonLink href="/docs" variant="primary" size="lg">
             <BookOpenIcon weight="fill" className="size-5" />
             Read the docs
           </ButtonLink>
-          <InstallPill />
+          <InstallPill shimmer className="justify-between sm:justify-start" />
         </StaggerItem>
 
-        <div className="mt-10 flex flex-col items-center gap-5">
+        <div className="mt-4 flex w-full flex-col items-center gap-5 sm:mt-10 md:w-auto">
           <StaggerItem>
             <p className="font-display text-small font-medium text-ink-muted">
               Pick an effect for your cursor, then click anywhere

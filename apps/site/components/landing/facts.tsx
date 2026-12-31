@@ -38,7 +38,7 @@ const FACTS: { icon: Icon; title: string; body: string; hue: string }[] = [
 
 export function Facts() {
   return (
-    <Stagger play="view" gap={0.06} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <Stagger play="view" gap={0.06} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {FACTS.map(({ icon: Glyph, title, body, hue }) => (
         <StaggerItem
           key={title}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { FEATURED, MORE } from "@/lib/effects";
 import { EffectCard } from "./effect-card";
@@ -14,11 +15,11 @@ export function EffectsGrid() {
       <SectionHead eyebrow="The effects" title="Ten little effects, all live.">
         Every card runs the real library. Watch one, then try it yourself.
       </SectionHead>
-      <div className="flex flex-col items-center gap-3 sm:gap-4">
+      <div className="flex flex-col items-center">
         <Stagger
           play="view"
           gap={0.06}
-          className="grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3"
+          className="grid w-full gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
         >
           {FEATURED.map((entry, index) => (
             <StaggerItem key={entry.name} className="h-full">
@@ -27,26 +28,18 @@ export function EffectsGrid() {
           ))}
         </Stagger>
         {/* Four columns, not three, so the extras fill their rows. */}
-        <div id="effects-more" hidden={!open} className="w-full">
-          {open ? (
-            <Stagger
-              play="mount"
-              gap={0.06}
-              className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
-            >
-              {MORE.map((entry, index) => (
-                <StaggerItem key={entry.name} className="h-full">
-                  <EffectCard name={entry.name} index={index} />
-                </StaggerItem>
-              ))}
-            </Stagger>
-          ) : null}
-        </div>
+        <Reveal open={open} id="effects-more">
+          <div className="grid gap-3 pt-3 sm:grid-cols-2 sm:gap-4 sm:pt-4 lg:grid-cols-4">
+            {MORE.map((entry, index) => (
+              <EffectCard key={entry.name} name={entry.name} index={index} />
+            ))}
+          </div>
+        </Reveal>
         <ShowMore
           open={open}
           onToggle={() => setOpen(!open)}
           controls="effects-more"
-          className="mt-4"
+          className="mt-7 sm:mt-8"
         />
       </div>
     </section>
