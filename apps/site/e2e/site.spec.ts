@@ -254,7 +254,7 @@ test("copy page puts the docs on the clipboard as Markdown", async ({
   const md = await page.evaluate(() => navigator.clipboard.readText());
   expect(md).toContain("# Docs");
   expect(md).toContain("## Quick start");
-  expect(md).toContain('```js\nimport { poofy } from "poofy";');
+  expect(md).toContain('```js\nimport { poofy } from "@/lib/poofy";');
   expect(md).toContain("| Trigger | Kind | When it plays |");
   // The morphing code must not repeat its text.
   expect(md.match(/poofy\(confetti, \{ on: "click" \}\);/g)).toHaveLength(2);
@@ -282,4 +282,32 @@ test("a reload mid-page does not slide the nav highlight", async ({ page }) => {
       }),
   );
   expect(new Set(tops).size).toBeLessThanOrEqual(2);
+});
+
+test("an agent gets the reference without running the page", async ({ request }) => {
+  const llms = await request.get("/llms.txt");
+  expect(llms.status()).toBe(200);
+  const text = await llms.text();
+  // The import paths are the ones the registry installs to, never a package name.
+  expect(text).toContain('import { poofy } from "@/lib/poofy";');
+  expect(text).not.toContain('from "poofy');
+  expect(text).toContain("components.json");
+  for (const name of ["confetti", "hearts", "bubbles", "burst"]) {
+    expect(text).toContain(`### ${name}`);
+  }
+
+  const md = await request.get("/docs.md");
+  expect(md.headers()["content-type"]).toContain("text/markdown");
+  expect((await request.get("/robots.txt")).status()).toBe(200);
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/docs");
+});
+
+test("the pages declare a canonical URL and the home page its schema", async ({
+  page,
+}) => {
+  await page.goto("/docs");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/docs$/);
+  await page.goto("/");
+  const schema = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(JSON.parse(schema ?? "{}")["@type"]).toBe("SoftwareSourceCode");
 });
