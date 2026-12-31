@@ -94,9 +94,11 @@ export function DocsNav({
                 aria-current={on ? "location" : undefined}
                 data-cuelume-select=""
                 onClick={() => setActive(item.id)}
+                // The hover fill stays on the chosen item, so a clicked item
+                // keeps its background while the sliding fill travels to it.
                 className={cn(
-                  "focus-ring relative rounded-full px-3 py-1.5 font-display text-small transition-all duration-150 active:scale-[0.98]",
-                  on ? "text-ink" : "text-ink-secondary hover:bg-surface hover:text-ink",
+                  "focus-ring relative rounded-full px-3 py-1.5 font-display text-small transition-all duration-150 hover:bg-surface active:scale-[0.98]",
+                  on ? "text-ink" : "text-ink-secondary hover:text-ink",
                 )}
               >
                 {on ? (
