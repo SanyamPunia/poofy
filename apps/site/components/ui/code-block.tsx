@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { highlight } from "sugar-high";
 import { TextMorph } from "torph/react";
+import { useHeight } from "@/components/motion/use-height";
 import { Choice } from "@/components/ui/choice";
 import { addedLines } from "@/lib/line-diff";
 import { syntax } from "@/lib/syntax-morph";
@@ -34,20 +35,6 @@ const MORPH = [syntax()];
 // The morph and the height tween share one duration, so the card lands with
 // the code. torph's 400ms default felt slow for a tab switch.
 const MORPH_MS = 240;
-
-/** Tracks an element's height, so the frame can tween to it. */
-function useHeight<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [height, setHeight] = useState<number | "auto">("auto");
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setHeight(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, height] as const;
-}
 
 /** A highlighted snippet in a card with a header: its label or tabs, and copy. */
 export function CodeBlock({

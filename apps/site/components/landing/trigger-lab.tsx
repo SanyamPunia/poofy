@@ -1,15 +1,17 @@
 "use client";
 
 import { usePoofy } from "@poofy/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { Trigger } from "poofy";
 import { useState } from "react";
 import { TextMorph } from "torph/react";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { useHeight } from "@/components/motion/use-height";
 import { MarkSwap } from "@/components/site/mark-swap";
 import { Mark } from "@/components/site/marks";
 import { Choice } from "@/components/ui/choice";
 import { CodeBlock } from "@/components/ui/code-block";
-import { type EffectName, FEATURED, getEffect, MORE } from "@/lib/effects";
+import { EFFECTS, type EffectName, FEATURED, getEffect } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { snippet } from "@/lib/snippet";
 import { cueOf, TRIGGERS } from "@/lib/triggers";
@@ -17,18 +19,21 @@ import { cn } from "@/lib/utils";
 import { SectionHead } from "./section-head";
 import { ShowMore } from "./show-more";
 
+const EFFECT_GRID = "grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-3";
+
 /** Any effect on any trigger, with the code for it. */
 export function TriggerLab() {
   const [name, setName] = useState<EffectName>("sparkle");
   const [trigger, setTrigger] = useState<Trigger>("click");
   const [plays, setPlays] = useState(0);
   const [more, setMore] = useState(false);
-  // Folded, the six plus the current pick when it is one of the extras.
-  const effects = more
-    ? [...FEATURED, ...MORE]
-    : FEATURED.some((e) => e.name === name)
-      ? FEATURED
-      : [...FEATURED, getEffect(name)];
+  // One grid in registry order. Folded, it holds the featured six and the
+  // current pick, so a pick from the extras stays in view. Opening fades the
+  // rest in at their places, and the pick glides to its own slot.
+  const shown = more
+    ? EFFECTS
+    : EFFECTS.filter((e) => FEATURED.includes(e) || e.name === name);
+  const [grid, gridHeight] = useHeight<HTMLDivElement>();
   const entry = getEffect(name);
   const info = TRIGGERS.find((t) => t.name === trigger);
 
@@ -54,30 +59,59 @@ export function TriggerLab() {
       </SectionHead>
 
       <Stagger play="view">
-        <StaggerItem className="grid gap-4 rounded-[2rem] bg-surface p-3 lg:grid-cols-[1fr_1.15fr]">
-          <div className="flex min-w-0 flex-col gap-6 p-4">
+        {/* Stacked, the pad sits between the controls and the code, so a
+            pick plays right under it. From lg, the controls and the code
+            share the left column and the pad fills the right. The pad and
+            the code sit flush with the card's padding, and the controls
+            line up with them. */}
+        <StaggerItem className="grid gap-3 rounded-3xl bg-surface p-2 sm:gap-4 sm:rounded-[2rem] sm:p-3 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr]">
+          <div className="flex min-w-0 flex-col gap-6 px-1 pt-3 sm:pt-4 lg:pb-0">
             <fieldset className="flex w-full min-w-0 flex-col gap-3">
               <legend className="mb-3 font-display text-small font-medium text-ink-muted">
                 Effect
               </legend>
-              <div id="lab-effects" className="flex flex-wrap gap-2">
-                {effects.map((e) => (
-                  <Choice
-                    key={e.name}
-                    group="lab-effect"
-                    selected={e.name === name}
-                    onSelect={() => pick({ name: e.name })}
-                  >
-                    <Mark name={e.name} className="size-7" />
-                    {e.name}
-                  </Choice>
-                ))}
-                <ShowMore
-                  open={more}
-                  onToggle={() => setMore(!more)}
-                  controls="lab-effects"
-                />
-              </div>
+              {/* A grid, not a wrapping row, so the names sit in even columns.
+                  The frame tweens its height. Each option moves by position
+                  only, so its text never scales. */}
+              <motion.div
+                animate={{ height: gridHeight }}
+                initial={false}
+                transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+                // -m-1 and p-1: room for the chosen pill's shadow and the
+                // focus ring, which the clip would cut at the edges.
+                className="-m-1 overflow-hidden"
+              >
+                <div ref={grid} id="lab-effects" className={cn(EFFECT_GRID, "p-1")}>
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {shown.map((e) => (
+                      <motion.div
+                        key={e.name}
+                        layout="position"
+                        initial={{ opacity: 0, filter: "blur(4px)" }}
+                        animate={{ opacity: 1, filter: "blur(0px)" }}
+                        exit={{ opacity: 0, filter: "blur(4px)" }}
+                        transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+                      >
+                        <Choice
+                          group="lab-effect"
+                          selected={e.name === name}
+                          onSelect={() => pick({ name: e.name })}
+                          className="w-full"
+                        >
+                          <Mark name={e.name} className="size-7 shrink-0" />
+                          {e.name}
+                        </Choice>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+              <ShowMore
+                open={more}
+                onToggle={() => setMore(!more)}
+                controls="lab-effects"
+                className="self-start"
+              />
             </fieldset>
 
             <fieldset className="flex w-full min-w-0 flex-col gap-3">
@@ -101,15 +135,13 @@ export function TriggerLab() {
                 {info?.blurb ?? ""}
               </TextMorph>
             </fieldset>
-
-            <CodeBlock code={snippet(entry.name, trigger)} />
           </div>
 
           <div
             ref={ref}
             data-fx-pad=""
             className={cn(
-              "paper relative flex min-h-80 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-[1.5rem] bg-raised [&_*]:pointer-events-none",
+              "paper relative flex min-h-64 min-w-0 cursor-pointer select-none flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl bg-raised shadow-tile sm:min-h-80 sm:rounded-[1.5rem] lg:col-start-2 lg:row-span-2 lg:row-start-1 [&_*]:pointer-events-none",
               HUE[entry.hue].text,
             )}
           >
@@ -127,6 +159,10 @@ export function TriggerLab() {
                   : `Played ${plays} ${plays === 1 ? "time" : "times"}`}
               </TextMorph>
             </p>
+          </div>
+
+          <div className="min-w-0">
+            <CodeBlock code={snippet(entry.name, trigger)} />
           </div>
         </StaggerItem>
       </Stagger>
