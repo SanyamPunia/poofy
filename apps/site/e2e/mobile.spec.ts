@@ -296,10 +296,32 @@ for (const width of [320, 390, 560, 768, 1024]) {
         }
         return [...count.values()];
       });
-    // The tile that moves to the next row glides there, so wait for it to land.
     await expect.poll(rowsOf).toEqual(width < 560 ? [3, 3, 3, 1] : [5, 5]);
   });
 }
+
+test("opening the hero tiles on a wide screen leaves the first row where it was", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const tiles = page.locator("#hero-tiles button:visible");
+  await expect(tiles).toHaveCount(5);
+  const toggle = page.locator("button[aria-controls=hero-tiles]");
+  await expect(toggle).toHaveText("Show 5 more");
+  const firstRow = () =>
+    tiles.evaluateAll((els) =>
+      els.slice(0, 5).map((el) => {
+        const b = el.getBoundingClientRect();
+        return [Math.round(b.x), Math.round(b.y + window.scrollY)];
+      }),
+    );
+  const before = await firstRow();
+  await toggle.click();
+  await expect(tiles).toHaveCount(10);
+  expect(await firstRow()).toEqual(before);
+});
 
 test("opening the hero tiles on a phone leaves the first six where they were", async ({
   page,

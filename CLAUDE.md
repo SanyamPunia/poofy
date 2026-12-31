@@ -128,7 +128,9 @@ pnpm check   # all of the above, this is the gate
   `CursorPill` set it, and `PageFx` plays it on the effect's own trigger.
 - **The landing shows six effects first.** `FEATURED` and `MORE` in
   `lib/effects.ts` split the registry. The hero tiles, the effects grid and
-  the trigger lab put the rest behind `ShowMore`. The cursor pill and the
+  the trigger lab put the rest behind `ShowMore`. On wide screens the hero
+  shows five, because its rows hold 5 open or closed, so opening never moves
+  a tile. The cursor pill and the
   footer show the six, and the pill adds the visitor's pick when it is one
   of the extras. Docs and the playground list every effect.
 - **A demo pad tells the reader what to do with `cueOf(trigger)`** from

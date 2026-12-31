@@ -1,6 +1,7 @@
 "use client";
 
 import { CaretDownIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { MORE } from "@/lib/effects";
 import { cn } from "@/lib/utils";
@@ -10,12 +11,15 @@ export function ShowMore({
   open,
   onToggle,
   controls,
+  count = MORE.length,
   className,
 }: {
   open: boolean;
   onToggle: () => void;
   /** Id of the element that holds the extra effects. */
   controls: string;
+  /** How many effects are hidden, when it is not just the ones past the six. */
+  count?: ReactNode;
   className?: string;
 }) {
   return (
@@ -27,7 +31,7 @@ export function ShowMore({
       onClick={onToggle}
       className={className}
     >
-      {open ? "Show less" : `Show ${MORE.length} more`}
+      {open ? "Show less" : <span>Show {count} more</span>}
       <CaretDownIcon
         weight="bold"
         aria-hidden="true"
