@@ -1,9 +1,9 @@
 import { cubicBezier } from "../core/easing";
 
 /**
- * The motion of one confetti pixel. It matches the portfolio burst's WAAPI
- * keyframes: out fast, then a short fall as it fades, so the pixels read as
- * thrown rather than expanding on a ring.
+ * The motion of one confetti pixel, as three keyframes: out fast, then a
+ * short fall as it fades, so the pixels read as thrown rather than expanding
+ * on a ring.
  */
 export const EASE = cubicBezier(0.2, 0.7, 0.4, 1);
 /** Offset of the middle keyframe. */
