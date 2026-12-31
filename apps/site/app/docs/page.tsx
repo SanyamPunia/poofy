@@ -10,14 +10,17 @@ import { InstallPill } from "@/components/ui/install-pill";
 import { GITHUB_URL, NAME, PAGE_WIDTH, SITE_URL } from "@/lib/constants";
 import { EFFECTS } from "@/lib/effects";
 import { CONFIG_DOCS, OPTION_DOCS, SKIP_DOCS } from "@/lib/options";
-import { snippet } from "@/lib/snippet";
+import { IMPORT, snippet } from "@/lib/snippet";
 import { TRIGGERS } from "@/lib/triggers";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Docs",
   description: `How to install ${NAME}, bind an effect to a trigger, use it from React and write your own effect.`,
+  alternates: { canonical: "/docs", types: { "text/markdown": "/docs.md" } },
 };
+
+const INIT = "npx shadcn@latest init";
 
 const HOOK = `npx shadcn@latest add ${SITE_URL}/r/use-poofy.json`;
 
@@ -60,8 +63,8 @@ const QUICK = snippet("confetti", "click");
 // line that differs from QUICK.
 const SCOPED = QUICK.replace('{ on: "click" }', '{ on: "click", target: ".card" }');
 
-const FILTERED = `import { poofy, CONTROLS } from "poofy";
-import { ripple } from "poofy/ripple";
+const FILTERED = `import { poofy, CONTROLS } from "${IMPORT.core}";
+import { ripple } from "${IMPORT.effect("ripple")}";
 
 // Ripples on cards, but not on the buttons inside them.
 poofy(ripple, {
@@ -71,8 +74,8 @@ poofy(ripple, {
   options: { radius: 40, color: "var(--brand)" },
 });`;
 
-const REACT_PAGE = `import { usePoofy } from "@poofy/react";
-import { trail } from "poofy/trail";
+const REACT_PAGE = `import { usePoofy } from "${IMPORT.hook}";
+import { trail } from "${IMPORT.effect("trail")}";
 
 export function PageTrail() {
   // "body", not window: this component also renders on the server,
@@ -86,7 +89,7 @@ const STOP = `const stop = poofy(confetti, { on: "click" });
 stop(); // Removes the listeners. Live bursts finish on their own.
 stop({ immediate: true }); // Also clears this binding's live effects.`;
 
-const CUSTOM = `import { poofy, defineEffect } from "poofy";
+const CUSTOM = `import { poofy, defineEffect } from "${IMPORT.core}";
 
 const dot = defineEffect({
   name: "dot",
@@ -123,6 +126,9 @@ poofy(dot, { on: "click" });`;
 
 const show = (value: unknown) => JSON.stringify(value);
 
+const LINK =
+  "focus-ring rounded-sm text-ink underline decoration-stroke-strong underline-offset-4 transition-all duration-150 hover:decoration-ink";
+
 export default function DocsPage() {
   return (
     <div className={cn(PAGE_WIDTH, "flex gap-12 pt-12")}>
@@ -154,9 +160,34 @@ export default function DocsPage() {
           <P>For React, add the hook too.</P>
           <CodeBlock code={HOOK} label="Terminal" />
           <P>
-            Imports then use your own alias: <C>@/lib/poofy</C>,{" "}
-            <C>@/lib/poofy/effects/confetti</C> and <C>@/hooks/use-poofy</C>.
+            Imports then use your own alias: <C>{IMPORT.core}</C>,{" "}
+            <C>{IMPORT.effect("confetti")}</C> and <C>{IMPORT.hook}</C>. {NAME} is not on
+            npm yet, so no package name resolves.
           </P>
+          <P>
+            The CLI needs a <C>components.json</C> in the project. Without one it stops at
+            a question and installs nothing, so create it first.
+          </P>
+          <CodeBlock code={INIT} label="Terminal" />
+          <List>
+            <Item>
+              To install by hand, copy <C>packages/poofy/src</C> from{" "}
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={LINK}>
+                GitHub
+              </a>{" "}
+              into <C>lib/poofy</C>. The files import each other by relative path.
+            </Item>
+            <Item>
+              The source is formatted at 90 columns. Run your own formatter over{" "}
+              <C>lib/poofy</C> if your project checks formatting.
+            </Item>
+            <Item>
+              <a href="/r/registry.json" className={LINK}>
+                /r/registry.json
+              </a>{" "}
+              lists every item the registry serves.
+            </Item>
+          </List>
         </DocSection>
 
         <DocSection id="quick-start" title="Quick start">
@@ -192,7 +223,7 @@ export default function DocsPage() {
               again each render.
             </Item>
             <Item>
-              The package starts with <C>&quot;use client&quot;</C>, so it works inside
+              The hook file starts with <C>&quot;use client&quot;</C>, so it works inside
               the Next.js App Router.
             </Item>
           </List>
@@ -236,6 +267,11 @@ export default function DocsPage() {
             rows={TRIGGERS.map((t) => [t.name, t.kind, t.blurb] as const)}
           />
           <P>
+            <C>click</C> plays the first click of a fast run at one spot and skips the
+            rest, because the browser counts those as a double or triple click. For an
+            effect on every press, use <C>down</C>.
+          </P>
+          <P>
             Gestures also tell the effect more: <C>hold</C> reports <C>progress</C> from 0
             to 1, <C>move</C> and <C>drag</C> report <C>velocity</C>, and <C>wheel</C>{" "}
             reports <C>direction</C> and <C>delta</C>.
@@ -265,7 +301,7 @@ export default function DocsPage() {
                   <Link
                     href={`/playground?effect=${entry.name}&on=${entry.trigger}`}
                     data-cuelume-navigate="select"
-                    className="focus-ring rounded-sm text-ink underline decoration-stroke-strong underline-offset-4 transition-all duration-150 hover:decoration-ink"
+                    className={LINK}
                   >
                     Tune it in the playground
                   </Link>
@@ -275,7 +311,7 @@ export default function DocsPage() {
                     block never stretches past its code. */}
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
                   <CodeBlock
-                    code={`import { ${entry.name} } from "poofy/${entry.name}";`}
+                    code={`import { ${entry.name} } from "${IMPORT.effect(entry.name)}";`}
                   />
                   <EffectTry name={entry.name} />
                 </div>
@@ -304,6 +340,11 @@ export default function DocsPage() {
           <P>
             The library also skips the click that ends a text selection, and a keyboard
             press on a button never counts as a click.
+          </P>
+          <P>
+            A double click on text selects a word. While that selection exists, the{" "}
+            <C>selection</C> rule skips every click on the page. Turn it off for an effect
+            that plays on every click.
           </P>
         </DocSection>
 
@@ -351,6 +392,10 @@ export default function DocsPage() {
               popovers too, and it never takes pointer input.
             </Item>
             <Item>
+              The canvas is in the browser&apos;s top layer. Nothing on the page can sit
+              above it, a custom cursor included, and no option moves it.
+            </Item>
+            <Item>
               Listeners are passive. The library never calls <C>preventDefault</C> and
               never captures the pointer, so your own handlers and drag libraries work as
               before.
@@ -378,12 +423,19 @@ export default function DocsPage() {
           </P>
           <CodeBlock code={SKILL} label="Terminal" />
           <P>
+            <a href="/llms.txt" className={LINK}>
+              /llms.txt
+            </a>{" "}
+            is this whole reference as plain text: the install steps, the import paths,
+            every trigger, effect and option.
+          </P>
+          <P>
             Read it first on{" "}
             <a
               href={`${GITHUB_URL}/blob/main/skills/poofy/SKILL.md`}
               target="_blank"
               rel="noreferrer"
-              className="focus-ring rounded-sm text-ink underline decoration-stroke-strong underline-offset-4 transition-all duration-150 hover:decoration-ink"
+              className={LINK}
             >
               GitHub
             </a>

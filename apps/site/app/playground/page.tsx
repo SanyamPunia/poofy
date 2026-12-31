@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Playground",
   description: "Pick an effect and a trigger, tune every option, and copy the code.",
+  alternates: { canonical: "/playground" },
 };
 
 function PadSkeleton() {

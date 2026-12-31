@@ -185,6 +185,15 @@ pnpm check   # all of the above, this is the gate
   SanyamPunia/poofy` finds it on GitHub. Keep it in step with the README
   when the API changes.
 - **`app/not-found.tsx` is the 404 page.**
+- **`/llms.txt` and `/docs.md` are the reference for agents.** Both serve
+  `llmsText()` from `apps/site/lib/llms.ts`, which reads the same registries
+  the docs page renders. A new docs section that an agent needs goes there
+  too. `app/robots.ts` and `app/sitemap.ts` are generated, and each page sets
+  its own canonical URL.
+- **Every code sample takes its import paths from `IMPORT` in
+  `lib/snippet.ts`.** They are the alias paths the registry installs to, since
+  the npm packages are not published. When they are, change `IMPORT` and the
+  README and skill samples together.
 - **`app/opengraph-image.tsx` draws the social card** with `next/og` at build
   time, and `twitter-image.tsx` re-exports it. The renderer cannot read CSS
   variables or `next/font`, so it copies the light theme hexes and loads

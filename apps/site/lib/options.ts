@@ -132,7 +132,7 @@ export const CONFIG_DOCS = {
 export const SKIP_DOCS = {
   modifiers: "Ctrl, meta or alt is down, so the click opens a new tab or a menu.",
   defaultPrevented: "An earlier handler called preventDefault.",
-  selection: "The page has a text selection.",
+  selection: "The page has a text selection, for example after a double click.",
   reducedMotion: "The reader asked the system for reduced motion.",
   forcedColors: "Forced colors (high contrast) is on.",
 } satisfies Record<keyof SkipRules, string>;
