@@ -29,7 +29,7 @@ export function Hero() {
               aria-hidden="true"
               className="inline-block size-1.5 shrink-0 rounded-full bg-mint"
             />
-            Ten effects, eleven triggers, about 6 KB
+            Open source, installs with shadcn
           </p>
         </StaggerItem>
 
