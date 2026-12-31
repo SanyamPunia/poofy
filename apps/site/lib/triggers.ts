@@ -15,7 +15,7 @@ export interface TriggerEntry {
 const TABLE = {
   click: {
     kind: "point",
-    blurb: "A single click. A double click fires it once, not twice.",
+    blurb: "A single click. Fast repeat clicks fire it only once.",
     cue: "Click here",
   },
   dblclick: {
