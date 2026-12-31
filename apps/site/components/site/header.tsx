@@ -17,7 +17,16 @@ const LINKS = [
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 bg-bg/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40">
+      {/* The tint and blur run past the header and fade out through a mask,
+          so content scrolling under it softens gradually instead of meeting
+          a hard edge. The mask sits on the blurred layer itself: on a
+          wrapper it cuts the layer off from the page behind and the blur
+          goes. */}
+      <div
+        aria-hidden="true"
+        className="-bottom-8 -z-1 pointer-events-none absolute inset-x-0 top-0 bg-bg/80 backdrop-blur-md mask-b-from-55%"
+      />
       <div
         className={cn(
           PAGE_WIDTH,
