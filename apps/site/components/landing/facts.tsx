@@ -13,7 +13,7 @@ const FACTS: { icon: Icon; title: string; body: string; hue: string }[] = [
   {
     icon: FeatherIcon,
     title: "About 6 KB",
-    body: "The core plus one effect, gzipped. Each extra effect adds under 1 KB.",
+    body: "The core plus one effect, gzipped. Each extra effect adds under 1\u00a0KB.",
     hue: "text-pink",
   },
   {

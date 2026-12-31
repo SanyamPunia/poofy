@@ -210,7 +210,7 @@ export default function DocsPage() {
               [
                 "options",
                 "Partial<Options>",
-                "Overrides for the effect's defaults. See each effect below.",
+                "Overrides for the effect’s defaults. See each effect below.",
               ],
               ["pointerTypes", "PointerKind[]", CONFIG_DOCS.pointerTypes],
               ["filter", "(event) => boolean", CONFIG_DOCS.filter],
