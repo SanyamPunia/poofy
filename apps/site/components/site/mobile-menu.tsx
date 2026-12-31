@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { GITHUB_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { Logo } from "./logo";
 import { MenuMark, type MenuMarkName } from "./menu-mark";
 
 const MenuLink = motion.create(Link);
@@ -29,11 +30,13 @@ const ROW: Variants = {
   hidden: { opacity: 0, transform: "translateX(12px)" },
   show: { opacity: 1, transform: "translateX(0px)" },
 };
+// Rows pair `px-3` with `-mx-3`: the press highlight gets room, and the icons
+// still line up with the logo.
 const PRESS =
   "focus-ring flex items-center rounded-2xl transition-[scale,background-color] duration-100 hover:bg-surface active:bg-surface-hover motion-safe:active:scale-[0.98]";
 
 // Both controls share a 44px target, so closing stays in the opening button's spot.
-const ICON_BUTTON = "size-11 text-ink transition-[scale] duration-100";
+const ICON_BUTTON = "size-11 transition-[scale,color] duration-100";
 
 interface MenuItem {
   href: string;
@@ -47,6 +50,11 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
   // A link waits for the sheet to close, so the scroll lock is gone before
   // the page jumps to an anchor like /#effects.
   const pendingHref = useRef<string | null>(null);
+
+  const leaveTo = (href: string) => {
+    pendingHref.current = href;
+    setOpen(false);
+  };
 
   // Turning a phone past the header breakpoint hides the menu button, so
   // the sheet must not stay open behind the desktop nav.
@@ -70,7 +78,7 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
           <SidebarSimpleIcon
             mirrored
             weight="bold"
-            className="size-6"
+            className="size-5"
             aria-hidden="true"
           />
         </Button>
@@ -90,9 +98,15 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
         }}
       >
         <SheetTitle className="sr-only">Main menu</SheetTitle>
-        {/* No title here, only the close button, in a strip as tall as the
-            site header so it sits where the menu button was. */}
-        <div className="flex h-16 shrink-0 items-center justify-end px-5">
+        {/* A strip as tall as the site header, so the logo and the close button
+            sit where the header's logo and menu button were. */}
+        <div className="flex h-16 shrink-0 items-center justify-between px-5">
+          <Logo
+            onNavigate={(event) => {
+              event.preventDefault();
+              leaveTo("/");
+            }}
+          />
           <SheetClose asChild>
             <Button
               variant="ghost"
@@ -100,7 +114,7 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
               className={ICON_BUTTON}
               aria-label="Close menu"
             >
-              <ArrowLineRightIcon weight="bold" className="size-6" aria-hidden="true" />
+              <ArrowLineRightIcon weight="bold" className="size-5" aria-hidden="true" />
             </Button>
           </SheetClose>
         </div>
@@ -117,12 +131,11 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
                 variants={ROW}
                 onNavigate={(event) => {
                   event.preventDefault();
-                  pendingHref.current = href;
-                  setOpen(false);
+                  leaveTo(href);
                 }}
                 className={cn(
                   PRESS,
-                  "min-h-16 gap-4 px-3 font-display text-title font-semibold",
+                  "-mx-3 min-h-16 gap-4 px-3 font-display text-title font-semibold",
                 )}
                 data-cuelume-navigate="select"
               >
@@ -141,7 +154,7 @@ export function MobileMenu({ links }: { links: readonly MenuItem[] }) {
             rel="noreferrer"
             className={cn(
               PRESS,
-              "min-h-12 w-full gap-2 px-3 font-display text-body font-medium text-ink-secondary",
+              "-mx-3 min-h-12 gap-2 px-3 font-display text-body font-medium text-ink-secondary",
             )}
             data-cuelume-navigate="select"
           >

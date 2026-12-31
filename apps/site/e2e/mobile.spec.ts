@@ -37,6 +37,7 @@ test("the mobile menu fits a narrow phone and jumps to Effects", async ({ page }
   const menu = page.getByRole("dialog", { name: "Main menu" });
   await open.tap();
   await expect(menu.getByRole("link")).toHaveText([
+    "poofy",
     "Effects",
     "Playground",
     "Docs",
@@ -81,6 +82,19 @@ test("the mobile menu links Docs, Playground and the home Effects section", asyn
   await expect(page).toHaveURL("/#effects");
   await expect(menu).toBeHidden();
   await expect(page.locator("#effects")).toBeInViewport();
+});
+
+test("the menu logo sits on the header logo and goes home", async ({ page }) => {
+  await page.goto("/docs");
+  const header = page.locator("header").getByRole("link", { name: "poofy" });
+  const headerBox = await header.boundingBox();
+  const menu = page.getByRole("dialog", { name: "Main menu" });
+  await page.getByRole("button", { name: "Open menu" }).tap();
+  const logo = menu.getByRole("link", { name: "poofy" });
+  await expect.poll(() => logo.boundingBox()).toEqual(headerBox);
+  await logo.tap();
+  await expect(page).toHaveURL("/");
+  await expect(menu).toBeHidden();
 });
 
 test("the mobile menu closes from its button or Escape", async ({ page }) => {
