@@ -22,7 +22,7 @@ export default function NotFound() {
       <Mark name="pop" className={cn("size-24", HUE[pop.hue].text)} />
       <div className="flex flex-col gap-3">
         <p className="font-mono text-small text-ink-muted">404</p>
-        <h1 className="font-display text-display font-semibold text-balance text-ink">
+        <h1 className="font-display text-display font-semibold text-ink">
           This page went poof.
         </h1>
         <p className="mx-auto max-w-md text-lead text-ink-secondary">

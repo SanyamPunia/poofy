@@ -210,7 +210,7 @@ export default function DocsPage() {
               [
                 "options",
                 "Partial<Options>",
-                "Overrides for the effect's defaults. See each effect below.",
+                "Overrides for the effect’s defaults. See each effect below.",
               ],
               ["pointerTypes", "PointerKind[]", CONFIG_DOCS.pointerTypes],
               ["filter", "(event) => boolean", CONFIG_DOCS.filter],
@@ -271,6 +271,8 @@ export default function DocsPage() {
                   </Link>
                   .
                 </P>
+                {/* Beside the code, the pad takes the code block's height, so the
+                    block never stretches past its code. */}
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
                   <CodeBlock
                     code={`import { ${entry.name} } from "poofy/${entry.name}";`}

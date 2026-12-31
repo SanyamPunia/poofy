@@ -85,7 +85,11 @@ pnpm check   # all of the above, this is the gate
   `components/docs/`, `components/playground/`, `components/site/` (header,
   footer, logo, effect marks, the mark swap, the sound toggle, providers and
   the page-wide confetti), `components/motion/` (the `Stagger` entrance and
-  scroll reveal, `StaggerItem as="li"` inside lists) and `components/ui/` (button, choice, slider, tooltip, copy
+  scroll reveal, `StaggerItem as="li"` inside lists, `Reveal`, which opens
+  and closes the hero tiles' and the effect grid's "Show more" like an accordion,
+  and `useHeight`, which tweens a frame to its content's height. Closing fades the content
+  out before the height shrinks, and opening grows the height before the
+  content fades in, so the clip never cuts visible content) and `components/ui/` (button, choice, slider, tooltip, copy
   button, code block, language icon). `lib/` holds no
   React: `effects.ts` is the effect registry, `triggers.ts` the trigger
   blurbs, `options.ts` the option docs, `snippet.ts` the code generator and
@@ -105,7 +109,7 @@ pnpm check   # all of the above, this is the gate
   line below. Stagger uses `delayChildren: stagger(...)`, because
   `staggerChildren` is deprecated.
 - **torph morphs text that changes in place**: tooltip labels, the trigger
-  name, counters, slider values and code. torph has no `"use client"`, so
+  name, counters, slider values, the "Show more" label and code. torph has no `"use client"`, so
   import it only from client components. Its root sets `vertical-align: top`,
   so inline uses add `align-baseline!`. Code morphs through the `syntax()`
   plugin in `lib/syntax-morph.ts`: it cuts the code into sugar-high tokens,
@@ -126,6 +130,12 @@ pnpm check   # all of the above, this is the gate
   holds the choice in localStorage (`poofy-site:cursor`, confetti by default)
   through `useSyncExternalStore`. The hero tiles and the floating
   `CursorPill` set it, and `PageFx` plays it on the effect's own trigger.
+  A one-color effect gets its hue as `color`, because its default
+  `currentColor` is plain ink on most of the page.
+- **The trigger lab's effects are one grid.** Folded, it shows the six and
+  the current pick. Opening fades the rest in at their registry places and
+  the pick glides to its slot (`layout="position"`), so nothing jumps
+  between two lists.
 - **The landing shows six effects first.** `FEATURED` and `MORE` in
   `lib/effects.ts` split the registry. The hero tiles, the effects grid and
   the trigger lab put the rest behind `ShowMore`. The cursor pill and the
@@ -134,6 +144,26 @@ pnpm check   # all of the above, this is the gate
 - **A demo pad tells the reader what to do with `cueOf(trigger)`** from
   `lib/triggers.ts` ("Press and hold here"), never by printing the trigger
   name.
+- **Each grid breaks where its content stops fitting.** The hero tiles
+  sit in three columns below `md`, where six do not fit one row. The facts
+  grid has four columns only from `xl`. `RefTable` stacks each row below
+  `sm` and stays a real table, so "Copy page" still reads it.
+  An effect card is one row below `sm`, the pad beside the text, and a
+  column from `sm`. Its pad carries `shadow-tile`, which is deeper in dark.
+- **Phones get a menu sheet.** Below `sm` the header shows the logo, the
+  sound toggle and a menu button. `MobileNav` opens a full-screen modal
+  `<dialog>` that slides in from the right, with the links and GitHub. The slide runs on the Web Animations
+  API, because WebKit does not animate a dialog through `@starting-style`.
+  The dialog uses `overflow-clip`, because WebKit scrolls a scrollable dialog
+  sideways while the panel starts off screen. `html:has(dialog:modal)` locks
+  the page scroll.
+- **The cursor pill hides near the footer**, so it never covers the
+  footer's links.
+- **The cursor pill's tooltips glide.** `useGlideTips`
+  (`components/landing/glide-tips.tsx`) shares one bubble across the pill's
+  icons. It glides and tweens its width between icons and slides the labels
+  in the direction of travel. The motion comes from penstroke (MIT), and
+  the file keeps its credit. Every other tooltip is the CSS `Tooltip`.
 - **Docs and playground on phones.** The docs sidebar becomes `DocsJump`, a
   sticky menu under the header that shares the sidebar's scroll tracking.
   Sections use `scroll-mt-32` below `lg` to clear it. The playground pad
@@ -160,6 +190,10 @@ pnpm check   # all of the above, this is the gate
   variables or `next/font`, so it copies the light theme hexes and loads
   a static font from `apps/site/assets/` (Shantell Sans 600, OFL). It shows
   the pointer mark and the name only.
+- **Code blocks share one line-number switch.** `LineNumbersToggle`
+  (`components/ui/line-numbers.tsx`) sits left of copy and stores the choice
+  in localStorage, so every block follows it. The gutter is `aria-hidden`, so
+  copy and "Copy page" get the code alone. Terminal blocks have no toggle.
 - **A snippet that builds on one shown before it passes `base`** to
   `CodeBlock`. `lib/line-diff.ts` finds the lines it adds, and the block
   highlights them. Derive the second snippet from the first in code, so the
@@ -169,6 +203,10 @@ pnpm check   # all of the above, this is the gate
   `InstallPill`, because torph repeats its text for screen readers. Buttons,
   navs, icons, `aria-hidden` and `data-fx-pad` elements are left out. New
   docs markup must still read as Markdown: check the copy after a change.
+- **Docs headings link to themselves.** `HeadingLink` covers each heading
+  that has an id. A click scrolls the window smoothly to the section, puts
+  the id in the URL with `replaceState` and copies the link. It is a button,
+  so "Copy page" skips it and keeps the heading text.
 - **A sliding nav fill moves only after reader input.** A reload restores
   the scroll after the first paint, and the fill must not slide to the
   restored section. `useReaderMoved` in `docs-nav.tsx` gates `layoutId`.
@@ -185,6 +223,8 @@ pnpm check   # all of the above, this is the gate
 | Fonts | Shantell Sans (`font-display`, informal axis at 45), Figtree (body), JetBrains Mono (`font-mono`), all through `next/font/google` |
 | Color tokens | `app/globals.css` `@theme`: `bg`, `surface`, `surface-hover`, `raised`, `stroke`, `stroke-strong`, `ink`, `ink-secondary`, `ink-muted`, `inverse`, `inverse-hover`, `on-inverse`, plus the mark hues and the `logo-*` language logo colors (from svgl.app, used by `components/ui/lang-icon.tsx`). Dark values come from `prefers-color-scheme`. No hex in components, except the playground's color swatches, which are effect option values |
 | Type scale | `text-hero`, `display`, `title`, `lead`, `body`, `small`, `tiny` |
+| Text wrap | `globals.css` base layer: `balance` on `h1` to `h3`, `pretty` on `p`. No per-element `text-balance` on headings or `text-pretty` on paragraphs |
+| Text contrast | Every `ink-*` token clears 4.5:1 on `bg` and `surface` in both themes |
 | Icons | Phosphor, `*Icon` exports, `/dist/ssr` in server components |
 | Focus | `.focus-ring` |
 | Page width | `PAGE_WIDTH` in `lib/constants.ts` |

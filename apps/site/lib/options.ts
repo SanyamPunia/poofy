@@ -24,7 +24,7 @@ const confetti = {
   duration: "Life of the first pixel, in ms.",
   stagger: "Extra ms of life for each later pixel.",
   fall: "How far a pixel drops at the end, in CSS px.",
-  jitter: "Random turn added to each pixel's angle, in radians.",
+  jitter: "Random turn added to each pixel’s angle, in radians.",
 } satisfies Record<keyof ConfettiOptions, string>;
 
 const ripple = {

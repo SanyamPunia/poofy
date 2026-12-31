@@ -1,15 +1,17 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useState } from "react";
 import { highlight } from "sugar-high";
 import { TextMorph } from "torph/react";
+import { useHeight } from "@/components/motion/use-height";
 import { Choice } from "@/components/ui/choice";
 import { addedLines } from "@/lib/line-diff";
 import { syntax } from "@/lib/syntax-morph";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 import { type Lang, LangIcon } from "./lang-icon";
+import { LineNumbersToggle, useLineNumbers } from "./line-numbers";
 
 export interface CodeFile {
   id: string;
@@ -35,20 +37,6 @@ const MORPH = [syntax()];
 // the code. torph's 400ms default felt slow for a tab switch.
 const MORPH_MS = 240;
 
-/** Tracks an element's height, so the frame can tween to it. */
-function useHeight<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [height, setHeight] = useState<number | "auto">("auto");
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setHeight(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, height] as const;
-}
-
 /** A highlighted snippet in a card with a header: its label or tabs, and copy. */
 export function CodeBlock({
   code,
@@ -66,6 +54,13 @@ export function CodeBlock({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  // Shell commands get no numbers: they are one line to paste.
+  const numberable = !(!files && label === "Terminal");
+  const numbered = useLineNumbers() && numberable;
+  const gutter = Array.from({ length: text.split("\n").length }, (_, i) => i + 1).join(
+    "\n",
+  );
+
   return (
     <div
       // Read by "Copy page". The morphing code repeats its text for screen
@@ -73,7 +68,9 @@ export function CodeBlock({
       data-code-lang={current?.label ?? label}
       data-code={text}
       className={cn(
-        "overflow-hidden rounded-2xl bg-raised ring-1 ring-stroke",
+        // min-w-0: the block does not clip, so without it a grid or flex
+        // parent would size it to its longest code line.
+        "min-w-0 rounded-2xl bg-raised ring-1 ring-stroke",
         className,
       )}
     >
@@ -99,18 +96,39 @@ export function CodeBlock({
             {label}
           </span>
         )}
-        <CopyButton text={text} label="Copy code" side="left" />
+        <div className="flex shrink-0 items-center gap-0.5">
+          {numberable && <LineNumbersToggle />}
+          <CopyButton text={text} label="Copy code" side="top-end" />
+        </div>
       </div>
       {/* The frame tweens its height. The code itself never sits in a layout
-          animation, because that scales the text. */}
+          animation, because that scales the text. The frame clips, not the
+          block, so the copy tooltip can show above the block. */}
       <motion.div
         animate={{ height }}
         initial={false}
         transition={{ type: "spring", bounce: 0, duration: MORPH_MS / 1000 }}
-        className="relative"
+        className="relative overflow-hidden rounded-b-2xl"
       >
         <div ref={inner}>
-          <pre className="relative isolate overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">
+          <pre className="relative isolate flex overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">
+            {/* The gutter tweens its width, so the code slides over rather
+                than jumping. aria-hidden keeps it out of "Copy page". */}
+            <AnimatePresence initial={false}>
+              {numbered && (
+                <motion.span
+                  key="gutter"
+                  aria-hidden="true"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: "auto", opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ type: "spring", bounce: 0, duration: MORPH_MS / 1000 }}
+                  className="shrink-0 select-none overflow-hidden text-right text-ink-muted tabular-nums"
+                >
+                  <span className="block w-max pr-4">{gutter}</span>
+                </motion.span>
+              )}
+            </AnimatePresence>
             {/* One bar per added line, behind the code. `lh` is the pre's line
                 height, so a bar matches its line at any font size. */}
             {[...(added ?? [])].map((line) => (

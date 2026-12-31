@@ -1,6 +1,7 @@
 "use client";
 
 import { CaretDownIcon } from "@phosphor-icons/react";
+import { TextMorph } from "torph/react";
 import { Button } from "@/components/ui/button";
 import { MORE } from "@/lib/effects";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,9 @@ export function ShowMore({
       onClick={onToggle}
       className={className}
     >
-      {open ? "Show less" : `Show ${MORE.length} more`}
+      <TextMorph as="span" className="align-baseline!">
+        {open ? "Show less" : `Show ${MORE.length} more`}
+      </TextMorph>
       <CaretDownIcon
         weight="bold"
         aria-hidden="true"

@@ -94,9 +94,11 @@ export function DocsNav({
                 aria-current={on ? "location" : undefined}
                 data-cuelume-select=""
                 onClick={() => setActive(item.id)}
+                // The hover fill stays on the chosen item, so a clicked item
+                // keeps its background while the sliding fill travels to it.
                 className={cn(
-                  "focus-ring relative rounded-full px-3 py-1.5 font-display text-small transition-all duration-150 active:scale-[0.98]",
-                  on ? "text-ink" : "text-ink-secondary hover:bg-surface hover:text-ink",
+                  "focus-ring relative rounded-full px-3 py-1.5 font-display text-small transition-all duration-150 hover:bg-surface active:scale-[0.98]",
+                  on ? "text-ink" : "text-ink-secondary hover:text-ink",
                 )}
               >
                 {on ? (
@@ -158,13 +160,16 @@ export function DocsJump({ groups }: { groups: readonly NavGroup[] }) {
         data-cuelume-select=""
         className="focus-ring flex h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-raised pr-3 pl-4 ring-1 ring-stroke transition-all duration-200 hover:ring-stroke-strong active:scale-[0.98] aria-expanded:ring-stroke-strong"
       >
-        <span className="flex min-w-0 items-center gap-2 font-display text-small">
+        {/* No ellipsis on the label: torph changes its width while it
+            morphs, and \`truncate\` showed "..." mid-morph. Every label fits
+            at 320px, and the row clips as a fallback. */}
+        <span className="flex min-w-0 items-center gap-2 overflow-hidden font-display text-small">
           <span className="text-ink-muted">On this page</span>
           <span
             aria-hidden="true"
             className="inline-block size-1 shrink-0 rounded-full bg-stroke-strong"
           />
-          <TextMorph as="span" className="align-baseline! truncate text-ink">
+          <TextMorph as="span" className="align-baseline! whitespace-nowrap text-ink">
             {label}
           </TextMorph>
         </span>
@@ -186,38 +191,43 @@ export function DocsJump({ groups }: { groups: readonly NavGroup[] }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-x-5 top-full mt-1 flex max-h-[min(70svh,28rem)] origin-top flex-col gap-4 overflow-y-auto rounded-3xl bg-raised p-3 shadow-soft ring-1 ring-stroke sm:inset-x-8"
+            className="absolute inset-x-5 top-full mt-1 origin-top overflow-hidden rounded-3xl bg-raised p-1.5 shadow-soft ring-1 ring-stroke sm:inset-x-8"
           >
-            {groups.map((g) => (
-              <div key={g.title} className="flex flex-col gap-0.5">
-                <p className="px-3 pb-1 font-display text-tiny font-medium text-ink-muted">
-                  {g.title}
-                </p>
-                {g.items.map((item) => {
-                  const on = item.id === active;
-                  return (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      aria-current={on ? "location" : undefined}
-                      data-cuelume-select=""
-                      onClick={() => {
-                        setActive(item.id);
-                        setOpen(false);
-                      }}
-                      className={cn(
-                        "focus-ring rounded-full px-3 py-2 font-display text-small transition-all duration-150 active:scale-[0.98]",
-                        on
-                          ? "bg-surface text-ink"
-                          : "text-ink-secondary hover:bg-surface hover:text-ink",
-                      )}
-                    >
-                      {item.label}
-                    </a>
-                  );
-                })}
-              </div>
-            ))}
+            {/* The list scrolls inside the frame's padding, so the scrollbar
+                stays clear of the rounded corners. overscroll-contain keeps a
+                scroll that reaches the end from moving the page. */}
+            <div className="scrollbar-thin flex max-h-[min(70svh,28rem)] flex-col gap-4 overflow-y-auto overscroll-contain p-1.5">
+              {groups.map((g) => (
+                <div key={g.title} className="flex flex-col gap-0.5">
+                  <p className="px-3 pb-1 font-display text-tiny font-medium text-ink-muted">
+                    {g.title}
+                  </p>
+                  {g.items.map((item) => {
+                    const on = item.id === active;
+                    return (
+                      <a
+                        key={item.id}
+                        href={`#${item.id}`}
+                        aria-current={on ? "location" : undefined}
+                        data-cuelume-select=""
+                        onClick={() => {
+                          setActive(item.id);
+                          setOpen(false);
+                        }}
+                        className={cn(
+                          "focus-ring rounded-full px-3 py-2 font-display text-small transition-all duration-150 active:scale-[0.98]",
+                          on
+                            ? "bg-surface text-ink"
+                            : "text-ink-secondary hover:bg-surface hover:text-ink",
+                        )}
+                      >
+                        {item.label}
+                      </a>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           </motion.nav>
         ) : null}
       </AnimatePresence>

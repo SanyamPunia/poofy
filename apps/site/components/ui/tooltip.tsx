@@ -4,15 +4,17 @@ import type { ReactNode } from "react";
 import { TextMorph } from "torph/react";
 import { cn } from "@/lib/utils";
 
-type Side = "top" | "bottom" | "left";
+type Side = "top" | "top-end" | "bottom";
 
 const SIDE: Record<Side, string> = {
   top: "bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 group-hover/tip:translate-y-0 group-has-focus-visible/tip:translate-y-0",
-  // Right-aligned to its control: it is used at the right edge of the header,
-  // where a centered label would run past the screen.
+  // The two below are right-aligned to their control. They are used at the
+  // right edge of a container, where a centered label would run past the
+  // screen on phones.
+  "top-end":
+    "bottom-full right-0 mb-2 translate-y-1 group-hover/tip:translate-y-0 group-has-focus-visible/tip:translate-y-0",
   bottom:
     "top-full right-0 mt-2 -translate-y-1 group-hover/tip:translate-y-0 group-has-focus-visible/tip:translate-y-0",
-  left: "top-1/2 right-full mr-2 translate-x-1 -translate-y-1/2 group-hover/tip:translate-x-0 group-has-focus-visible/tip:translate-x-0",
 };
 
 /**
@@ -29,7 +31,7 @@ export function Tooltip({
   label: string;
   children: ReactNode;
   className?: string;
-  /** "left" for controls at the top of a clipped container, "bottom" in the header. */
+  /** "top-end" for copy buttons at a right edge, "bottom" in the header. */
   side?: Side;
 }) {
   return (

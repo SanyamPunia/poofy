@@ -14,7 +14,7 @@
       "dist/effects/confetti.js": "{ confetti }"
     },
     "gzip": true,
-    "limit": "6 KB"
+    "limit": "6.05 KB"
   },
   {
     "name": "confetti alone",

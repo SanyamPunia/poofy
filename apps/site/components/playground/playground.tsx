@@ -364,7 +364,7 @@ function OptionControl({
           maxLength={12}
           placeholder="+1"
           onChange={(e) => onChange(e.target.value)}
-          className="focus-ring h-10 rounded-full bg-raised px-4 font-display text-small text-ink ring-1 ring-stroke transition-all duration-200 placeholder:text-small placeholder:text-ink-muted"
+          className="focus-ring h-10 rounded-full bg-raised px-4 font-display text-body text-ink ring-1 ring-stroke transition-all duration-200 placeholder:text-body placeholder:text-ink-muted sm:text-small sm:placeholder:text-small"
         />
       </div>
     );

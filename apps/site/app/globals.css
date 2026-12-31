@@ -61,6 +61,9 @@
 
   --shadow-soft: 0 1px 2px rgb(30 20 25 / 0.05), 0 6px 18px rgb(30 20 25 / 0.06);
   --shadow-pill: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  /* A tile that sits up off its card: a lit top edge and a drop shadow.
+     Theme-dependent, because a dark page needs a deeper shadow to read. */
+  --shadow-tile: var(--tile-shadow);
 }
 
 :root {
@@ -73,11 +76,14 @@
   --stroke-strong: #d9d4cb;
   --ink: #252324;
   --ink-secondary: #6b6662;
-  --ink-muted: #9c968f;
+  --ink-muted: #716c66;
   --inverse: #252324;
   --inverse-hover: #3a3738;
   --on-inverse: #fcfbf9;
   --dot: #e6e1d8;
+  --tile-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(30 20 25 / 0.04),
+    0 4px 12px -6px rgb(30 20 25 / 0.08);
   color-scheme: light;
 }
 
@@ -92,11 +98,14 @@
     --stroke-strong: #3e3b37;
     --ink: #f4f1ec;
     --ink-secondary: #b5afa7;
-    --ink-muted: #827c75;
+    --ink-muted: #948e86;
     --inverse: #f4f1ec;
     --inverse-hover: #ddd8d0;
     --on-inverse: #1a1918;
     --dot: #2a2826;
+    --tile-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.25),
+      0 4px 12px -6px rgb(0 0 0 / 0.35);
     color-scheme: dark;
   }
 }
@@ -104,9 +113,24 @@
 @layer base {
   html {
     background: var(--bg);
+    /* Every control has its own press state, so the gray tap flash on phones goes. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* A modal dialog does not stop the page behind it from scrolling. */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
   }
   body {
     @apply bg-bg font-sans text-body text-ink antialiased;
+  }
+  /* Keeps a lone word off the last line of headings and paragraphs. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
   ::selection {
     background: color-mix(in oklab, var(--color-amber) 45%, transparent);
@@ -122,6 +146,27 @@
   /* Shantell's informal axis: a little marker-pen wobble, not a full scrawl. */
   .font-display {
     font-variation-settings: "INFM" 45;
+  }
+  /* The copy shimmer. CopyButton adds the class and animates
+     background-position from 0% to 100%, which moves the band of mark hues
+     from the right edge to the left. Both ends of the gradient are the text's
+     own color, so nothing changes before or after the band. The fill is
+     clipped to the text, so code blocks show their base color, not syntax
+     colors, while it runs. */
+  .copy-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      currentColor 36%,
+      var(--color-pink) 41%,
+      var(--color-amber) 45%,
+      var(--color-mint) 49%,
+      var(--color-sky) 53%,
+      var(--color-lilac) 57%,
+      currentColor 62%
+    );
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
   /* The option slider. The filled part of the track is currentColor up to
      --fill, which the Slider component sets. */
@@ -206,6 +251,40 @@
       0 0 0 1.5px currentColor,
       0 0 0 5px color-mix(in oklab, currentColor 25%, transparent);
   }
+  /* The gliding tooltip (components/landing/glide-tips.tsx), from penstroke.
+     A fresh tooltip rises in. An open one glides to the next trigger and
+     tweens its width. */
+  .glide-anchor[data-glide] {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .glide-tip {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 4px;
+    transform-origin: bottom;
+    transition: 120ms ease-out;
+    transition-property: opacity, scale, translate;
+  }
+  [data-tooltip="open"] > .glide-tip {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-property: opacity, scale, translate;
+  }
+  [data-tooltip="open"][data-glide] > .glide-tip {
+    transition-duration: 250ms;
+    transition-property: opacity, scale, translate, width;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glide-anchor[data-glide] {
+      transition: none;
+    }
+    .glide-tip {
+      scale: 1;
+      translate: 0 0;
+    }
+  }
   /* The shared focus ring. Every focusable control carries it. */
   .focus-ring {
     @apply outline-none focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
@@ -233,4 +312,9 @@
     --sh-string: #74c2a1;
     --sh-keyword: #efb45c;
   }
+}
+
+/* A thin scrollbar for scroll areas inside rounded panels. */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
 }

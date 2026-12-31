@@ -8,10 +8,12 @@ type Look = "pill" | "chip" | "tab" | "icon";
 
 const LOOK: Record<Look, { base: string; on: string; off: string; fill: string }> = {
   // An effect or a tab: the chosen one sits on a raised pill.
+  // The hover fill sits in `base`, so a clicked pill keeps its background
+  // while the sliding fill travels to it, instead of going blank first.
   pill: {
-    base: "h-10 pr-4 pl-1.5 font-display font-medium",
+    base: "h-10 pr-4 pl-1.5 font-display font-medium hover:bg-surface-hover",
     on: "text-ink",
-    off: "text-ink-secondary hover:bg-surface-hover hover:text-ink",
+    off: "text-ink-secondary hover:text-ink",
     fill: "bg-raised shadow-soft ring-1 ring-stroke",
   },
   // A tab in a code block header.

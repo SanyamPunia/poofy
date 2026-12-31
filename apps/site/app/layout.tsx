@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, JetBrains_Mono, Shantell_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/site/footer";
@@ -23,6 +23,15 @@ export const metadata: Metadata = {
   title: { default: `${NAME}: ${TAGLINE}`, template: `%s - ${NAME}` },
   description:
     "Ten tiny canvas effects for clicks, drags, holds and scrolls. Pick the effect, pick the trigger. Plain JavaScript or React.",
+};
+
+// Browser chrome and the phone status bar match the page. The viewport export
+// cannot read CSS variables, so these copy the --bg hexes in globals.css.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#161514" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
