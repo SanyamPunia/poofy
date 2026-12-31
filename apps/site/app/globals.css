@@ -108,6 +108,15 @@
   body {
     @apply bg-bg font-sans text-body text-ink antialiased;
   }
+  /* Keeps a lone word off the last line of headings and paragraphs. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
     background: color-mix(in oklab, var(--color-amber) 45%, transparent);
   }
