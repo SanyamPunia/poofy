@@ -202,8 +202,33 @@ const MARKS: Record<EffectName, ReactNode> = {
 };
 
 /** The mark for one effect. */
+/**
+ * How far to move each mark so the middle of its drawn bounds sits at the
+ * middle of the 64 unit box. Each drawing keeps the pointer tip near (28, 28)
+ * and puts the effect around it, so without this the marks sit off center
+ * by up to 4 units, and by a different amount each. Measured with `getBBox()`
+ * in the browser. Measure again after a drawing changes.
+ */
+const CENTER: Record<EffectName, readonly [number, number]> = {
+  confetti: [3.3, 5.7],
+  ripple: [4.0, 4.5],
+  sparkle: [5.5, 4.0],
+  pop: [1.0, 5.3],
+  trail: [2.0, -4.0],
+  charge: [4.0, 1.5],
+  poof: [5.6, 2.6],
+  burst: [4.0, 1.5],
+  hearts: [4.8, 3.1],
+  bubbles: [6.0, 5.5],
+};
+
 export function Mark({ name, className }: { name: EffectName; className?: string }) {
-  return <Svg className={className}>{MARKS[name]}</Svg>;
+  const [dx, dy] = CENTER[name];
+  return (
+    <Svg className={className}>
+      <g transform={`translate(${dx} ${dy})`}>{MARKS[name]}</g>
+    </Svg>
+  );
 }
 
 /** The logo: a pointer with a three-line click burst at the tip. */
