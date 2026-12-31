@@ -61,7 +61,7 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-stroke border-t bg-surface/40">
+    <footer id="site-footer" className="mt-24 border-stroke border-t bg-surface/40">
       <div className={cn(PAGE_WIDTH, "flex flex-col gap-12 py-14")}>
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div className="flex max-w-xs flex-col items-start gap-4">

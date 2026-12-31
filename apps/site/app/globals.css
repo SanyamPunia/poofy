@@ -147,6 +147,27 @@
   .font-display {
     font-variation-settings: "INFM" 45;
   }
+  /* The copy shimmer. CopyButton adds the class and animates
+     background-position from 0% to 100%, which moves the band of mark hues
+     from the right edge to the left. Both ends of the gradient are the text's
+     own color, so nothing changes before or after the band. The fill is
+     clipped to the text, so code blocks show their base color, not syntax
+     colors, while it runs. */
+  .copy-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      currentColor 36%,
+      var(--color-pink) 41%,
+      var(--color-amber) 45%,
+      var(--color-mint) 49%,
+      var(--color-sky) 53%,
+      var(--color-lilac) 57%,
+      currentColor 62%
+    );
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
   /* The option slider. The filled part of the track is currentColor up to
      --fill, which the Slider component sets. */
   .range {
@@ -291,4 +312,9 @@
     --sh-string: #74c2a1;
     --sh-keyword: #efb45c;
   }
+}
+
+/* A thin scrollbar for scroll areas inside rounded panels. */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
 }
