@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { HeadingLink } from "./heading-link";
 
 export function DocSection({
   id,
@@ -12,7 +13,11 @@ export function DocSection({
 }) {
   return (
     <section id={id} className="flex scroll-mt-32 lg:scroll-mt-24 flex-col gap-4">
-      <h2 className="font-display text-title font-semibold text-ink">{title}</h2>
+      {/* pr-9 leaves room for the link icon at the end of the title. */}
+      <h2 className="relative w-fit pr-9 font-display text-title font-semibold text-ink">
+        {title}
+        <HeadingLink id={id} label={title} />
+      </h2>
       {children}
     </section>
   );
@@ -22,9 +27,15 @@ export function SubHead({ id, children }: { id?: string; children: ReactNode }) 
   return (
     <h3
       id={id}
-      className="mt-4 scroll-mt-32 lg:scroll-mt-24 font-display text-lead font-semibold text-ink"
+      className={cn(
+        "relative mt-4 w-fit scroll-mt-32 lg:scroll-mt-24 font-display text-lead font-semibold text-ink",
+        id && "pr-9",
+      )}
     >
       {children}
+      {id ? (
+        <HeadingLink id={id} label={typeof children === "string" ? children : id} />
+      ) : null}
     </h3>
   );
 }
