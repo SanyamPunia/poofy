@@ -221,6 +221,40 @@
       0 0 0 1.5px currentColor,
       0 0 0 5px color-mix(in oklab, currentColor 25%, transparent);
   }
+  /* The gliding tooltip (components/landing/glide-tips.tsx), from penstroke.
+     A fresh tooltip rises in. An open one glides to the next trigger and
+     tweens its width. */
+  .glide-anchor[data-glide] {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .glide-tip {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 4px;
+    transform-origin: bottom;
+    transition: 120ms ease-out;
+    transition-property: opacity, scale, translate;
+  }
+  [data-tooltip="open"] > .glide-tip {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-property: opacity, scale, translate;
+  }
+  [data-tooltip="open"][data-glide] > .glide-tip {
+    transition-duration: 250ms;
+    transition-property: opacity, scale, translate, width;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glide-anchor[data-glide] {
+      transition: none;
+    }
+    .glide-tip {
+      scale: 1;
+      translate: 0 0;
+    }
+  }
   /* The shared focus ring. Every focusable control carries it. */
   .focus-ring {
     @apply outline-none focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
