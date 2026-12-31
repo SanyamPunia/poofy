@@ -104,6 +104,12 @@
 @layer base {
   html {
     background: var(--bg);
+    /* Every control has its own press state, so the gray tap flash on phones goes. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* A modal dialog does not stop the page behind it from scrolling. */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
   }
   body {
     @apply bg-bg font-sans text-body text-ink antialiased;
