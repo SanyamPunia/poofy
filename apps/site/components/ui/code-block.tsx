@@ -72,10 +72,7 @@ export function CodeBlock({
       // readers, so its textContent is not the source.
       data-code-lang={current?.label ?? label}
       data-code={text}
-      className={cn(
-        "@container overflow-hidden rounded-2xl bg-raised ring-1 ring-stroke",
-        className,
-      )}
+      className={cn("@container rounded-2xl bg-raised ring-1 ring-stroke", className)}
     >
       <div className="flex h-11 items-center justify-between gap-1 border-stroke border-b pr-1.5 pl-2 @min-[17rem]:gap-3">
         {files ? (
@@ -100,15 +97,16 @@ export function CodeBlock({
             {label}
           </span>
         )}
-        <CopyButton text={text} label="Copy code" side="left" />
+        <CopyButton text={text} label="Copy code" side="top-end" />
       </div>
       {/* The frame tweens its height. The code itself never sits in a layout
-          animation, because that scales the text. */}
+          animation, because that scales the text. The frame clips, not the
+          card, so the copy tooltip can show above the card. */}
       <motion.div
         animate={{ height }}
         initial={false}
         transition={{ type: "spring", bounce: 0, duration: MORPH_MS / 1000 }}
-        className="relative"
+        className="relative overflow-hidden rounded-b-2xl"
       >
         <div ref={inner}>
           <pre className="relative isolate overflow-x-auto whitespace-pre p-4 font-mono text-small leading-relaxed">

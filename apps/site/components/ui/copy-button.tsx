@@ -18,7 +18,7 @@ export function CopyButton({
   label?: string;
   /** Goes on the tooltip wrapper, the outermost element, so it can position the control. */
   className?: string;
-  side?: "top" | "bottom" | "left";
+  side?: "top" | "top-end" | "bottom";
 }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

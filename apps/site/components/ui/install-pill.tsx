@@ -13,7 +13,7 @@ export function InstallPill() {
         <span className="select-none text-ink-muted">$ </span>
         {INSTALL}
       </code>
-      <CopyButton text={INSTALL} label="Copy install command" side="left" />
+      <CopyButton text={INSTALL} label="Copy install command" side="top-end" />
     </div>
   );
 }
