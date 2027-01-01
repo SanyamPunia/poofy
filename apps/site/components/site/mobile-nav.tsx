@@ -43,16 +43,25 @@ export function MobileNav({
     // plain focus() would scroll the dialog sideways to show it.
     panel.current?.focus({ preventScroll: true });
     const ms = duration();
-    panel.current?.animate(
+    const slide = panel.current?.animate(
       { transform: ["translateX(100%)", "translateX(0)"] },
       { duration: ms, easing: EASE },
     );
+    // Once the sheet covers the screen, hide the page under it. iOS Safari
+    // does not paint fixed or top-layer boxes under its bottom toolbar, so
+    // the page showed there below the sheet. See globals.css.
+    const cover = () => {
+      if (d.open && !closing.current) document.documentElement.dataset.menuOpen = "";
+    };
+    if (slide) slide.finished.then(cover, cover);
+    else cover();
   };
 
   const close = () => {
     const d = dialog.current;
     if (!d?.open || closing.current) return;
     closing.current = true;
+    delete document.documentElement.dataset.menuOpen;
     const ms = duration();
     const slide = panel.current?.animate(
       { transform: ["translateX(0)", "translateX(100%)"] },
@@ -73,6 +82,13 @@ export function MobileNav({
   useEffect(() => {
     close();
   }, [pathname]);
+
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.menuOpen;
+    },
+    [],
+  );
 
   return (
     <>
