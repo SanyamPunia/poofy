@@ -270,7 +270,7 @@ pnpm check   # all of the above, this is the gate
 | Parameter | `apps/site` |
 |---|---|
 | Framework | Next.js 16 App Router, Turbopack. Tailwind 4 through `@tailwindcss/turbopack`, not PostCSS |
-| Fonts | Shantell Sans (`font-display`, informal axis at 45), Figtree (body), JetBrains Mono (`font-mono`), all through `next/font/google` |
+| Fonts | Shantell Sans (`font-display`, informal axis at 45), Figtree (body), JetBrains Mono (`font-mono`). `app/fonts.ts` loads cut files from `assets/fonts/` with `next/font/local`: a preloaded core file and an extended file behind `unicode-range` per font. `assets/fonts/README.md` has the cut. The fallbacks in `globals.css` keep the metrics `next/font/google` made for the full fonts |
 | Color tokens | `app/globals.css` `@theme`: `bg`, `surface`, `surface-hover`, `raised`, `stroke`, `stroke-strong`, `ink`, `ink-secondary`, `ink-muted`, `inverse`, `inverse-hover`, `on-inverse`, plus the mark hues and the `logo-*` language logo colors (from svgl.app, used by `components/ui/lang-icon.tsx`). Dark values come from `prefers-color-scheme`. No hex in components, except the playground's color swatches, which are effect option values |
 | Type scale | `text-hero`, `display`, `title`, `lead`, `body`, `small`, `tiny` |
 | Text wrap | `globals.css` base layer: `balance` on `h1` to `h3`, `pretty` on `p`. No per-element `text-balance` on headings or `text-pretty` on paragraphs |
