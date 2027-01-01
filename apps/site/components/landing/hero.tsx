@@ -38,12 +38,18 @@ export function Hero() {
             Little sparks for
             <br />
             every{" "}
-            {/* The period sits inside the flex row. Outside it, Safari could
-                break the line between the word and the period, so the period
-                jumped to a new line on some words and moved the page. */}
+            {/* The slot's width comes from its longest word, set in a pseudo
+                element so it stays out of the text. The morph sits on top of
+                the slot, so its width never reflows the line, and the line
+                breaks by screen width only. Safari sized the morph wider than
+                its text, so the line wrapped and moved the page on each word. */}
             <span className="inline-flex items-baseline">
               <LogoMark className="mr-1 inline-block size-[0.9em] -rotate-12 translate-y-[0.12em]" />
-              <HeroWord />.
+              <span className="relative before:invisible before:content-['scroll.']">
+                <span className="absolute inset-y-0 left-0 whitespace-nowrap">
+                  <HeroWord />.
+                </span>
+              </span>
             </span>
           </h1>
         </StaggerItem>
