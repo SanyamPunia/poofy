@@ -81,6 +81,34 @@ test("move streams while the pointer moves, then ends when it rests", async ({
   expect((await record(page, id)).create).toBeGreaterThan(30);
 });
 
+test("follow stays live through a pause and ends when the pointer leaves", async ({
+  page,
+}) => {
+  const id = await bind(page, "chain", { on: "follow", target: ZONE });
+  const box = await page.locator(ZONE).boundingBox();
+  if (!box) throw new Error("no box");
+  await page.mouse.move(box.x + 10, box.y + 100);
+  await page.mouse.move(box.x + 160, box.y + 100, { steps: 10 });
+  // Five times the move trigger's idle timeout.
+  await page.waitForTimeout(750);
+  await page.mouse.move(box.x + 260, box.y + 120, { steps: 10 });
+  let r = await record(page, id);
+  expect(r.create).toBe(1);
+  expect(r.end).toBe(0);
+  expect(r.update).toBeGreaterThan(20);
+  await page.mouse.move(box.x + box.width + 40, box.y + 120, { steps: 4 });
+  r = await record(page, id);
+  expect(r.end).toBe(1);
+});
+
+test("a burst on follow is ignored", async ({ page }) => {
+  const id = await bind(page, "dot", { on: "follow", target: ZONE });
+  const c = await center(page, ZONE);
+  await page.mouse.move(c.x, c.y);
+  await page.mouse.move(c.x + 60, c.y, { steps: 6 });
+  expect((await record(page, id)).create).toBe(0);
+});
+
 test("drag streams from the press past the threshold until release", async ({ page }) => {
   const id = await bind(page, "trail", { on: "drag", target: ZONE });
   const box = await page.locator(ZONE).boundingBox();

@@ -4,7 +4,7 @@
     "path": "dist/index.js",
     "import": "{ poofy }",
     "gzip": true,
-    "limit": "5.2 KB"
+    "limit": "5.40 KB"
   },
   {
     "name": "core + confetti",
@@ -14,7 +14,7 @@
       "dist/effects/confetti.js": "{ confetti }"
     },
     "gzip": true,
-    "limit": "6.05 KB"
+    "limit": "6.26 KB"
   },
   {
     "name": "confetti alone",
@@ -31,7 +31,7 @@
       "dist/effects/ripple.js": "{ ripple }"
     },
     "gzip": true,
-    "limit": "5.75 KB"
+    "limit": "5.94 KB"
   },
   {
     "name": "ripple alone",
@@ -48,7 +48,7 @@
       "dist/effects/sparkle.js": "{ sparkle }"
     },
     "gzip": true,
-    "limit": "5.95 KB"
+    "limit": "6.17 KB"
   },
   {
     "name": "sparkle alone",
@@ -65,7 +65,7 @@
       "dist/effects/pop.js": "{ pop }"
     },
     "gzip": true,
-    "limit": "5.8 KB"
+    "limit": "6.02 KB"
   },
   {
     "name": "pop alone",
@@ -82,7 +82,7 @@
       "dist/effects/trail.js": "{ trail }"
     },
     "gzip": true,
-    "limit": "5.75 KB"
+    "limit": "5.96 KB"
   },
   {
     "name": "trail alone",
@@ -99,7 +99,7 @@
       "dist/effects/charge.js": "{ charge }"
     },
     "gzip": true,
-    "limit": "5.95 KB"
+    "limit": "6.14 KB"
   },
   {
     "name": "charge alone",
@@ -116,7 +116,7 @@
       "dist/effects/poof.js": "{ poof }"
     },
     "gzip": true,
-    "limit": "5.85 KB"
+    "limit": "6.03 KB"
   },
   {
     "name": "poof alone",
@@ -133,7 +133,7 @@
       "dist/effects/burst.js": "{ burst }"
     },
     "gzip": true,
-    "limit": "5.75 KB"
+    "limit": "5.94 KB"
   },
   {
     "name": "burst alone",
@@ -150,7 +150,7 @@
       "dist/effects/hearts.js": "{ hearts }"
     },
     "gzip": true,
-    "limit": "5.95 KB"
+    "limit": "6.18 KB"
   },
   {
     "name": "hearts alone",
@@ -167,12 +167,216 @@
       "dist/effects/bubbles.js": "{ bubbles }"
     },
     "gzip": true,
-    "limit": "5.8 KB"
+    "limit": "6 KB"
   },
   {
     "name": "bubbles alone",
     "path": "dist/effects/bubbles.js",
     "import": "{ bubbles }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + chain",
+    "path": ["dist/index.js", "dist/effects/followers/chain.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/followers/chain.js": "{ chain }"
+    },
+    "gzip": true,
+    "limit": "6.04 KB"
+  },
+  {
+    "name": "chain alone",
+    "path": "dist/effects/followers/chain.js",
+    "import": "{ chain }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + swarm",
+    "path": ["dist/index.js", "dist/effects/followers/swarm.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/followers/swarm.js": "{ swarm }"
+    },
+    "gzip": true,
+    "limit": "6.22 KB"
+  },
+  {
+    "name": "swarm alone",
+    "path": "dist/effects/followers/swarm.js",
+    "import": "{ swarm }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + comet",
+    "path": ["dist/index.js", "dist/effects/comet.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/comet.js": "{ comet }"
+    },
+    "gzip": true,
+    "limit": "6.12 KB"
+  },
+  {
+    "name": "comet alone",
+    "path": "dist/effects/comet.js",
+    "import": "{ comet }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + ink",
+    "path": ["dist/index.js", "dist/effects/ink.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/ink.js": "{ ink }"
+    },
+    "gzip": true,
+    "limit": "6.03 KB"
+  },
+  {
+    "name": "ink alone",
+    "path": "dist/effects/ink.js",
+    "import": "{ ink }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + stardust",
+    "path": ["dist/index.js", "dist/effects/stardust.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/stardust.js": "{ stardust }"
+    },
+    "gzip": true,
+    "limit": "6.10 KB"
+  },
+  {
+    "name": "stardust alone",
+    "path": "dist/effects/stardust.js",
+    "import": "{ stardust }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + rope",
+    "path": ["dist/index.js", "dist/effects/followers/rope.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/followers/rope.js": "{ rope }"
+    },
+    "gzip": true,
+    "limit": "6.24 KB"
+  },
+  {
+    "name": "rope alone",
+    "path": "dist/effects/followers/rope.js",
+    "import": "{ rope }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + heartdust",
+    "path": ["dist/index.js", "dist/effects/heartdust.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/heartdust.js": "{ heartdust }"
+    },
+    "gzip": true,
+    "limit": "6.11 KB"
+  },
+  {
+    "name": "heartdust alone",
+    "path": "dist/effects/heartdust.js",
+    "import": "{ heartdust }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + sprinkles",
+    "path": ["dist/index.js", "dist/effects/sprinkles.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/sprinkles.js": "{ sprinkles }"
+    },
+    "gzip": true,
+    "limit": "6.20 KB"
+  },
+  {
+    "name": "sprinkles alone",
+    "path": "dist/effects/sprinkles.js",
+    "import": "{ sprinkles }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + echo",
+    "path": ["dist/index.js", "dist/effects/echo.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/echo.js": "{ echo }"
+    },
+    "gzip": true,
+    "limit": "6.03 KB"
+  },
+  {
+    "name": "echo alone",
+    "path": "dist/effects/echo.js",
+    "import": "{ echo }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + wake",
+    "path": ["dist/index.js", "dist/effects/wake.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/wake.js": "{ wake }"
+    },
+    "gzip": true,
+    "limit": "5.91 KB"
+  },
+  {
+    "name": "wake alone",
+    "path": "dist/effects/wake.js",
+    "import": "{ wake }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + prism",
+    "path": ["dist/index.js", "dist/effects/prism.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/prism.js": "{ prism }"
+    },
+    "gzip": true,
+    "limit": "5.98 KB"
+  },
+  {
+    "name": "prism alone",
+    "path": "dist/effects/prism.js",
+    "import": "{ prism }",
+    "gzip": true,
+    "limit": "1 KB"
+  },
+  {
+    "name": "core + tail",
+    "path": ["dist/index.js", "dist/effects/followers/tail.js"],
+    "import": {
+      "dist/index.js": "{ poofy }",
+      "dist/effects/followers/tail.js": "{ tail }"
+    },
+    "gzip": true,
+    "limit": "6.27 KB"
+  },
+  {
+    "name": "tail alone",
+    "path": "dist/effects/followers/tail.js",
+    "import": "{ tail }",
     "gzip": true,
     "limit": "1 KB"
   }

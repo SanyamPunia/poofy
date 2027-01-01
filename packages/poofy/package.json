@@ -52,6 +52,54 @@
     "./bubbles": {
       "types": "./dist/effects/bubbles.d.ts",
       "default": "./dist/effects/bubbles.js"
+    },
+    "./comet": {
+      "types": "./dist/effects/comet.d.ts",
+      "default": "./dist/effects/comet.js"
+    },
+    "./ink": {
+      "types": "./dist/effects/ink.d.ts",
+      "default": "./dist/effects/ink.js"
+    },
+    "./stardust": {
+      "types": "./dist/effects/stardust.d.ts",
+      "default": "./dist/effects/stardust.js"
+    },
+    "./heartdust": {
+      "types": "./dist/effects/heartdust.d.ts",
+      "default": "./dist/effects/heartdust.js"
+    },
+    "./sprinkles": {
+      "types": "./dist/effects/sprinkles.d.ts",
+      "default": "./dist/effects/sprinkles.js"
+    },
+    "./echo": {
+      "types": "./dist/effects/echo.d.ts",
+      "default": "./dist/effects/echo.js"
+    },
+    "./wake": {
+      "types": "./dist/effects/wake.d.ts",
+      "default": "./dist/effects/wake.js"
+    },
+    "./prism": {
+      "types": "./dist/effects/prism.d.ts",
+      "default": "./dist/effects/prism.js"
+    },
+    "./followers/chain": {
+      "types": "./dist/effects/followers/chain.d.ts",
+      "default": "./dist/effects/followers/chain.js"
+    },
+    "./followers/swarm": {
+      "types": "./dist/effects/followers/swarm.d.ts",
+      "default": "./dist/effects/followers/swarm.js"
+    },
+    "./followers/rope": {
+      "types": "./dist/effects/followers/rope.d.ts",
+      "default": "./dist/effects/followers/rope.js"
+    },
+    "./followers/tail": {
+      "types": "./dist/effects/followers/tail.d.ts",
+      "default": "./dist/effects/followers/tail.js"
     }
   },
   "scripts": {

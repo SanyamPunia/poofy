@@ -4,13 +4,25 @@ import type { Effect, Env, Instance, Rect, TriggerPoint } from "../src/core/type
 import { bubbles } from "../src/effects/bubbles";
 import { burst } from "../src/effects/burst";
 import { charge } from "../src/effects/charge";
+import { comet } from "../src/effects/comet";
 import { confetti } from "../src/effects/confetti";
+import { echo } from "../src/effects/echo";
+import { chain } from "../src/effects/followers/chain";
+import { rope } from "../src/effects/followers/rope";
+import { swarm } from "../src/effects/followers/swarm";
+import { tail } from "../src/effects/followers/tail";
+import { heartdust } from "../src/effects/heartdust";
 import { hearts } from "../src/effects/hearts";
+import { ink } from "../src/effects/ink";
 import { poof } from "../src/effects/poof";
 import { pop } from "../src/effects/pop";
+import { prism } from "../src/effects/prism";
 import { ripple } from "../src/effects/ripple";
 import { sparkle } from "../src/effects/sparkle";
+import { sprinkles } from "../src/effects/sprinkles";
+import { stardust } from "../src/effects/stardust";
 import { trail } from "../src/effects/trail";
+import { wake } from "../src/effects/wake";
 
 const W = 400;
 const ORIGIN = { x: 200, y: 200 };
@@ -43,7 +55,7 @@ const at = (x: number, y: number, extra: Partial<TriggerPoint> = {}): TriggerPoi
 });
 
 /** Drives an instance the way its trigger would. Streams get a path, then an end. */
-function drive(kind: "burst" | "stream", instance: Instance, frame: number): void {
+function drive(kind: Effect<unknown>["kind"], instance: Instance, frame: number): void {
   if (kind === "burst") return;
   if (frame < 30) {
     instance.update?.(
@@ -110,6 +122,18 @@ const ALL = [
   burst,
   hearts,
   bubbles,
+  comet,
+  ink,
+  stardust,
+  heartdust,
+  sprinkles,
+  echo,
+  wake,
+  prism,
+  chain,
+  swarm,
+  rope,
+  tail,
 ] as Effect<unknown>[];
 
 describe.each(ALL.map((e) => [e.name, e] as const))(
@@ -161,6 +185,13 @@ const count = (data: Uint8ClampedArray) => {
   return n;
 };
 
+test("comet: the head stays in bounds when it is wider than its glow", () => {
+  // After the end the tail thins faster than the head shrinks, so the
+  // newest tail point no longer covers a head with little glow.
+  expect(run(comet, 1, { width: 30, glow: 0 }).outside).toEqual([]);
+  expect(run(comet, 1, { width: 30, glow: 12 }).outside).toEqual([]);
+});
+
 test("confetti and sparkle stay in bounds when minDistance passes maxDistance", () => {
   expect(run(confetti, 1, { minDistance: 54, maxDistance: 10 }).outside).toEqual([]);
   expect(run(sparkle, 1, { minDistance: 54, maxDistance: 10 }).outside).toEqual([]);
@@ -197,6 +228,111 @@ test("trail: fades out after the gesture ends", () => {
   let frames = 0;
   while (instance.step(FRAME) && frames < 100) frames++;
   expect(frames * FRAME).toBeLessThanOrEqual(trail.defaults.life);
+});
+
+test("comet: the head goes out after the gesture ends", () => {
+  const instance = comet.create(at(10, 10), comet.defaults, env());
+  instance.update?.(at(50, 10));
+  instance.end?.(at(50, 10));
+  let frames = 0;
+  while (instance.step(FRAME) && frames < 100) frames++;
+  expect(frames * FRAME).toBeLessThanOrEqual(comet.defaults.life + FRAME);
+});
+
+test("ink: a fast stroke lays down thinner ink than a slow one", () => {
+  // The same 200 px line, drawn in 40 frames and in 4.
+  const paint = (steps: number) => {
+    const g = surface();
+    // A long life, so the slow stroke does not dry while it is drawn.
+    const instance = ink.create(at(100, 200), { ...ink.defaults, life: 1e6 }, env());
+    for (let i = 1; i <= steps; i++) {
+      instance.update?.(at(100 + (200 * i) / steps, 200));
+      instance.step(FRAME);
+    }
+    instance.draw(g);
+    return count(g.getImageData(0, 0, W, W).data);
+  };
+  expect(paint(4)).toBeLessThan(paint(40) * 0.8);
+});
+
+test("stardust: stars fall evenly along the path, however fast the move", () => {
+  const shed = (steps: number) => {
+    const instance = stardust.create(at(100, 200), stardust.defaults, env());
+    for (let i = 1; i <= steps; i++) instance.update?.(at(100 + (120 * i) / steps, 200));
+    const g = surface();
+    instance.step(1);
+    instance.draw(g);
+    return instance.bounds().width;
+  };
+  // One 120 px jump spreads stars as wide as twenty small moves.
+  expect(shed(1)).toBeGreaterThan(shed(20) * 0.8);
+});
+
+test("rope: a fast pointer never stretches the string past its length", () => {
+  const o = rope.defaults;
+  const instance = rope.create(at(200, 200), o, env());
+  const reach = o.links * o.link + o.bead + o.width + 2;
+  for (let i = 0; i < 120; i++) {
+    // 60 px a frame, back and forth: far faster than the solver passes follow.
+    instance.update?.(at(200 + Math.sin(i * 0.6) * 150, 200 + Math.cos(i * 0.9) * 100));
+    instance.step(FRAME);
+    instance.draw(surface());
+    const b = instance.bounds();
+    expect(Math.max(b.width, b.height)).toBeLessThanOrEqual(reach * 2);
+    expect(Math.hypot(b.width, b.height)).toBeLessThanOrEqual(reach * 1.5);
+  }
+});
+
+// Spring followers lag, then catch up. Rope hangs from the pointer instead.
+describe.each([chain, swarm, tail].map((e) => [e.name, e] as const))(
+  "%s: spring follower",
+  (_, effect) => {
+    test("trails behind the pointer, then catches up", () => {
+      const instance = (effect as Effect<unknown>).create(
+        at(100, 100),
+        effect.defaults,
+        env(),
+      );
+      instance.update?.(at(300, 100));
+      instance.step(FRAME);
+      instance.draw(surface());
+      const early = instance.bounds();
+      // A frame after the jump, every body is still near the start.
+      expect(early.x).toBeLessThan(150);
+      for (let i = 0; i < 240; i++) instance.step(FRAME);
+      instance.draw(surface());
+      const late = instance.bounds();
+      expect(late.x).toBeGreaterThan(250);
+    });
+  },
+);
+
+test("rope: at rest it hangs straight down from the pointer", () => {
+  const o = rope.defaults;
+  const instance = rope.create(at(200, 100), o, env());
+  instance.update?.(at(260, 100));
+  for (let i = 0; i < 400; i++) instance.step(FRAME);
+  instance.draw(surface());
+  const b = instance.bounds();
+  // Narrow and about one string long, below the pointer.
+  expect(b.width).toBeLessThan(o.bead * 2 + o.width * 2 + 6);
+  expect(b.y).toBeGreaterThan(95);
+  expect(b.y + b.height).toBeGreaterThan(100 + o.links * o.link * 0.9);
+});
+
+test("tail: a fast pointer never stretches it past its joints", () => {
+  const o = tail.defaults;
+  const instance = tail.create(at(200, 200), o, env());
+  for (let i = 0; i < 120; i++) {
+    instance.update?.(at(200 + Math.sin(i * 0.6) * 150, 200 + Math.cos(i * 0.9) * 100));
+    instance.step(FRAME);
+    instance.draw(surface());
+    const b = instance.bounds();
+    // Joints times the longest link, plus the width, in either direction.
+    expect(Math.hypot(b.width, b.height)).toBeLessThanOrEqual(
+      (o.joints - 1) * 7 * 1.2 + o.width * 2,
+    );
+  }
 });
 
 test("charge: a longer hold throws a bigger release", () => {
@@ -254,3 +390,36 @@ test("ripple with many rings never draws a negative radius", () => {
   // arc() throws IndexSizeError on a negative radius.
   for (let i = 0; i < 120 && instance.step(16); i++) instance.draw(g);
 });
+
+describe.each([chain, swarm, rope, tail].map((e) => [e.name, e] as const))(
+  "%s: follower",
+  (_, effect) => {
+    test("stays alive through a pause and fades only after end", () => {
+      const instance = (effect as Effect<unknown>).create(
+        at(100, 100),
+        effect.defaults,
+        env(),
+      );
+      for (let i = 0; i < 300; i++) expect(instance.step(FRAME)).toBe(true);
+      instance.end?.(at(100, 100));
+      let frames = 0;
+      while (instance.step(FRAME) && frames < 100) frames++;
+      expect(frames).toBeGreaterThan(3);
+      expect(frames).toBeLessThan(30);
+    });
+
+    test("a long frame does not throw the bodies far off", () => {
+      const instance = (effect as Effect<unknown>).create(
+        at(200, 200),
+        effect.defaults,
+        env(),
+      );
+      instance.update?.(at(260, 200));
+      instance.step(5000);
+      instance.draw(surface());
+      const b = instance.bounds();
+      expect(b.x).toBeGreaterThan(100);
+      expect(b.x + b.width).toBeLessThan(360);
+    });
+  },
+);
