@@ -304,7 +304,10 @@ export default function DocsPage() {
             return (
               <div key={entry.name} className="flex flex-col gap-3">
                 <SubHead id={`effect-${entry.name}`}>
-                  <span className="inline-flex items-center gap-2">
+                  {/* A block flex row, so the h3 is as tall as the mark and the
+                      link icon centers on the row. Inline-flex sat on the
+                      baseline and added space below it. */}
+                  <span className="flex items-center gap-2">
                     <Mark name={entry.name} className="size-8" />
                     {entry.name}
                   </span>
