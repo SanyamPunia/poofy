@@ -61,12 +61,14 @@ export function getRuntime(): Runtime {
  * top-layer check queries the whole document and a gesture can play many
  * times per event, so it runs once per frame id. Every copy of the library
  * requests a new id each frame, so this holds whichever copy runs the loop.
+ * An idle loop has no id, so every idle play checks: a modal can open
+ * between two plays that are far apart.
  */
 export function prepare(rt: Runtime): void {
   ensureCanvas(rt.stage);
   allocate(rt.stage);
   const s = rt.stage;
-  if (s.checked !== rt.frame) {
+  if (rt.frame === null || s.checked !== rt.frame) {
     s.checked = rt.frame;
     raise(s);
   }
