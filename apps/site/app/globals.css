@@ -73,7 +73,10 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   /* Named type scale. Components use these, never text-sm or text-[15px]. */
-  --text-hero: clamp(2.75rem, 7vw, 5.25rem);
+  /* The second term keeps the hero's longest line, 8.16em in the fallback
+     font, inside a phone's width (page padding 2.5rem). Each line is nowrap,
+     so it shrinks the text on narrow screens instead of wrapping. */
+  --text-hero: min(clamp(2.75rem, 7vw, 5.25rem), calc((100vw - 2.5rem) / 8.3));
   --text-hero--line-height: 1.02;
   --text-hero--letter-spacing: -0.02em;
   --text-display: clamp(2rem, 4.2vw, 3rem);
@@ -348,4 +351,12 @@
 /* A thin scrollbar for scroll areas inside rounded panels. */
 @utility scrollbar-thin {
   scrollbar-width: thin;
+}
+
+/* The phone menu is open and covers the screen. iOS Safari does not paint
+   fixed or top-layer boxes under its bottom toolbar, so the page would show
+   there. Hiding it leaves the page background. Set by mobile-nav.tsx. */
+html[data-menu-open] main,
+html[data-menu-open] footer {
+  visibility: hidden;
 }

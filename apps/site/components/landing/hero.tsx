@@ -35,19 +35,23 @@ export function Hero() {
 
         <StaggerItem>
           <h1 className="max-w-4xl font-display text-hero font-semibold text-ink">
-            Little sparks for
+            {/* Each line is nowrap and --text-hero sizes the text to fit, so
+                the lines never reflow. A wrap that depended on the width of
+                the font or the morphing word moved the page on phones: the
+                fallback font and Safari's morph box both ran wider. */}
+            <span className="whitespace-nowrap">Little sparks for</span>
             <br />
-            every{" "}
-            {/* The slot's width comes from its longest word, set in a pseudo
-                element so it stays out of the text. The morph sits on top of
-                the slot, so its width never reflows the line, and the line
-                breaks by screen width only. Safari sized the morph wider than
-                its text, so the line wrapped and moved the page on each word. */}
-            <span className="inline-flex items-baseline">
-              <LogoMark className="mr-1 inline-block size-[0.9em] -rotate-12 translate-y-[0.12em]" />
-              <span className="relative before:invisible before:content-['scroll.']">
-                <span className="absolute inset-y-0 left-0 whitespace-nowrap">
-                  <HeroWord />.
+            <span className="whitespace-nowrap">
+              every{" "}
+              <span className="inline-flex items-baseline">
+                <LogoMark className="mr-1 inline-block size-[0.9em] -rotate-12 translate-y-[0.12em]" />
+                {/* The slot is as wide as the longest word, set in a pseudo
+                    element so it stays out of the text. The morph sits on top,
+                    so its width never moves the line. */}
+                <span className="relative before:invisible before:content-['scroll.']">
+                  <span className="absolute inset-y-0 left-0 whitespace-nowrap">
+                    <HeroWord />.
+                  </span>
                 </span>
               </span>
             </span>
