@@ -5,6 +5,34 @@
  * values switch on the system setting in :root below, so components never
  * need a `dark:` variant for color.
  */
+/* Fallbacks for app/fonts.ts. The values are the ones next/font/google made
+   from the full font files, so the swap from fallback to font moves text the
+   same amount as before the fonts were cut. */
+@font-face {
+  font-family: "Shantell Sans Fallback";
+  src: local("Arial");
+  ascent-override: 90.04%;
+  descent-override: 28.25%;
+  line-gap-override: 0%;
+  size-adjust: 113.28%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial");
+  ascent-override: 94.32%;
+  descent-override: 24.82%;
+  line-gap-override: 0%;
+  size-adjust: 100.72%;
+}
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Arial");
+  ascent-override: 75.79%;
+  descent-override: 22.29%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
+
 @theme {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

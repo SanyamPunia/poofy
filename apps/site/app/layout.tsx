@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, JetBrains_Mono, Shantell_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
@@ -7,16 +6,8 @@ import { PageFx } from "@/components/site/page-fx";
 import { Providers } from "@/components/site/providers";
 import { NAME, SITE_URL, TAGLINE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { figtree, jetbrains, shantell } from "./fonts";
 import "./globals.css";
-
-// INFM is the informal axis, set per weight in globals.css.
-const shantell = Shantell_Sans({
-  subsets: ["latin"],
-  variable: "--font-shantell",
-  axes: ["INFM"],
-});
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
