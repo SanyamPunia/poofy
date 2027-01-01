@@ -12,4 +12,7 @@ export const HUE: Record<Hue, { text: string; bg: string; soft: string; hex: str
   lime: { text: "text-lime", bg: "bg-lime", soft: "bg-lime/15", hex: "#9fc25a" },
   rose: { text: "text-rose", bg: "bg-rose", soft: "bg-rose/15", hex: "#e8708c" },
   teal: { text: "text-teal", bg: "bg-teal", soft: "bg-teal/15", hex: "#5db7bd" },
+  gold: { text: "text-gold", bg: "bg-gold", soft: "bg-gold/15", hex: "#e6a23c" },
+  slate: { text: "text-slate", bg: "bg-slate", soft: "bg-slate/15", hex: "#7d8aa0" },
+  butter: { text: "text-butter", bg: "bg-butter", soft: "bg-butter/15", hex: "#e3c453" },
 };

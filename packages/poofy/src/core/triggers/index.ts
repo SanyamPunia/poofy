@@ -3,6 +3,7 @@ import { enter, leave } from "./boundary";
 import { click, dblclick } from "./click";
 import { down } from "./down";
 import { drag } from "./drag";
+import { follow } from "./follow";
 import { hold } from "./hold";
 import { move } from "./move";
 import { rightclick } from "./rightclick";
@@ -22,6 +23,7 @@ export const TRIGGERS: Record<Trigger, TriggerDef> = {
   drag,
   hold,
   wheel,
+  follow,
 };
 
 export const GESTURE_TRIGGERS: ReadonlySet<Trigger> = new Set([
@@ -29,4 +31,5 @@ export const GESTURE_TRIGGERS: ReadonlySet<Trigger> = new Set([
   "drag",
   "hold",
   "wheel",
+  "follow",
 ]);

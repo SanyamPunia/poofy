@@ -57,6 +57,28 @@ pnpm check   # all of the above, this is the gate
   function would build to an empty shared chunk that bundlers warn about. A new effect also needs an
   entry in `tsup.config.ts`, the `exports` map and `.size-limit.json`. The
   playground resolves `poofy/<name>` to `src/effects/<name>.ts` by pattern.
+- **Followers are a third kind, not effects.** `kind: "follower"` lives in
+  `packages/poofy/src/effects/followers/`, one file each, plus `spring.ts`,
+  the shared damped spring and frame step. `rope` is a verlet string and
+  takes only the frame step and the fade from it. `rope` and `tail` cap each
+  link's length after the physics step, because a fast pointer otherwise
+  stretches them far past their size. `test/effects.test.ts` checks both. A follower stays with the
+  pointer from the first move over the target until the pointer leaves, and
+  runs only on the `follow` trigger. `follow` (`core/triggers/follow.ts`) is
+  `move` without the idle timeout, built by `overTarget` in `move.ts`, and
+  never starts on touch. With no timeout, a missed `pointerleave` would keep it
+  forever (a removed target sends none), so while it lives a move in the
+  target's root that is not over the target ends it. Entries of kind
+  `follower` are `held`: the budget never drops them for another binding's
+  effects, because a follower is almost always the oldest entry. The binding ignores a follower on any other trigger
+  and a burst on `follow`, with a dev warning. Streams run on both. A new
+  follower needs the same build entries as an effect, under
+  `effects/followers/`, and `scripts/registry.mjs` ships `spring.ts` with each.
+  On the site, followers have their own registry (`lib/followers.ts`), option
+  docs (`FOLLOWER_OPTION_DOCS`), docs section and pad (`FollowerTry`), and a
+  tab on the landing. They stay out of the pickers that pair an effect with a
+  trigger. `EFFECT_TRIGGERS` in `lib/triggers.ts` is the
+  trigger list without `follow`, for every picker that pairs with an effect.
 - **Every effect must paint only inside its `bounds()`.** The stage clears only
   the last frame's bounds, so paint outside them stays on the page.
   `test/effects.test.ts` checks every effect for this on each frame. Add a new
@@ -79,19 +101,20 @@ pnpm check   # all of the above, this is the gate
   the library on `window.harness` and count each `create`, `update` and `end`.
   The harness is playground only and never ships.
 - `apps/site/` is the public site at https://poofy.sanyam.sh (`SITE_URL` in
-  `lib/constants.ts`): landing (`/`), `/docs` and `/playground`.
+  `lib/constants.ts`): landing (`/`), `/effects`, `/docs` and `/playground`.
   It imports the built `dist` of both packages, so `pnpm build` runs the
   libraries first. Folders: `app/` routes, `components/landing/`,
-  `components/docs/`, `components/playground/`, `components/site/` (header,
+  `components/effects/` (the `/effects` gallery and its tile), `components/docs/`, `components/playground/`, `components/site/` (header,
   footer, logo, effect marks, the mark swap, the sound toggle, providers and
   the page-wide confetti), `components/motion/` (the `Stagger` entrance and
   scroll reveal, `StaggerItem as="li"` inside lists, `Reveal`, which opens
-  and closes the hero tiles' and the effect grid's "Show more" like an accordion,
+  and closes the hero tiles' "Show more" like an accordion,
   and `useHeight`, which tweens a frame to its content's height. Closing fades the content
   out before the height shrinks, and opening grows the height before the
   content fades in, so the clip never cuts visible content) and `components/ui/` (button, choice, slider, tooltip, copy
   button, code block, language icon). `lib/` holds no
-  React: `effects.ts` is the effect registry, `triggers.ts` the trigger
+  React: `effects.ts` is the effect registry, `followers.ts` the follower
+  registry, `categories.ts` the landing tabs, `triggers.ts` the trigger
   blurbs, `options.ts` the option docs, `snippet.ts` the code generator and
   `hue.ts` the one hue-to-class map. `e2e/` runs against `next start` on
   port 3301.
@@ -136,9 +159,30 @@ pnpm check   # all of the above, this is the gate
   the current pick. Opening fades the rest in at their registry places and
   the pick glides to its slot (`layout="position"`), so nothing jumps
   between two lists.
-- **The landing shows six effects first.** `FEATURED` and `MORE` in
-  `lib/effects.ts` split the registry. The hero tiles, the effects grid and
-  the trigger lab put the rest behind `ShowMore`. The cursor pill and the
+- **The landing's effects section has one tab per kind, three cards each.**
+  `CATEGORIES` in `lib/categories.ts` sorts `EFFECTS` by the library's
+  `kind` (bursts, streams) and adds `FOLLOWERS`, so a new effect lands in its
+  kind with no change there. Each category names its three `featured`
+  cards, and "See all" opens `/effects?kind=<id>` for the rest. The tab
+  lives in `?fx=`, read after mount, not through `useSearchParams`, so the
+  grid stays in the prerendered page. `resolveItem` gives a card or a tile
+  what it shows about an item from either registry. A follower links to its
+  docs, because the playground pairs effects only.
+- **`/effects` lists every effect and follower.** Filter pills (`?kind=`,
+  read after mount like `?fx=`) and a search over names and blurbs. Tiles
+  are four to a row from `lg`. The blurb sits under the name, two lines on
+  every tile. Nothing may cover a pad, because the pad is where the reader
+  tries the effect. Typing in
+  the search only hides tiles, so a tile that comes back keeps its binding
+  and does not stagger in again.
+  On phones the pills drop their counts so the row fits. Never make a
+  row of pills scroll: a scroller clips the chosen pill's ring and shadow.
+  Any `overflow` frame around pills or cards needs padding inside it at
+  least as deep as their shadow reaches (`-m-4 p-4` around the trigger
+  lab's pills).
+- **The landing shows six effects first elsewhere.** `FEATURED` and `MORE` in
+  `lib/effects.ts` split the registry. The hero tiles and the trigger lab put
+  the rest behind `ShowMore`. The cursor pill and the
   footer show the six, and the pill adds the visitor's pick when it is one
   of the extras. Docs and the playground list every effect.
 - **A demo pad tells the reader what to do with `cueOf(trigger)`** from
@@ -169,11 +213,8 @@ pnpm check   # all of the above, this is the gate
   Sections use `scroll-mt-32` below `lg` to clear it. The playground pad
   sticks above its controls at every width, so a slider can be tested while
   it moves.
-- **Effect cards demo themselves.** `GhostCursor` moves a fake pointer into a
-  card the first time it is in view and sends real pointer events to the
-  pad, so the library plays the effect. It skips reduced motion and
-  automated browsers (`navigator.webdriver`), so e2e tests see only their own
-  input. The one test of the demo overrides `webdriver`.
+- **Cards never move a fake pointer.** No demo plays on first render. An
+  effect plays only on the reader's own input.
 - **The shadcn registry is built, never committed.** `scripts/registry.mjs`
   reads `packages/*/src` and `skills/` and writes `apps/site/public/r`
   (ignored by git) before `next build`, so it is served at `/r/<item>.json`.
@@ -269,7 +310,9 @@ a gesture. `test/hot-path.test.ts` checks the countable rules.
   `length = 0`.
 - **No document query or forced layout on every play.** Work that walks the
   document runs at most once per frame, like the top-layer check keyed on
-  `stage.checked`. A frame reads `scrollX` and `scrollY` at most once.
+  `stage.checked`. An idle loop has no frame id, so every idle play checks:
+  a key of `null` would match the last idle play and skip a modal that
+  opened since. A frame reads `scrollX` and `scrollY` at most once.
 - **Measure once what does not change.** Colors and option values are read
   on create, not on every frame. Text metrics are not stable: a web font can
   load mid-animation, so `pop` measures on every draw.

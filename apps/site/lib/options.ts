@@ -2,14 +2,27 @@ import type { BaseConfig, SkipRules } from "poofy";
 import type { BubblesOptions } from "poofy/bubbles";
 import type { BurstOptions } from "poofy/burst";
 import type { ChargeOptions } from "poofy/charge";
+import type { CometOptions } from "poofy/comet";
 import type { ConfettiOptions } from "poofy/confetti";
+import type { EchoOptions } from "poofy/echo";
+import type { ChainOptions } from "poofy/followers/chain";
+import type { RopeOptions } from "poofy/followers/rope";
+import type { SwarmOptions } from "poofy/followers/swarm";
+import type { TailOptions } from "poofy/followers/tail";
+import type { HeartdustOptions } from "poofy/heartdust";
 import type { HeartsOptions } from "poofy/hearts";
+import type { InkOptions } from "poofy/ink";
 import type { PoofOptions } from "poofy/poof";
 import type { PopOptions } from "poofy/pop";
+import type { PrismOptions } from "poofy/prism";
 import type { RippleOptions } from "poofy/ripple";
 import type { SparkleOptions } from "poofy/sparkle";
+import type { SprinklesOptions } from "poofy/sprinkles";
+import type { StardustOptions } from "poofy/stardust";
 import type { TrailOptions } from "poofy/trail";
+import type { WakeOptions } from "poofy/wake";
 import type { EffectName } from "./effects";
+import type { FollowerName } from "./followers";
 
 /**
  * One line per option, per effect. Each map `satisfies` the effect's own
@@ -107,6 +120,71 @@ const bubbles = {
   opacity: "Ring opacity.",
 } satisfies Record<keyof BubblesOptions, string>;
 
+const comet = {
+  color: "CSS color. Default currentColor.",
+  width: "Tail width at the head, in CSS px. The tail thins to nothing.",
+  life: "ms a point of the tail stays visible.",
+  glow: "Radius of the glow around the head, in CSS px.",
+  opacity: "Opacity of the head.",
+} satisfies Record<keyof CometOptions, string>;
+
+const ink = {
+  color: "CSS color. Default currentColor.",
+  width: "Stroke width of a slow move, in CSS px. A fast move thins to a fifth of it.",
+  life: "ms the ink takes to dry away.",
+  opacity: "Ink opacity.",
+} satisfies Record<keyof InkOptions, string>;
+
+const stardust = {
+  color: "CSS color. Default currentColor.",
+  size: "Largest star radius, in CSS px.",
+  every: "CSS px the pointer travels between two stars.",
+  life: "ms a star lives, on average.",
+  opacity: "Star opacity at its brightest.",
+} satisfies Record<keyof StardustOptions, string>;
+
+const heartdust = {
+  colors: "CSS colors, used in turn.",
+  size: "Heart width, in CSS px.",
+  every: "CSS px the pointer travels between two hearts.",
+  rise: "How far a heart floats up, in CSS px.",
+  sway: "How far a heart sways sideways, in CSS px.",
+  life: "ms a heart lives.",
+} satisfies Record<keyof HeartdustOptions, string>;
+
+const sprinkles = {
+  colors: "CSS colors, used in turn.",
+  size: "Width of a bit, in CSS px. Its length is one and a half times that.",
+  every: "CSS px the pointer travels between two bits.",
+  gravity: "Pull down on each bit, in CSS px per frame squared.",
+  life: "ms a bit lives, on average.",
+} satisfies Record<keyof SprinklesOptions, string>;
+
+const echo = {
+  color: "CSS color. Default currentColor.",
+  every: "ms between two copies.",
+  life: "ms a copy stays visible.",
+  size: "Copy size, where 1 is a 22 px tall pointer.",
+  opacity: "Opacity of the newest copy.",
+} satisfies Record<keyof EchoOptions, string>;
+
+const wake = {
+  color: "CSS color. Default currentColor.",
+  every: "CSS px the pointer travels between two rings.",
+  size: "Ring radius at its widest, in CSS px.",
+  offset: "How far a ring sits to the side of the path, in CSS px.",
+  life: "ms a ring lives.",
+  opacity: "Ring opacity at the start.",
+} satisfies Record<keyof WakeOptions, string>;
+
+const prism = {
+  width: "Stroke width of a fast move, in CSS px. A slow move draws a quarter of it.",
+  life: "ms a point stays visible.",
+  spin: "Degrees the hue turns from one point to the next.",
+  saturation: "Saturation of every hue, 0 to 100.",
+  lightness: "Lightness of every hue, 0 to 100.",
+} satisfies Record<keyof PrismOptions, string>;
+
 export const OPTION_DOCS: Record<EffectName, Record<string, string>> = {
   confetti,
   ripple,
@@ -118,6 +196,58 @@ export const OPTION_DOCS: Record<EffectName, Record<string, string>> = {
   burst,
   hearts,
   bubbles,
+  comet,
+  ink,
+  stardust,
+  heartdust,
+  sprinkles,
+  echo,
+  wake,
+  prism,
+};
+
+const chain = {
+  color: "CSS color. Default currentColor.",
+  count: "Number of dots.",
+  size: "Radius of the head dot, in CSS px. The tail shrinks to a third of it.",
+  stiffness: "How hard each dot pulls toward the one ahead, 0 to 1.",
+  damping: "Share of velocity a dot keeps each frame, 0 to 1. Higher swings more.",
+  opacity: "Opacity of the head dot. The tail fades.",
+} satisfies Record<keyof ChainOptions, string>;
+
+const swarm = {
+  colors: "CSS colors, used in turn.",
+  count: "Number of dots.",
+  size: "Radius of a dot at rest, in CSS px. It stretches with speed.",
+  radius: "Mean orbit radius around the pointer, in CSS px.",
+  stiffness: "How hard each dot pulls toward its place in orbit, 0 to 1.",
+  damping: "Share of velocity a dot keeps each frame, 0 to 1. Higher swings more.",
+} satisfies Record<keyof SwarmOptions, string>;
+
+const rope = {
+  color: "CSS color. Default currentColor.",
+  links: "Number of links.",
+  link: "Length of one link, in CSS px.",
+  gravity: "Pull down on the rope, in CSS px per frame squared.",
+  bead: "Radius of the bead at the end, in CSS px.",
+  width: "Stroke width of the string, in CSS px.",
+  opacity: "Opacity of the string and the bead.",
+} satisfies Record<keyof RopeOptions, string>;
+
+const tail = {
+  color: "CSS color. Default currentColor.",
+  joints: "Number of joints. More makes a longer, smoother tail.",
+  width: "Width at the pointer, in CSS px. The tail thins to a point.",
+  stiffness: "How hard each joint pulls toward the one ahead, 0 to 1.",
+  damping: "Share of velocity a joint keeps each frame, 0 to 1. Higher swings more.",
+  opacity: "Opacity of the tail.",
+} satisfies Record<keyof TailOptions, string>;
+
+export const FOLLOWER_OPTION_DOCS: Record<FollowerName, Record<string, string>> = {
+  chain,
+  swarm,
+  rope,
+  tail,
 };
 
 export const CONFIG_DOCS = {

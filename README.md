@@ -87,8 +87,41 @@ export function PageTrail() {
 | `burst` | Short lines that shoot out from the pointer and vanish |
 | `hearts` | A few small hearts that float up and drift apart |
 | `bubbles` | Little rings that rise as the pointer moves, then pop |
+| `comet` | A glowing head with a soft tail that shrinks into the head at rest |
+| `ink` | A brush stroke, thick on slow moves and thin on fast ones, that dries |
+| `stardust` | Tiny stars shed along the path that twinkle and sink |
+| `heartdust` | Hearts dropped every few steps that float up and sway |
+| `sprinkles` | Little bits thrown off the path that flip and tumble |
+| `echo` | Faded copies of the pointer left behind as it moves |
+| `wake` | Small rings dropped left and right of the path |
+| `prism` | A ribbon whose hue runs along its length |
 
 Every effect takes its own `options`. The docs list each one with its default.
+
+## Followers
+
+A follower is not an effect. An effect plays at a point and fades. A follower
+stays with the pointer from the first move over the target until the pointer
+leaves, through any pause, and it moves with simple physics: it lags,
+swings and settles.
+
+| Follower | What it draws |
+|---|---|
+| `chain` | Dots on springs, each one chasing the one ahead |
+| `swarm` | A few dots that orbit the pointer and catch up late |
+| `rope` | A short string with a bead that hangs from the pointer and swings |
+| `tail` | A tapered tail on springs that lags, swings and curls up |
+
+```js
+import { poofy } from "@/lib/poofy";
+import { chain } from "@/lib/poofy/effects/followers/chain";
+
+poofy(chain, { on: "follow" });
+```
+
+A follower runs only on `follow`, and the binding ignores it on any other
+trigger. `follow` also takes streams, so `trail` on `follow` does not cut out
+when the pointer rests. It ignores bursts, and it never starts on touch.
 
 ## Triggers
 
@@ -105,6 +138,7 @@ Every effect takes its own `options`. The docs list each one with its default.
 | `drag` | Press and move. Starts after a few pixels |
 | `hold` | Press and keep still. Reports progress up to one second |
 | `wheel` | While the wheel or trackpad scrolls |
+| `follow` | From the first move over the target until the pointer leaves. For followers and streams |
 
 `on` takes one trigger or a list.
 

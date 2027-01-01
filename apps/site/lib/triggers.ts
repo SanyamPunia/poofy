@@ -64,6 +64,12 @@ const TABLE = {
     blurb: "Plays while the wheel or trackpad scrolls.",
     cue: "Scroll over here",
   },
+  follow: {
+    kind: "gesture",
+    blurb:
+      "Lives from the first move over the target until the pointer leaves. For followers and streams. Never on touch.",
+    cue: "Move around here",
+  },
 } satisfies Record<Trigger, Omit<TriggerEntry, "name">>;
 
 export const TRIGGERS: readonly TriggerEntry[] = (Object.keys(TABLE) as Trigger[]).map(
@@ -73,11 +79,20 @@ export const TRIGGERS: readonly TriggerEntry[] = (Object.keys(TABLE) as Trigger[
   }),
 );
 
+/**
+ * The triggers an effect can pick. `follow` is left out: bursts do not run
+ * on it, and followers have their own section.
+ */
+export const EFFECT_TRIGGERS: readonly TriggerEntry[] = TRIGGERS.filter(
+  (t) => t.name !== "follow",
+);
+
 /** What a demo pad tells the reader to do for this trigger. */
 export function cueOf(trigger: Trigger): string {
   return TABLE[trigger].cue;
 }
 
+/** True for a trigger an effect can pick, so `follow` is false. */
 export function isTrigger(value: string | null | undefined): value is Trigger {
-  return value != null && value in TABLE;
+  return value != null && value !== "follow" && value in TABLE;
 }

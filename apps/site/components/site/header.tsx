@@ -10,7 +10,7 @@ import { SoundToggle } from "./sound-toggle";
 // Phones show the logo, the sound toggle and the menu. The links and GitHub
 // move into the menu's sheet.
 const LINKS = [
-  { href: "/#effects", label: "Effects" },
+  { href: "/effects", label: "Effects" },
   { href: "/playground", label: "Playground" },
   { href: "/docs", label: "Docs" },
 ];

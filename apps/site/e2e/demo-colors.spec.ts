@@ -83,11 +83,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("bubbles card keeps its color when swipes start over the hint", async ({
       page,
     }) => {
-      await page.goto("/");
-      const effects = page.locator("#effects");
-      await effects.getByRole("button", { name: /more/ }).click();
-      const card = effects
-        .locator("article")
+      await page.goto("/?fx=streams");
+      const card = page
+        .locator("#effects article")
         .filter({ has: page.getByRole("heading", { name: "bubbles", exact: true }) });
       await checkSwipes(page, card.locator("[data-fx-pad]"));
     });

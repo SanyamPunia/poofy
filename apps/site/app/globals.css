@@ -31,6 +31,9 @@
   --color-lime: #9fc25a;
   --color-rose: #e8708c;
   --color-teal: #5db7bd;
+  --color-gold: #e6a23c;
+  --color-slate: #7d8aa0;
+  --color-butter: #e3c453;
 
   /* Language logos from svgl.app. React follows svgl's dark variant. */
   --color-logo-js: #f0db4f;

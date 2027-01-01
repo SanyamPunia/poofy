@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { poofy } from "../src";
 import { getRuntime, MAX_DT } from "../src/core/scheduler";
 import { MAX_DPR } from "../src/core/stage";
@@ -96,6 +96,27 @@ test("the canvas joins the top layer above an open modal dialog", () => {
   if (c && typeof c.showPopover === "function") {
     expect(c.matches(":popover-open")).toBe(true);
   }
+  dialog.close();
+  dialog.remove();
+});
+
+test("a play after the loop went idle still raises the canvas above a modal", () => {
+  const el = element();
+  track(poofy(dot, { on: "down", target: el, options: { life: 50 } }));
+  pointer("pointerdown", el);
+  const c = canvas();
+  if (!c || typeof c.showPopover !== "function") return;
+  // Let the one play end, so the loop stops and the frame id is null again.
+  for (let i = 0; i < 20 && getRuntime().frame !== null; i++) ctx.clock.advance(MAX_DT);
+  expect(getRuntime().frame).toBeNull();
+  const dialog = document.createElement("dialog");
+  document.body.appendChild(dialog);
+  dialog.showModal();
+  // The canvas is always an open popover, so only a fresh showPopover puts
+  // it above a modal that opened after it.
+  const show = vi.spyOn(c, "showPopover");
+  pointer("pointerdown", el);
+  expect(show).toHaveBeenCalled();
   dialog.close();
   dialog.remove();
 });

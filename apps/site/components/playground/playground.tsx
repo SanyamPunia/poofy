@@ -16,7 +16,7 @@ import { EFFECTS, type EffectName, getEffect } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { OPTION_DOCS } from "@/lib/options";
 import { snippet } from "@/lib/snippet";
-import { cueOf, isTrigger, TRIGGERS } from "@/lib/triggers";
+import { cueOf, EFFECT_TRIGGERS, isTrigger } from "@/lib/triggers";
 import { cn } from "@/lib/utils";
 
 type Options = Record<string, unknown>;
@@ -163,7 +163,7 @@ export function Playground() {
         <fieldset className="flex w-full min-w-0 flex-col gap-3">
           <legend className={cn(LABEL, "mb-3")}>Trigger</legend>
           <div className="flex flex-wrap gap-1.5">
-            {TRIGGERS.map((t) => (
+            {EFFECT_TRIGGERS.map((t) => (
               <Choice
                 key={t.name}
                 look="chip"

@@ -23,6 +23,12 @@ export interface Entry {
   cost: number;
   /** Bursts move with the document. Streams follow the pointer in the viewport. */
   scrolls: boolean;
+  /**
+   * A follower lives as long as the pointer stays, so it is almost always the
+   * oldest entry. The budget never drops it for another binding's effects,
+   * or it would vanish while its binding still updates it.
+   */
+  held: boolean;
   scrollX: number;
   scrollY: number;
 }
@@ -61,12 +67,14 @@ export function getRuntime(): Runtime {
  * top-layer check queries the whole document and a gesture can play many
  * times per event, so it runs once per frame id. Every copy of the library
  * requests a new id each frame, so this holds whichever copy runs the loop.
+ * An idle loop has no id, so every idle play checks: a modal can open
+ * between two plays that are far apart.
  */
 export function prepare(rt: Runtime): void {
   ensureCanvas(rt.stage);
   allocate(rt.stage);
   const s = rt.stage;
-  if (s.checked !== rt.frame) {
+  if (rt.frame === null || s.checked !== rt.frame) {
     s.checked = rt.frame;
     raise(s);
   }
@@ -86,10 +94,11 @@ export function spawn(rt: Runtime, entry: Entry, limit = FAR): void {
     dropAt(rt, index);
   }
   // Oldest first, from the same binding before any other, so a busy trail
-  // cannot remove another binding's effects.
+  // cannot remove another binding's effects. Followers are kept.
   while (rt.entries.length > 0 && rt.total + entry.cost > rt.budget) {
     let index = rt.entries.findIndex((e) => e.owner === entry.owner);
-    if (index === -1) index = 0;
+    if (index === -1) index = rt.entries.findIndex((e) => !e.held);
+    if (index === -1) break;
     dropAt(rt, index);
   }
   rt.entries.push(entry);

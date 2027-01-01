@@ -1,6 +1,6 @@
 ---
 name: poofy
-description: Add pointer effects with poofy (confetti, ripple, sparkle, pop, trail, charge, poof, burst, hearts, bubbles) on click, hover, drag, hold, scroll and other pointer interactions, in plain JavaScript or React. Use when the user asks for click confetti, a cursor trail, a ripple on press, a hold-to-charge ring, or any small effect at the pointer.
+description: Add pointer effects with poofy (confetti, ripple, sparkle, pop, trail, charge, poof, burst, hearts, bubbles, comet, ink, stardust, heartdust, sprinkles, echo, wake, prism) and followers (chain, swarm, rope, tail) on click, hover, drag, hold, scroll and other pointer interactions, in plain JavaScript or React. Use when the user asks for click confetti, a cursor trail, a ripple on press, a hold-to-charge ring, dots that follow the cursor, or any small effect at the pointer.
 ---
 
 # poofy
@@ -33,8 +33,9 @@ The source is formatted at 90 columns. Run the project's formatter over
 `lib/poofy` if the project checks formatting.
 
 Each effect is its own item: `confetti`, `ripple`, `sparkle`, `pop`, `trail`,
-`charge`, `poof`, `burst`, `hearts`, `bubbles`. Each one installs the core
-(`poofy`) too.
+`charge`, `poof`, `burst`, `hearts`, `bubbles`, `comet`, `ink`,
+`stardust`, `heartdust`, `sprinkles`, `echo`, `wake`, `prism`. The
+followers are `chain`, `swarm`, `rope` and `tail`. Each one installs the core (`poofy`) too.
 
 ## Use
 
@@ -70,13 +71,32 @@ export function LikeButton() {
 | `drag` | Press and move |
 | `hold` | Press and keep still. Progress runs up to one second |
 | `wheel` | While the wheel or trackpad scrolls |
+| `follow` | From the first move over the target until the pointer leaves |
 
 `click` plays the first click of a fast run at one spot and skips the rest.
 For an effect on every press, use `down`.
 
 Good pairs: `confetti`, `sparkle`, `pop`, `poof` and `hearts` on `click`.
-`ripple` and `burst` on `down`. `trail` and `bubbles` on `move` or `drag`.
+`ripple` and `burst` on `down`. `trail`, `bubbles`, `comet`, `stardust`,
+`heartdust`, `sprinkles`, `echo`, `wake` and `prism` on `move` or `drag`.
+`ink` on `drag`.
 `charge` on `hold`.
+
+## Followers
+
+A follower stays with the pointer while it is over the target, through any
+pause, and it moves with simple physics. Effects play once and fade.
+
+```ts
+import { chain } from "@/lib/poofy/effects/followers/chain";
+import { swarm } from "@/lib/poofy/effects/followers/swarm";
+import { rope } from "@/lib/poofy/effects/followers/rope";
+
+poofy(chain, { on: "follow" });
+```
+
+- A follower runs only on `follow`. On any other trigger it is ignored.
+- `follow` also takes streams (`trail`), never bursts, and never starts on touch.
 
 ## Config
 

@@ -9,6 +9,7 @@ export const IMPORT = {
   core: "@/lib/poofy",
   hook: "@/hooks/use-poofy",
   effect: (name: string) => `@/lib/poofy/effects/${name}`,
+  follower: (name: string) => `@/lib/poofy/effects/followers/${name}`,
 } as const;
 
 /** Formats an options object as a short JS literal, keys unquoted. */

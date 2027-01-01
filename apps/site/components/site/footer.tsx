@@ -16,7 +16,7 @@ const GROUPS: readonly { title: string; links: readonly FooterLink[] }[] = [
   {
     title: "Site",
     links: [
-      { href: "/#effects", label: "Effects" },
+      { href: "/effects", label: "Effects" },
       { href: "/playground", label: "Playground" },
       { href: "/docs", label: "Docs" },
     ],

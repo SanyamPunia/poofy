@@ -45,7 +45,7 @@ items.push({
 });
 
 const effects = readdirSync(join(SRC, "effects")).filter(
-  (f) => !f.endsWith("-motion.ts"),
+  (f) => f.endsWith(".ts") && !f.endsWith("-motion.ts"),
 );
 for (const file of effects) {
   const name = file.replace(/\.ts$/, "");
@@ -59,6 +59,21 @@ for (const file of effects) {
     description: `The ${name} effect for poofy.`,
     registryDependencies: [CORE],
     files: files.map(libFile),
+  });
+}
+
+// Followers live in their own folder and share its spring helpers.
+const FOLLOWERS = join(SRC, "effects/followers");
+const shared = join(FOLLOWERS, "spring.ts");
+for (const file of readdirSync(FOLLOWERS).filter((f) => f !== "spring.ts")) {
+  const name = file.replace(/\.ts$/, "");
+  items.push({
+    name,
+    type: "registry:lib",
+    title: name,
+    description: `The ${name} follower for poofy.`,
+    registryDependencies: [CORE],
+    files: [join(FOLLOWERS, file), shared].map(libFile),
   });
 }
 

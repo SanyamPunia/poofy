@@ -7,7 +7,7 @@ export interface Call {
 }
 
 /** Effects that log what the core sends them. Test fixture only. */
-export function recorder(kind: "burst" | "stream"): {
+export function recorder(kind: Effect<object>["kind"]): {
   effect: Effect<object>;
   log: Call[];
 } {

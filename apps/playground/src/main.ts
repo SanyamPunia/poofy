@@ -1,6 +1,8 @@
 import { CONTROLS, poofy } from "poofy";
 import { charge } from "poofy/charge";
 import { confetti } from "poofy/confetti";
+import { chain } from "poofy/followers/chain";
+import { swarm } from "poofy/followers/swarm";
 import { pop } from "poofy/pop";
 import { ripple } from "poofy/ripple";
 import { sparkle } from "poofy/sparkle";
@@ -98,6 +100,9 @@ poofy(pop, {
   options: { text: "menu" },
 });
 poofy(trail, { on: "move", target: byId("e-trail-move") });
+poofy(chain, { on: "follow", target: byId("e-chain-follow") });
+poofy(swarm, { on: "follow", target: byId("e-swarm-follow") });
+poofy(trail, { on: "follow", target: byId("e-trail-follow") });
 poofy(trail, { on: "drag", target: byId("e-trail-drag"), options: { width: 5 } });
 poofy(charge, { on: "hold", target: byId("e-charge-hold") });
 poofy(charge, {

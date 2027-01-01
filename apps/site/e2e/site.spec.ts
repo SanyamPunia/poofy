@@ -48,23 +48,47 @@ test("a click on the page throws confetti, a click on a control does not", async
   expect(await live(page)).toBe(0);
 });
 
-for (const [index, name, hold] of [
-  [0, "confetti", false],
-  [1, "ripple", false],
-  [2, "sparkle", false],
-  [3, "pop", false],
-  [5, "charge", true],
-  [6, "poof", false],
-  [7, "burst", false],
-  [8, "hearts", false],
+/** The pad of one card in the effects section, after a switch to its tab. */
+async function cardPad(page: Page, tab: string, name: string) {
+  const effects = page.locator("#effects");
+  await effects
+    .locator("fieldset")
+    .getByRole("button", { name: new RegExp(tab) })
+    .click();
+  return effects
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name, exact: true }) })
+    .locator("[data-fx-pad]");
+}
+
+/** The pad of one tile on /effects. */
+function tilePad(page: Page, name: string) {
+  return page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name, exact: true }) })
+    .locator("[data-fx-pad]");
+}
+
+for (const [name, hold] of [
+  ["confetti", false],
+  ["ripple", false],
+  ["sparkle", false],
+  ["pop", false],
+  ["poof", false],
+  ["burst", false],
+  ["hearts", false],
+  ["charge", true],
 ] as const) {
-  test(`the ${name} card plays its own effect`, async ({ page }) => {
-    await page.goto("/");
-    // The cards past the first six wait behind "Show more".
-    if (index >= 6)
-      await page.locator("#effects").getByRole("button", { name: /more/ }).click();
-    const pad = `#effects [data-fx-pad] >> nth=${index}`;
-    await pressIn(page, pad, hold);
+  test(`the ${name} tile plays its own effect`, async ({ page }) => {
+    await page.goto("/effects");
+    const pad = tilePad(page, name);
+    await pad.scrollIntoViewIfNeeded();
+    const box = await pad.boundingBox();
+    if (!box) throw new Error("no box");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+    await page.mouse.down();
+    if (hold) await expect.poll(() => live(page)).toBe(1);
+    await page.mouse.up();
     // A click on a pad plays the pad's effect only, not the page confetti too.
     await expect.poll(() => live(page)).toBe(1);
   });
@@ -72,7 +96,7 @@ for (const [index, name, hold] of [
 
 test("the trail card follows the pointer", async ({ page }) => {
   await page.goto("/");
-  const pad = page.locator("#effects [data-fx-pad]").nth(4);
+  const pad = await cardPad(page, "Streams", "trail");
   await pad.scrollIntoViewIfNeeded();
   const box = await pad.boundingBox();
   if (!box) throw new Error("no box");
@@ -87,6 +111,52 @@ test("the trail card follows the pointer", async ({ page }) => {
       return live(page);
     })
     .toBe(1);
+});
+
+test("each kind of effect has its own tab, and the tab lives in the URL", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const cards = page.locator("#effects article h3");
+  await expect(cards).toHaveText(["confetti", "ripple", "sparkle"]);
+  const pad = await cardPad(page, "Followers", "chain");
+  await expect(cards).toHaveText(["chain", "swarm", "tail"]);
+  await expect(page).toHaveURL(/\?fx=followers/);
+  await pad.scrollIntoViewIfNeeded();
+  const box = await pad.boundingBox();
+  if (!box) throw new Error("no box");
+  await page.mouse.move(box.x + 20, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
+  // Far past the move trigger's idle timeout: a follower stays.
+  await page.waitForTimeout(600);
+  expect(await live(page)).toBe(1);
+  await page.mouse.move(box.x + box.width / 2, box.y - 80, { steps: 6 });
+  await expect.poll(() => live(page)).toBe(0);
+  await page.reload();
+  await expect(cards).toHaveText(["chain", "swarm", "tail"]);
+  await cardPad(page, "Streams", "trail");
+  await expect(cards).toHaveText(["trail", "bubbles", "comet"]);
+  // The rest of the kind is one link away.
+  await page.getByRole("link", { name: "See all 11 streams" }).click();
+  await expect(page).toHaveURL(/\/effects\?kind=streams/);
+  await expect(page.locator("article h3")).toHaveCount(11);
+});
+
+test("the effects page filters by kind and by search", async ({ page }) => {
+  await page.goto("/effects");
+  // The search hides tiles and keeps them mounted, so count the visible ones.
+  const tiles = page.locator("article:visible h3");
+  await expect(tiles).toHaveCount(22);
+  await page.getByRole("button", { name: /Followers/ }).click();
+  await expect(tiles).toHaveText(["chain", "swarm", "rope", "tail"]);
+  await expect(page).toHaveURL(/\?kind=followers/);
+  await page.getByRole("button", { name: /All/ }).click();
+  await page.getByRole("searchbox", { name: "Search effects" }).fill("heart");
+  await expect(tiles).toHaveText(["hearts", "heartdust"]);
+  await page.getByRole("searchbox", { name: "Search effects" }).fill("zzz");
+  await expect(tiles).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(tiles).toHaveCount(22);
 });
 
 test("a hero tile sets the page effect and the choice survives a reload", async ({
@@ -117,17 +187,6 @@ test("the cursor pill shows once the hero is out of view", async ({ page }) => {
     "aria-pressed",
     "true",
   );
-});
-
-test("each effect card demos itself once it is in view", async ({ page }) => {
-  // The demo skips automated browsers so other tests see only their own input.
-  await page.addInitScript(() =>
-    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }),
-  );
-  await page.goto("/");
-  await page.locator("#effects [data-fx-pad]").first().scrollIntoViewIfNeeded();
-  // No input at all: the ghost cursor plays the effects.
-  await expect.poll(() => live(page), { timeout: 5000 }).toBeGreaterThan(0);
 });
 
 test("the trigger lab plays on the chosen trigger and counts", async ({ page }) => {
@@ -194,11 +253,46 @@ test("the docs list every effect and every trigger", async ({ page }) => {
     "burst",
     "hearts",
     "bubbles",
+    "comet",
+    "ink",
+    "stardust",
+    "heartdust",
+    "sprinkles",
+    "echo",
+    "wake",
+    "prism",
   ]) {
     await expect(page.locator(`#effect-${name}`)).toBeVisible();
   }
   const triggers = page.locator("#triggers tbody tr");
-  await expect(triggers).toHaveCount(11);
+  await expect(triggers).toHaveCount(12);
+});
+
+test("a follower stays with the pointer through a pause and leaves with it", async ({
+  page,
+}) => {
+  await page.goto("/docs");
+  for (const name of ["chain", "swarm", "rope", "tail"]) {
+    await expect(page.locator(`#follower-${name}`)).toBeVisible();
+  }
+  const live = () =>
+    page.evaluate(
+      () =>
+        (globalThis as unknown as { [key: symbol]: { entries: unknown[] } })[
+          Symbol.for("poofy.runtime")
+        ]?.entries.length ?? 0,
+    );
+  const pad = page.locator("#followers [data-fx-pad]").first();
+  await pad.scrollIntoViewIfNeeded();
+  const box = await pad.boundingBox();
+  if (!box) throw new Error("no pad box");
+  await page.mouse.move(box.x + 20, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+  // Far past the move trigger's idle timeout.
+  await page.waitForTimeout(800);
+  expect(await live()).toBe(1);
+  await page.mouse.move(box.x + box.width / 2, box.y - 60, { steps: 6 });
+  await expect.poll(live).toBe(0);
 });
 
 test("the registry serves each item with its source", async ({ request }) => {

@@ -232,3 +232,69 @@ test("stop() ends live streams", () => {
   // The ended stream finishes on its next frame.
   ctx.clock.advance(16);
 });
+
+describe("follow", () => {
+  test("stays live through a pause and ends when the pointer leaves", () => {
+    const el = element();
+    const { effect, log } = recorder("follower");
+    track(poofy(effect, { on: "follow", target: el }));
+    pointer("pointermove", el, { clientX: 0, clientY: 0 });
+    pointer("pointermove", el, { clientX: 12, clientY: 0 });
+    vi.advanceTimersByTime(IDLE * 20);
+    expect(log.at(-1)?.type).toBe("update");
+    pointer("pointermove", el, { clientX: 24, clientY: 0 });
+    expect(types(log).filter((t) => t === "create")).toHaveLength(1);
+    pointer("pointerleave", el, { bubbles: false });
+    expect(log.at(-1)?.type).toBe("end");
+  });
+
+  test("ends when its target is removed and the pointer moves on", () => {
+    const el = element();
+    const child = document.createElement("span");
+    el.appendChild(child);
+    const { effect, log } = recorder("follower");
+    track(poofy(effect, { on: "follow", target: el }));
+    pointer("pointermove", el, { clientX: 0 });
+    // A move over the target's own child keeps it.
+    pointer("pointermove", child, { clientX: 6 });
+    expect(log.at(-1)?.type).toBe("update");
+    // A removed node sends no pointerleave, and follow has no idle timer.
+    el.remove();
+    pointer("pointermove", document.body, { clientX: 12 });
+    expect(log.at(-1)?.type).toBe("end");
+  });
+
+  test("a touch never starts it", () => {
+    const el = element();
+    const { effect, log } = recorder("follower");
+    track(poofy(effect, { on: "follow", target: el }));
+    pointer("pointermove", el, { pointerType: "touch", pointerId: 3 });
+    expect(log).toEqual([]);
+  });
+
+  test("a stream runs on it too", () => {
+    const el = element();
+    const { effect, log } = recorder("stream");
+    track(poofy(effect, { on: "follow", target: el }));
+    pointer("pointermove", el, { clientX: 0 });
+    vi.advanceTimersByTime(IDLE * 2);
+    pointer("pointermove", el, { clientX: 12 });
+    expect(types(log)).toEqual(["create", "update", "update"]);
+  });
+
+  test("a follower on another trigger and a burst on follow are ignored", () => {
+    const el = element();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const follower = recorder("follower");
+    const burst = recorder("burst");
+    track(poofy(follower.effect, { on: ["click", "move"], target: el }));
+    track(poofy(burst.effect, { on: "follow", target: el }));
+    pointer("pointermove", el, { clientX: 0 });
+    pointer("pointermove", el, { clientX: 30 });
+    el.click();
+    expect(follower.log).toEqual([]);
+    expect(burst.log).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
+  });
+});

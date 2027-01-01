@@ -2,7 +2,7 @@ export type PointerKind = "mouse" | "pen" | "touch";
 
 export type PointTrigger =
   "click" | "dblclick" | "rightclick" | "down" | "up" | "enter" | "leave";
-export type GestureTrigger = "move" | "drag" | "hold" | "wheel";
+export type GestureTrigger = "move" | "drag" | "hold" | "wheel" | "follow";
 export type Trigger = PointTrigger | GestureTrigger;
 
 export interface Rect {
@@ -47,7 +47,12 @@ export interface Instance {
 
 export interface Effect<O> {
   name: string;
-  kind: "burst" | "stream";
+  /**
+   * `burst` plays at a point and fades. `stream` follows one gesture.
+   * `follower` stays with the pointer while it is over the target, and runs
+   * only on the `follow` trigger.
+   */
+  kind: "burst" | "stream" | "follower";
   defaults: O;
   /** Rough draw cost, for example a particle count. Counts against the global budget. */
   cost: number | ((options: O) => number);

@@ -1,6 +1,7 @@
 import { GITHUB_URL, INSTALL, NAME, SITE_URL } from "./constants";
 import { EFFECTS } from "./effects";
-import { CONFIG_DOCS, OPTION_DOCS, SKIP_DOCS } from "./options";
+import { FOLLOWERS } from "./followers";
+import { CONFIG_DOCS, FOLLOWER_OPTION_DOCS, OPTION_DOCS, SKIP_DOCS } from "./options";
 import { IMPORT, snippet } from "./snippet";
 import { TRIGGERS } from "./triggers";
 
@@ -26,6 +27,27 @@ export function llmsText(): string {
       `### ${entry.name}`,
       `${entry.blurb} It is a ${entry.effect.kind}, and reads best on \`${entry.trigger}\`. Registry item: ${SITE_URL}/r/${entry.name}.json`,
       fence("js", `import { ${entry.name} } from "${IMPORT.effect(entry.name)}";`),
+      table(
+        ["Option", "Default", "What it does"],
+        Object.keys(docs).map((key) => [
+          key,
+          `\`${JSON.stringify(defaults[key])}\``,
+          docs[key] ?? "",
+        ]),
+      ),
+    ].join("\n\n");
+  });
+
+  const followers = FOLLOWERS.map((entry) => {
+    const docs = FOLLOWER_OPTION_DOCS[entry.name];
+    const defaults = entry.effect.defaults as Record<string, unknown>;
+    return [
+      `### ${entry.name}`,
+      `${entry.blurb} Registry item: ${SITE_URL}/r/${entry.name}.json`,
+      fence(
+        "js",
+        `import { ${entry.name} } from "${IMPORT.follower(entry.name)}";\n\npoofy(${entry.name}, { on: "follow" });`,
+      ),
       table(
         ["Option", "Default", "What it does"],
         Object.keys(docs).map((key) => [
@@ -93,6 +115,9 @@ export function llmsText(): string {
     "## Effects",
     "Colors accept any CSS color, including `var(--x)` and `currentColor`.",
     ...effects,
+    "## Followers",
+    "A follower is not an effect. It stays with the pointer from the first move over the target until the pointer leaves, through any pause, and it moves with simple physics: it lags, swings and settles. A follower runs only on `follow`, and the binding ignores it on any other trigger. `follow` also takes streams, and ignores bursts. It never starts on touch.",
+    ...followers,
     "## How it behaves",
     [
       "- All effects share one canvas in the browser's top layer. Nothing on the page can sit above it, a custom cursor included, and no option moves it.",

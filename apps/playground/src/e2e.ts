@@ -3,13 +3,25 @@ import { CONTROLS, type Config, type Effect, poofy, type Stop } from "poofy";
 import { bubbles } from "poofy/bubbles";
 import { burst } from "poofy/burst";
 import { charge } from "poofy/charge";
+import { comet } from "poofy/comet";
 import { confetti } from "poofy/confetti";
+import { echo } from "poofy/echo";
+import { chain } from "poofy/followers/chain";
+import { rope } from "poofy/followers/rope";
+import { swarm } from "poofy/followers/swarm";
+import { tail } from "poofy/followers/tail";
+import { heartdust } from "poofy/heartdust";
 import { hearts } from "poofy/hearts";
+import { ink } from "poofy/ink";
 import { poof } from "poofy/poof";
 import { pop } from "poofy/pop";
+import { prism } from "poofy/prism";
 import { ripple } from "poofy/ripple";
 import { sparkle } from "poofy/sparkle";
+import { sprinkles } from "poofy/sprinkles";
+import { stardust } from "poofy/stardust";
 import { trail } from "poofy/trail";
+import { wake } from "poofy/wake";
 import { dot } from "../../../packages/poofy/test/fixtures/dot";
 
 /**
@@ -27,7 +39,19 @@ interface Record {
 
 const EFFECTS: { [name: string]: Effect<object> } = {
   bubbles,
+  chain,
+  swarm,
+  rope,
+  tail,
+  heartdust,
+  sprinkles,
+  echo,
+  wake,
+  prism,
   burst,
+  comet,
+  ink,
+  stardust,
   charge,
   confetti,
   dot,

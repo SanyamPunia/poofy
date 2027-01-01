@@ -19,7 +19,8 @@ test("many plays query the top layer once per frame", () => {
   track(poofy(dot, { on: "down", target: el, options: { life: 100 } }));
   const query = vi.spyOn(document, "querySelectorAll");
   // One check is one query per selector, `:modal` and `:popover-open`. The
-  // first event can check twice: once before the loop starts, once after.
+  // first event checks twice: the first play runs while the loop is idle,
+  // and the next plays see the new frame id once.
   for (let i = 0; i < 50; i++) pointer("pointerdown", el);
   expect(getRuntime().entries.length).toBe(50);
   expect(query.mock.calls.length).toBeLessThanOrEqual(4);

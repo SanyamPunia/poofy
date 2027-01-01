@@ -2,13 +2,21 @@ import type { Effect, Trigger } from "poofy";
 import { bubbles } from "poofy/bubbles";
 import { burst } from "poofy/burst";
 import { charge } from "poofy/charge";
+import { comet } from "poofy/comet";
 import { confetti } from "poofy/confetti";
+import { echo } from "poofy/echo";
+import { heartdust } from "poofy/heartdust";
 import { hearts } from "poofy/hearts";
+import { ink } from "poofy/ink";
 import { poof } from "poofy/poof";
 import { pop } from "poofy/pop";
+import { prism } from "poofy/prism";
 import { ripple } from "poofy/ripple";
 import { sparkle } from "poofy/sparkle";
+import { sprinkles } from "poofy/sprinkles";
+import { stardust } from "poofy/stardust";
 import { trail } from "poofy/trail";
+import { wake } from "poofy/wake";
 
 export type EffectName =
   | "confetti"
@@ -20,7 +28,15 @@ export type EffectName =
   | "poof"
   | "burst"
   | "hearts"
-  | "bubbles";
+  | "bubbles"
+  | "comet"
+  | "ink"
+  | "stardust"
+  | "heartdust"
+  | "sprinkles"
+  | "echo"
+  | "wake"
+  | "prism";
 export type Hue =
   | "pink"
   | "sky"
@@ -31,7 +47,10 @@ export type Hue =
   | "smoke"
   | "lime"
   | "rose"
-  | "teal";
+  | "teal"
+  | "gold"
+  | "slate"
+  | "butter";
 
 export interface EffectEntry {
   name: EffectName;
@@ -47,7 +66,7 @@ export interface EffectEntry {
 }
 
 /**
- * The ten effects, in the order the site shows them. The effect objects are
+ * The effects, in the order the site shows them. The effect objects are
  * the real exports, so defaults and kinds come from the library itself.
  */
 export const EFFECTS: readonly EffectEntry[] = [
@@ -129,6 +148,72 @@ export const EFFECTS: readonly EffectEntry[] = [
     blurb: "Little rings that rise as the pointer moves, then pop.",
     trigger: "move",
     hue: "teal",
+    hint: "Move around",
+  },
+  {
+    name: "comet",
+    effect: comet,
+    blurb:
+      "A glowing head with a soft tail. The tail shrinks into the head when you stop.",
+    trigger: "move",
+    hue: "gold",
+    hint: "Move around",
+  },
+  {
+    name: "ink",
+    effect: ink,
+    blurb:
+      "A brush stroke. Slow moves lay down thick ink, fast ones thin it, then it dries.",
+    trigger: "drag",
+    hue: "slate",
+    hint: "Drag around",
+  },
+  {
+    name: "stardust",
+    effect: stardust,
+    blurb: "Tiny stars shed along the path. They twinkle, sink a little and go out.",
+    trigger: "move",
+    hue: "butter",
+    hint: "Move around",
+  },
+  {
+    name: "heartdust",
+    effect: heartdust,
+    blurb: "Hearts dropped every few steps. They pop in, float up and sway.",
+    trigger: "move",
+    hue: "rose",
+    hint: "Move around",
+  },
+  {
+    name: "sprinkles",
+    effect: sprinkles,
+    blurb: "Little bits thrown off the path. They flip and tumble as they fall.",
+    trigger: "move",
+    hue: "pink",
+    hint: "Move around",
+  },
+  {
+    name: "echo",
+    effect: echo,
+    blurb: "Faded copies of the pointer left behind. At rest they close up into it.",
+    trigger: "move",
+    hue: "sky",
+    hint: "Move around",
+  },
+  {
+    name: "wake",
+    effect: wake,
+    blurb: "Small rings dropped left and right of the path, like steps in water.",
+    trigger: "move",
+    hue: "teal",
+    hint: "Move around",
+  },
+  {
+    name: "prism",
+    effect: prism,
+    blurb: "A ribbon whose hue runs along its length. It widens as you speed up.",
+    trigger: "move",
+    hue: "lilac",
     hint: "Move around",
   },
 ];
