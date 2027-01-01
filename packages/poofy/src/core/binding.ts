@@ -57,6 +57,7 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
         owner: id,
         cost: typeof effect.cost === "function" ? effect.cost(options) : effect.cost,
         scrolls: effect.kind === "burst",
+        held: effect.kind === "follower",
         scrollX: window.scrollX,
         scrollY: window.scrollY,
       },
@@ -77,7 +78,7 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
     emit(point, scope, origin) {
       const instance = play(point, scope, origin);
       // A stream on a point trigger gets one point, then ends.
-      if (effect.kind === "stream") instance.end?.(point);
+      if (effect.kind !== "burst") instance.end?.(point);
     },
     begin(point, scope, origin) {
       if (effect.kind === "burst") {
@@ -119,8 +120,17 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
       warn(`unknown trigger "${name}" is ignored.`);
       continue;
     }
+    const follower = effect.kind === "follower";
+    // A follower needs a pointer that stays, and a burst on `follow` would
+    // replay at every point for as long as the pointer is over the target.
+    if (follower !== (name === "follow") && (follower || effect.kind === "burst")) {
+      warn(
+        `${effect.kind} "${effect.name}" on "${name}" is ignored: ${follower ? 'a follower runs only on "follow"' : '"follow" takes followers and streams'}.`,
+      );
+      continue;
+    }
     const gesture = GESTURE_TRIGGERS.has(name);
-    if (gesture !== (effect.kind === "stream")) {
+    if (!follower && gesture !== (effect.kind === "stream")) {
       warn(
         `${effect.kind} "${effect.name}" on "${name}": ${gesture ? "a burst plays at every point" : "the stream gets one point only"}.`,
       );

@@ -74,6 +74,29 @@ test("over budget, the oldest instance of the same binding goes first", () => {
   }
 });
 
+test("over budget, another binding's effects never drop a follower", () => {
+  const rt = getRuntime();
+  const before = rt.budget;
+  rt.budget = 3;
+  try {
+    const a = element();
+    const follower = { ...dot, name: "held", kind: "follower" as const };
+    track(poofy(follower, { on: "follow", target: a, options: { life: 1e6 } }));
+    pointer("pointermove", a, { clientX: 1 });
+    // A new binding for each burst, so none has an entry of its own to drop
+    // first and the oldest entry, the follower, is next in line.
+    for (let i = 0; i < 6; i++) {
+      const b = element();
+      track(poofy(dot, { on: "down", target: b }));
+      pointer("pointerdown", b, { clientX: 10 + i });
+    }
+    expect(rt.entries.filter((e) => e.held)).toHaveLength(1);
+    expect(rt.total).toBe(3);
+  } finally {
+    rt.budget = before;
+  }
+});
+
 test("a cost function sets the entry cost from options", () => {
   const el = element();
   const costly = { ...dot, cost: (o: { size: number }) => o.size };
