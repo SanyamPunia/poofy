@@ -97,56 +97,62 @@ export function MobileNav({
           event.preventDefault();
           close();
         }}
-        className="m-0 size-full max-h-none max-w-none overflow-clip bg-transparent p-0 text-ink backdrop:bg-transparent"
+        // The sheet is as tall as the largest viewport, so its fill runs
+        // under Safari's bottom toolbar. At 100% it stopped above the toolbar
+        // and the page showed through there. The column inside follows the
+        // visible height, so the GitHub link stays above the toolbar.
+        className="m-0 h-lvh max-h-none w-full max-w-none overflow-clip bg-transparent p-0 text-ink backdrop:bg-transparent"
       >
         <div
           ref={panel}
           tabIndex={-1}
-          className="absolute inset-0 flex flex-col gap-6 bg-bg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] outline-none"
+          className="absolute inset-x-0 top-0 h-lvh bg-bg outline-none"
         >
-          <div className="flex h-8 items-center justify-between">
-            <Logo />
-            <button
-              type="button"
-              aria-label="Close menu"
-              onClick={close}
-              className={buttonClass("ghost", "icon")}
-              data-cuelume-tap="select"
-            >
-              <XIcon weight="bold" className="size-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          <nav aria-label="Site" className="flex flex-col gap-1">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
+          <div className="flex h-dvh flex-col gap-6 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="flex h-8 items-center justify-between">
+              <Logo />
+              <button
+                type="button"
+                aria-label="Close menu"
                 onClick={close}
-                aria-current={pathname === link.href ? "page" : undefined}
-                data-cuelume-navigate="select"
-                className="focus-ring flex h-12 cursor-pointer items-center rounded-2xl px-3 font-display text-lead font-medium text-ink-secondary transition-all duration-200 hover:bg-surface hover:text-ink active:scale-[0.98] aria-[current=page]:bg-surface aria-[current=page]:text-ink"
+                className={buttonClass("ghost", "icon")}
+                data-cuelume-tap="select"
               >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+                <XIcon weight="bold" className="size-4" aria-hidden="true" />
+              </button>
+            </div>
 
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            data-cuelume-navigate="select"
-            className="focus-ring mt-auto flex h-12 cursor-pointer items-center gap-2 rounded-2xl bg-surface px-3 font-display text-body font-medium text-ink transition-all duration-200 hover:bg-surface-hover active:scale-[0.98]"
-          >
-            <GithubLogoIcon weight="bold" className="size-4" aria-hidden="true" />
-            GitHub
-            <ArrowUpRightIcon
-              weight="bold"
-              className="ml-auto size-4 text-ink-muted"
-              aria-hidden="true"
-            />
-          </a>
+            <nav aria-label="Site" className="flex flex-col gap-1">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={close}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  data-cuelume-navigate="select"
+                  className="focus-ring flex h-12 cursor-pointer items-center rounded-2xl px-3 font-display text-lead font-medium text-ink-secondary transition-all duration-200 hover:bg-surface hover:text-ink active:scale-[0.98] aria-[current=page]:bg-surface aria-[current=page]:text-ink"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              data-cuelume-navigate="select"
+              className="focus-ring mt-auto flex h-12 cursor-pointer items-center gap-2 rounded-2xl bg-surface px-3 font-display text-body font-medium text-ink transition-all duration-200 hover:bg-surface-hover active:scale-[0.98]"
+            >
+              <GithubLogoIcon weight="bold" className="size-4" aria-hidden="true" />
+              GitHub
+              <ArrowUpRightIcon
+                weight="bold"
+                className="ml-auto size-4 text-ink-muted"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
         </div>
       </dialog>
     </>
