@@ -150,8 +150,10 @@ export function DocsJump({ groups }: { groups: readonly NavGroup[] }) {
   return (
     <div
       ref={root}
-      className="sticky top-16 z-30 -mx-5 bg-bg/85 px-5 py-2 backdrop-blur-md sm:-mx-8 sm:px-8 lg:hidden"
+      className="sticky top-16 z-30 -mx-5 px-5 py-2 before:absolute before:inset-x-0 before:-top-16 before:bottom-0 before:-z-1 before:bg-bg sm:-mx-8 sm:px-8 lg:hidden"
     >
+      {/* The fill runs up behind the header. The header's tint fades out at
+          its bottom edge, and without it the page showed through there. */}
       <button
         type="button"
         aria-expanded={open}
