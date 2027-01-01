@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import type { EffectName } from "@/lib/effects";
+import type { FollowerName } from "@/lib/followers";
+
+type MarkName = EffectName | FollowerName;
 
 /**
  * Each mark is a pointer with its effect frozen around the tip, so the
@@ -48,7 +51,7 @@ const CONFETTI = [
   { x: 20, y: 44, r: 40, c: "fill-amber" },
 ];
 
-const MARKS: Record<EffectName, ReactNode> = {
+const MARKS: Record<MarkName, ReactNode> = {
   confetti: (
     <>
       {CONFETTI.map((p) => (
@@ -199,9 +202,201 @@ const MARKS: Record<EffectName, ReactNode> = {
       <Pointer x={28} y={28} />
     </>
   ),
+  comet: (
+    <>
+      <path
+        d="M6 48 C14 40 20 36 30 30"
+        className="fill-none stroke-gold"
+        strokeWidth={2}
+        strokeLinecap="round"
+        opacity={0.35}
+      />
+      <path
+        d="M16 42 C22 37 26 34 33 29"
+        className="fill-none stroke-gold"
+        strokeWidth={4}
+        strokeLinecap="round"
+        opacity={0.7}
+      />
+      <circle cx={36} cy={27} r={9} className="fill-gold" opacity={0.25} />
+      <circle cx={36} cy={27} r={4} className="fill-gold" />
+      <Pointer x={36} y={27} />
+    </>
+  ),
+  ink: (
+    <>
+      {/* Thick where the hand slowed, thin where it sped up. */}
+      <path
+        d="M6 44 C12 30 20 48 28 36 C31 32 33 29 36 26 L37.5 27.5 C34 31 32 34 30 38 C22 52 12 36 8 46 Z"
+        className="fill-slate"
+      />
+      <Pointer x={37} y={25} />
+    </>
+  ),
+  stardust: (
+    <>
+      <path d={star(20, 38, 5)} className="fill-butter" />
+      <path d={star(11, 46, 3.5)} className="fill-butter" opacity={0.7} />
+      <path d={star(28, 46, 3)} className="fill-butter" opacity={0.55} />
+      <path d={star(6, 34, 2.5)} className="fill-butter" opacity={0.45} />
+      <Pointer x={30} y={26} />
+    </>
+  ),
+  rope: (
+    <>
+      <path
+        d="M28 26 C26 34 20 40 16 48"
+        className="fill-none stroke-coral"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+      />
+      <circle cx={16} cy={49} r={4.5} className="fill-coral" />
+      <Pointer x={28} y={24} />
+    </>
+  ),
+  heartdust: (
+    <>
+      <path d={heart(12, 40, 9)} className="fill-rose" opacity={0.55} />
+      <path d={heart(20, 28, 12)} className="fill-rose" />
+      <Pointer x={30} y={26} />
+    </>
+  ),
+  sprinkles: (
+    <>
+      {[
+        { x: 12, y: 40, r: 30, c: "fill-pink" },
+        { x: 20, y: 30, r: -25, c: "fill-amber" },
+        { x: 9, y: 26, r: 60, c: "fill-sky" },
+        { x: 24, y: 44, r: -50, c: "fill-mint" },
+      ].map((b) => (
+        <rect
+          key={`${b.x}-${b.y}`}
+          x={b.x - 2}
+          y={b.y - 3.5}
+          width={4}
+          height={7}
+          rx={1}
+          transform={`rotate(${b.r} ${b.x} ${b.y})`}
+          className={b.c}
+        />
+      ))}
+      <Pointer x={30} y={24} />
+    </>
+  ),
+  echo: (
+    <>
+      <g opacity={0.25}>
+        <Pointer x={10} y={34} />
+      </g>
+      <g opacity={0.5}>
+        <Pointer x={19} y={29} />
+      </g>
+      <Pointer x={28} y={24} />
+    </>
+  ),
+  wake: (
+    <>
+      <ellipse
+        cx={12}
+        cy={44}
+        rx={7}
+        ry={5}
+        className="fill-none stroke-teal"
+        strokeWidth={1.5}
+        opacity={0.4}
+      />
+      <ellipse
+        cx={24}
+        cy={38}
+        rx={5}
+        ry={3.5}
+        className="fill-none stroke-teal"
+        strokeWidth={2}
+        opacity={0.7}
+      />
+      <ellipse
+        cx={22}
+        cy={27}
+        rx={3}
+        ry={2.2}
+        className="fill-none stroke-teal"
+        strokeWidth={2.5}
+      />
+      <Pointer x={30} y={24} />
+    </>
+  ),
+  prism: (
+    <>
+      {[
+        { d: "M6 48 C10 42 14 40 18 38", c: "stroke-sky" },
+        { d: "M18 38 C22 36 24 34 27 31", c: "stroke-lilac" },
+        { d: "M27 31 C29 29 30 27 31 25", c: "stroke-pink" },
+      ].map((p, i) => (
+        <path
+          key={p.d}
+          d={p.d}
+          className={`fill-none ${p.c}`}
+          strokeWidth={2 + i * 1.5}
+          strokeLinecap="round"
+        />
+      ))}
+      <Pointer x={31} y={24} />
+    </>
+  ),
+  tail: (
+    <>
+      <path
+        d="M30 26 C22 24 16 30 14 38 C12 46 18 50 22 46 C20 46 17 44 18 38 C19 32 24 29 30 28 Z"
+        className="fill-lime"
+      />
+      <Pointer x={30} y={24} />
+    </>
+  ),
+  chain: (
+    <>
+      {/* Dots that shrink and fade down the line, as the chain draws them. */}
+      {[
+        { x: 21, y: 21, r: 4.5, o: 0.95 },
+        { x: 14, y: 26, r: 3.6, o: 0.75 },
+        { x: 10, y: 34, r: 2.9, o: 0.55 },
+        { x: 11, y: 42, r: 2.2, o: 0.4 },
+      ].map((d) => (
+        <circle
+          key={`${d.x}-${d.y}`}
+          cx={d.x}
+          cy={d.y}
+          r={d.r}
+          className="fill-sky"
+          opacity={d.o}
+        />
+      ))}
+      <Pointer x={28} y={22} />
+    </>
+  ),
+  swarm: (
+    <>
+      {[
+        { x: 17, y: 16, rx: 4, ry: 2.6, a: -30, c: "fill-amber" },
+        { x: 38, y: 13, rx: 3.4, ry: 2.4, a: 20, c: "fill-pink" },
+        { x: 14, y: 32, rx: 3.2, ry: 2.4, a: 70, c: "fill-mint" },
+        { x: 42, y: 30, rx: 3, ry: 2.2, a: -60, c: "fill-sky" },
+        { x: 26, y: 9, rx: 2.6, ry: 2, a: 0, c: "fill-lilac" },
+      ].map((d) => (
+        <ellipse
+          key={`${d.x}-${d.y}`}
+          cx={d.x}
+          cy={d.y}
+          rx={d.rx}
+          ry={d.ry}
+          transform={`rotate(${d.a} ${d.x} ${d.y})`}
+          className={d.c}
+        />
+      ))}
+      <Pointer x={28} y={24} />
+    </>
+  ),
 };
 
-/** The mark for one effect. */
 /**
  * How far to move each mark so the middle of its drawn bounds sits at the
  * middle of the 64 unit box. Each drawing keeps the pointer tip near (28, 28)
@@ -209,7 +404,7 @@ const MARKS: Record<EffectName, ReactNode> = {
  * by up to 4 units, and by a different amount each. Measured with `getBBox()`
  * in the browser. Measure again after a drawing changes.
  */
-const CENTER: Record<EffectName, readonly [number, number]> = {
+const CENTER: Record<MarkName, readonly [number, number]> = {
   confetti: [3.3, 5.7],
   ripple: [4.0, 4.5],
   sparkle: [5.5, 4.0],
@@ -220,9 +415,21 @@ const CENTER: Record<EffectName, readonly [number, number]> = {
   burst: [4.0, 1.5],
   hearts: [4.8, 3.1],
   bubbles: [6.0, 5.5],
+  comet: [3.5, -1.5],
+  ink: [3.0, -4.0],
+  stardust: [7.8, -5.8],
+  rope: [4.8, -6.8],
+  heartdust: [5.3, -4.5],
+  sprinkles: [7.0, -3.1],
+  echo: [5.5, -8.0],
+  wake: [7.0, -4.5],
+  prism: [6.0, -4.0],
+  tail: [2.7, -3.8],
+  chain: [6.9, 1.6],
+  swarm: [4.0, 5.5],
 };
 
-export function Mark({ name, className }: { name: EffectName; className?: string }) {
+export function Mark({ name, className }: { name: MarkName; className?: string }) {
   const [dx, dy] = CENTER[name];
   return (
     <Svg className={className}>

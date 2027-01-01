@@ -3,13 +3,15 @@ import Link from "next/link";
 import { CopyPage } from "@/components/docs/copy-page";
 import { DocsJump, DocsNav, type NavGroup } from "@/components/docs/docs-nav";
 import { EffectTry } from "@/components/docs/effect-try";
+import { FollowerTry } from "@/components/docs/follower-try";
 import { C, DocSection, Item, List, P, RefTable, SubHead } from "@/components/docs/prose";
 import { Mark } from "@/components/site/marks";
 import { CodeBlock } from "@/components/ui/code-block";
 import { InstallPill } from "@/components/ui/install-pill";
 import { GITHUB_URL, NAME, PAGE_WIDTH, SITE_URL } from "@/lib/constants";
 import { EFFECTS } from "@/lib/effects";
-import { CONFIG_DOCS, OPTION_DOCS, SKIP_DOCS } from "@/lib/options";
+import { FOLLOWERS } from "@/lib/followers";
+import { CONFIG_DOCS, FOLLOWER_OPTION_DOCS, OPTION_DOCS, SKIP_DOCS } from "@/lib/options";
 import { IMPORT, snippet } from "@/lib/snippet";
 import { TRIGGERS } from "@/lib/triggers";
 import { cn } from "@/lib/utils";
@@ -43,6 +45,7 @@ const GROUPS: readonly NavGroup[] = [
       { id: "config", label: "Config" },
       { id: "triggers", label: "Triggers" },
       { id: "effects", label: "Effects" },
+      { id: "followers", label: "Followers" },
       { id: "skips", label: "Default skips" },
       { id: "stop", label: "Stopping" },
     ],
@@ -83,6 +86,13 @@ export function PageTrail() {
   usePoofy(trail, { on: "move", target: "body" });
   return null;
 }`;
+
+const FOLLOW = `import { poofy } from "${IMPORT.core}";
+import { sparkle } from "${IMPORT.effect("sparkle")}";
+import { chain } from "${IMPORT.follower("chain")}";
+
+poofy(sparkle, { on: "click" }); // An effect: plays and fades.
+poofy(chain, { on: "follow" }); // A follower: stays with the pointer.`;
 
 const STOP = `const stop = poofy(confetti, { on: "click" });
 
@@ -260,7 +270,11 @@ export default function DocsPage() {
           <P>
             Point triggers play an effect once. Gesture triggers play while the gesture
             lasts, and stream effects like <C>trail</C> and <C>charge</C> follow it. A
-            burst effect on a gesture plays at every step.
+            burst effect on a gesture plays at every step. <C>follow</C> is for{" "}
+            <a href="#followers" className={LINK}>
+              followers
+            </a>
+            .
           </P>
           <RefTable
             head={["Trigger", "Kind", "When it plays"]}
@@ -326,6 +340,53 @@ export default function DocsPage() {
           })}
         </DocSection>
 
+        <DocSection id="followers" title="Followers">
+          <P>
+            A follower is not an effect. An effect plays at a point and fades. A follower
+            stays with the pointer from the moment it moves over the target until it
+            leaves, through any pause, and its dots have mass: they lag, overshoot and
+            settle.
+          </P>
+          <CodeBlock code={FOLLOW} />
+          <List>
+            <Item>
+              A follower runs only on <C>follow</C>. On any other trigger the binding
+              ignores it and warns in development.
+            </Item>
+            <Item>
+              <C>follow</C> also takes streams. <C>trail</C> on <C>follow</C> does not cut
+              out when the pointer rests. It ignores bursts.
+            </Item>
+            <Item>
+              A finger has no hover, so <C>follow</C> never starts on touch.
+            </Item>
+          </List>
+          {FOLLOWERS.map((entry) => {
+            const docs = FOLLOWER_OPTION_DOCS[entry.name];
+            const defaults = entry.effect.defaults as Record<string, unknown>;
+            return (
+              <div key={entry.name} className="flex flex-col gap-3">
+                <SubHead id={`follower-${entry.name}`}>{entry.name}</SubHead>
+                <P>{entry.blurb}</P>
+                <CodeBlock
+                  code={`npx shadcn@latest add ${SITE_URL}/r/${entry.name}.json`}
+                  label="Terminal"
+                />
+                <CodeBlock
+                  code={`import { ${entry.name} } from "${IMPORT.follower(entry.name)}";`}
+                />
+                <FollowerTry name={entry.name} />
+                <RefTable
+                  head={["Option", "Default", "What it does"]}
+                  rows={Object.keys(docs).map(
+                    (key) => [key, show(defaults[key]), docs[key] ?? ""] as const,
+                  )}
+                />
+              </div>
+            );
+          })}
+        </DocSection>
+
         <DocSection id="skips" title="Default skips">
           <P>
             Out of the box an effect does not play in these cases. Turn any of them off
@@ -377,6 +438,10 @@ export default function DocsPage() {
             <Item>
               A <C>stream</C> effect also gets <C>update(point)</C> while the gesture
               lasts and <C>end(point)</C> when it stops.
+            </Item>
+            <Item>
+              A <C>follower</C> gets the same calls on <C>follow</C>, and lives until
+              <C>end</C>, so it keeps stepping while the pointer rests.
             </Item>
             <Item>
               Use <C>env.random()</C> in place of <C>Math.random()</C>, and{" "}

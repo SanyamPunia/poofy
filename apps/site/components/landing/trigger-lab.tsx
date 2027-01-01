@@ -14,7 +14,7 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { EFFECTS, type EffectName, FEATURED, getEffect } from "@/lib/effects";
 import { HUE } from "@/lib/hue";
 import { snippet } from "@/lib/snippet";
-import { cueOf, TRIGGERS } from "@/lib/triggers";
+import { cueOf, EFFECT_TRIGGERS } from "@/lib/triggers";
 import { cn } from "@/lib/utils";
 import { SectionHead } from "./section-head";
 import { ShowMore } from "./show-more";
@@ -35,7 +35,7 @@ export function TriggerLab() {
     : EFFECTS.filter((e) => FEATURED.includes(e) || e.name === name);
   const [grid, gridHeight] = useHeight<HTMLDivElement>();
   const entry = getEffect(name);
-  const info = TRIGGERS.find((t) => t.name === trigger);
+  const info = EFFECT_TRIGGERS.find((t) => t.name === trigger);
 
   const ref = usePoofy<object, HTMLDivElement>(entry.effect, {
     on: trigger,
@@ -77,11 +77,12 @@ export function TriggerLab() {
                 animate={{ height: gridHeight }}
                 initial={false}
                 transition={{ type: "spring", bounce: 0, duration: 0.3 }}
-                // -m-1 and p-1: room for the chosen pill's shadow and the
-                // focus ring, which the clip would cut at the edges.
-                className="-m-1 overflow-hidden"
+                // -m-4 and p-4: room for the chosen pill's soft shadow, which
+                // reaches about 9 px to the side and 15 px down, and the focus
+                // ring. The clip would cut them at the edges.
+                className="-m-4 overflow-hidden"
               >
-                <div ref={grid} id="lab-effects" className={cn(EFFECT_GRID, "p-1")}>
+                <div ref={grid} id="lab-effects" className={cn(EFFECT_GRID, "p-4")}>
                   <AnimatePresence initial={false} mode="popLayout">
                     {shown.map((e) => (
                       <motion.div
@@ -119,7 +120,7 @@ export function TriggerLab() {
                 Trigger
               </legend>
               <div className="flex flex-wrap gap-1.5">
-                {TRIGGERS.map((t) => (
+                {EFFECT_TRIGGERS.map((t) => (
                   <Choice
                     key={t.name}
                     look="chip"
