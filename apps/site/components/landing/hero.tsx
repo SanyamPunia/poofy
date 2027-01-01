@@ -38,11 +38,13 @@ export function Hero() {
             Little sparks for
             <br />
             every{" "}
+            {/* The period sits inside the flex row. Outside it, Safari could
+                break the line between the word and the period, so the period
+                jumped to a new line on some words and moved the page. */}
             <span className="inline-flex items-baseline">
               <LogoMark className="mr-1 inline-block size-[0.9em] -rotate-12 translate-y-[0.12em]" />
-              <HeroWord />
+              <HeroWord />.
             </span>
-            .
           </h1>
         </StaggerItem>
 
