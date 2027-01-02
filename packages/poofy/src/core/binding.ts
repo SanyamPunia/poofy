@@ -1,12 +1,11 @@
-import { createColorResolver } from "./colors";
 import { warn } from "./dev";
-import { getRandom } from "./random";
-import { getRuntime, prepare, removeOwner, settle, spawn } from "./scheduler";
+import { play as playEffect } from "./play";
+import { getRuntime, removeOwner, settle } from "./scheduler";
 import { DEFAULT_SKIPS, shouldSkip } from "./skips";
 import { resolveTarget } from "./target";
 import { GESTURE_TRIGGERS, TRIGGERS } from "./triggers";
 import type { GestureHandle, TriggerContext } from "./triggers/types";
-import type { Config, Effect, Env, Instance, Stop, Trigger, TriggerPoint } from "./types";
+import type { Config, Effect, Instance, Stop, Trigger, TriggerPoint } from "./types";
 
 const noop: Stop = () => {};
 
@@ -32,39 +31,18 @@ export function poofy<O>(effect: Effect<O>, config: Config<O>): Stop {
     point: TriggerPoint,
     scope: Element,
     origin: EventTarget | null,
-  ): Instance => {
-    prepare(rt);
-    // Read at play time, so a caller that updates `config.options` sees the change.
-    // An undefined value keeps the default, so `{ count: props.count }` cannot
-    // clear it and turn the effect's cost into NaN.
-    const merged: Record<string, unknown> = { ...(effect.defaults as object) };
-    for (const [key, value] of Object.entries(config.options ?? {})) {
-      if (value !== undefined) merged[key] = value;
-    }
-    const options = merged as O;
-    const env: Env = {
-      random: getRandom(),
-      color: createColorResolver(
-        origin instanceof Element && scope.contains(origin) ? origin : scope,
-      ),
-      dpr: rt.stage.dpr,
-    };
-    const instance = effect.create(point, options, env);
-    spawn(
+  ): Instance =>
+    // `config.options` and `config.limit` are read at play time, so a caller
+    // that updates them sees the change.
+    playEffect(
       rt,
-      {
-        instance,
-        owner: id,
-        cost: typeof effect.cost === "function" ? effect.cost(options) : effect.cost,
-        scrolls: effect.kind === "burst",
-        held: effect.kind === "follower",
-        scrollX: window.scrollX,
-        scrollY: window.scrollY,
-      },
+      effect,
+      point,
+      config.options,
+      origin instanceof Element && scope.contains(origin) ? origin : scope,
+      id,
       config.limit,
     );
-    return instance;
-  };
 
   const context: TriggerContext = {
     target,
