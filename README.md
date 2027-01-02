@@ -187,6 +187,29 @@ stop(); // Removes the listeners. Live bursts finish on their own.
 stop({ immediate: true }); // Also clears this binding's live effects.
 ```
 
+## Fire from code
+
+`fire` plays an effect once from your code, with no pointer event. Use it when
+something finishes: a save, a copy, a payment.
+
+```js
+import { fire } from "@/lib/poofy";
+import { confetti } from "@/lib/poofy/effects/confetti";
+
+fire(confetti, button); // From the element's center.
+// The defaults suit a click point. From a wide element, reach past its edges.
+fire(confetti, button, { options: { count: 28, maxDistance: 120 } });
+fire(confetti, { x: 200, y: 120 }); // A point, in viewport pixels.
+```
+
+- An element also sets the colors: `currentColor` and `var(--x)` resolve
+  against it.
+- The third argument takes `options` and `skip`. Only the `reducedMotion` and
+  `forcedColors` skips apply, because there is no pointer event to check.
+- A stream gets one point and ends. A follower, a hidden element and a call
+  before `<body>` exists are ignored.
+- It returns a function that removes the effect at once.
+
 ## Your own effect
 
 ```js

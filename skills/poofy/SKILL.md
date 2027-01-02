@@ -58,6 +58,24 @@ export function LikeButton() {
 }
 ```
 
+## Fire from code
+
+For an effect after something finishes (a save, a copy, a payment), call
+`fire` instead of binding a trigger. It needs no hook in React.
+
+```ts
+import { fire } from "@/lib/poofy";
+import { confetti } from "@/lib/poofy/effects/confetti";
+
+fire(confetti, button); // From the element's center, in its colors.
+fire(confetti, { x: 200, y: 120 }); // A point, in viewport pixels.
+```
+
+`fire` respects reduced motion and forced colors, ignores followers and
+hidden elements, and returns a function that removes the effect at once.
+Effect defaults suit a click point. From a wide element, raise the reach, for
+example `{ options: { count: 28, maxDistance: 120 } }` for confetti.
+
 ## Pick a trigger
 
 `on` takes one trigger or a list.

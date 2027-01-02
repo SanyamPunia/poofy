@@ -83,6 +83,17 @@ pnpm check   # all of the above, this is the gate
   the last frame's bounds, so paint outside them stays on the page.
   `test/effects.test.ts` checks every effect for this on each frame. Add a new
   effect to its `ALL` list.
+- **`fire()` plays an effect from code** (`core/fire.ts`), with no binding
+  and no pointer event. `poofy()` and `fire()` both create instances through
+  `core/play.ts`, so option merging, color scope and cost stay the same.
+  Each call takes its own owner id, which its returned cancel removes. Only
+  the `reducedMotion` and `forcedColors` skips apply, because the other
+  skips read an event. A point from `fire()` has `trigger: "fire"`. It
+  ignores an unrendered element (its box is at 0,0), a call before
+  `<body>` exists and an effect that throws, with a dev warning, so it
+  never throws into the caller. The docs demo (`components/docs/fire-try.tsx`)
+  waits `DEMO_DELAY` before it fires, on purpose: a copy ends at once, and
+  the pause shows that the effect comes when the work ends.
 - `packages/poofy/test/` holds the browser tests. `test/fixtures/` holds test
   effects that are not exported.
 - `packages/react/` is `@poofy/react`, the `usePoofy` hook. The build
