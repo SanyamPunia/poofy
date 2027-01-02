@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CopyPage } from "@/components/docs/copy-page";
 import { DocsJump, DocsNav, type NavGroup } from "@/components/docs/docs-nav";
 import { EffectTry } from "@/components/docs/effect-try";
+import { FireTry } from "@/components/docs/fire-try";
 import { FollowerTry } from "@/components/docs/follower-try";
 import { C, DocSection, Item, List, P, RefTable, SubHead } from "@/components/docs/prose";
 import { Mark } from "@/components/site/marks";
@@ -12,7 +13,7 @@ import { GITHUB_URL, NAME, PAGE_WIDTH, SITE_URL } from "@/lib/constants";
 import { EFFECTS } from "@/lib/effects";
 import { FOLLOWERS } from "@/lib/followers";
 import { CONFIG_DOCS, FOLLOWER_OPTION_DOCS, OPTION_DOCS, SKIP_DOCS } from "@/lib/options";
-import { IMPORT, snippet } from "@/lib/snippet";
+import { FIRE, FIRE_REACT, IMPORT, snippet } from "@/lib/snippet";
 import { TRIGGERS } from "@/lib/triggers";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +49,7 @@ const GROUPS: readonly NavGroup[] = [
       { id: "followers", label: "Followers" },
       { id: "skips", label: "Default skips" },
       { id: "stop", label: "Stopping" },
+      { id: "fire", label: "Fire from code" },
     ],
   },
   {
@@ -418,6 +420,37 @@ export default function DocsPage() {
             does this for you.
           </P>
           <CodeBlock code={STOP} />
+        </DocSection>
+
+        <DocSection id="fire" title="Fire from code">
+          <P>
+            <C>fire</C> plays an effect once, from your code and not from a pointer event.
+            Use it when something finishes: a save, a copy, a payment. Pass an element to
+            play from its center, or a point in viewport pixels.
+          </P>
+          <FireTry />
+          <CodeBlock code={FIRE} />
+          <P>In React, call it from a handler. It needs no hook.</P>
+          <CodeBlock code={FIRE_REACT} label="React" />
+          <List>
+            <Item>
+              An element also sets the colors: <C>currentColor</C> and <C>var(--x)</C>{" "}
+              resolve against it.
+            </Item>
+            <Item>
+              The third argument takes <C>options</C> and <C>skip</C>. Only the{" "}
+              <C>reducedMotion</C> and <C>forcedColors</C> skips apply, because there is
+              no pointer event to check.
+            </Item>
+            <Item>
+              A stream gets one point and ends. A follower needs a pointer, so <C>fire</C>{" "}
+              ignores it.
+            </Item>
+            <Item>
+              <C>fire</C> returns a function that removes the effect at once. You can
+              leave it unused, because the effect finishes on its own.
+            </Item>
+          </List>
         </DocSection>
 
         <DocSection id="custom" title="Your own effect">

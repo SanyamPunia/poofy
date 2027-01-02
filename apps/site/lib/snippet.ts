@@ -45,3 +45,30 @@ export function snippet(
     `poofy(${effect}, ${config});`,
   ].join("\n");
 }
+
+/** The `fire()` samples. The docs page and `/llms.txt` both show them. */
+export const FIRE = `import { fire } from "${IMPORT.core}";
+import { confetti } from "${IMPORT.effect("confetti")}";
+
+const button = document.querySelector("#save");
+
+button.addEventListener("click", async () => {
+  await save();
+  // From the button's center, far enough to clear its edges.
+  fire(confetti, button, { options: { count: 28, maxDistance: 120 } });
+});
+
+fire(confetti, { x: 200, y: 120 }); // Or a point, in viewport pixels.`;
+
+export const FIRE_REACT = `import type { MouseEvent } from "react";
+import { fire } from "${IMPORT.core}";
+import { pop } from "${IMPORT.effect("pop")}";
+
+export function CopyButton({ text }: { text: string }) {
+  const copy = async (event: MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    await navigator.clipboard.writeText(text);
+    fire(pop, button); // Takes the button's text color.
+  };
+  return <button onClick={copy}>Copy</button>;
+}`;

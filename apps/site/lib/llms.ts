@@ -2,7 +2,7 @@ import { GITHUB_URL, INSTALL, NAME, SITE_URL } from "./constants";
 import { EFFECTS } from "./effects";
 import { FOLLOWERS } from "./followers";
 import { CONFIG_DOCS, FOLLOWER_OPTION_DOCS, OPTION_DOCS, SKIP_DOCS } from "./options";
-import { IMPORT, snippet } from "./snippet";
+import { FIRE, FIRE_REACT, IMPORT, snippet } from "./snippet";
 import { TRIGGERS } from "./triggers";
 
 const fence = (lang: string, code: string) => `\`\`\`${lang}\n${code}\n\`\`\``;
@@ -118,6 +118,10 @@ export function llmsText(): string {
     "## Followers",
     "A follower is not an effect. It stays with the pointer from the first move over the target until the pointer leaves, through any pause, and it moves with simple physics: it lags, swings and settles. A follower runs only on `follow`, and the binding ignores it on any other trigger. `follow` also takes streams, and ignores bursts. It never starts on touch.",
     ...followers,
+    "## Fire from code",
+    "`fire(effect, at, config?)` plays an effect once from code, with no pointer event: after a save, a copy or a payment. `at` is an element, which plays from its center and resolves `currentColor` and `var(--x)` against it, or `{ x, y }` in viewport pixels. `config` takes `options` and `skip`, where only `reducedMotion` and `forcedColors` apply. A stream gets one point and ends. A follower is ignored. It returns a function that removes the effect at once.",
+    fence("js", FIRE),
+    fence("tsx", FIRE_REACT),
     "## How it behaves",
     [
       "- All effects share one canvas in the browser's top layer. Nothing on the page can sit above it, a custom cursor included, and no option moves it.",
