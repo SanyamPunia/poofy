@@ -1,11 +1,15 @@
 export { poofy } from "./core/binding";
 export { defineEffect } from "./core/define";
 export { cubicBezier } from "./core/easing";
+export { fire } from "./core/fire";
 export type {
   BaseConfig,
+  Cancel,
   Config,
   Effect,
   Env,
+  FireAt,
+  FireConfig,
   GestureTrigger,
   Instance,
   PointerKind,
