@@ -16,7 +16,8 @@ export interface Rect {
 export interface TriggerPoint {
   x: number;
   y: number;
-  trigger: Trigger;
+  /** `"fire"` when the point came from a `fire()` call, not from an event. */
+  trigger: Trigger | "fire";
   pointerType: PointerKind;
   velocity?: { x: number; y: number };
   progress?: number;
@@ -92,3 +93,18 @@ export interface StopOptions {
 }
 
 export type Stop = (options?: StopOptions) => void;
+
+/** An element plays from its center. A point is in viewport CSS pixels. */
+export type FireAt = Element | { x: number; y: number };
+
+export interface FireConfig<O> {
+  options?: Partial<O>;
+  /**
+   * Turns the reduced motion and forced colors skips on or off. Both are on
+   * by default. The other skips read a pointer event, and `fire()` has none.
+   */
+  skip?: Partial<Pick<SkipRules, "reducedMotion" | "forcedColors">>;
+}
+
+/** Removes the effects that one `fire()` call started, at once. */
+export type Cancel = () => void;
